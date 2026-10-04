@@ -1,0 +1,1429 @@
+{
+  "schema_version": 1,
+  "cache_format": "binary_masks_hwc_uint8",
+  "model_version": "segformer-b2-v1",
+  "checkpoint": "/root/autodl-tmp/lxf/OneStroke2026/checkpoints/segformer_b2_v1/best.pt",
+  "checkpoint_sha256": "64df27aafc0eeecc07c0ac52c6ff00eef6b290ae7baf964cd5cf786262f395ce",
+  "config": "/root/autodl-tmp/lxf/OneStroke2026/configs/segformer_b2_v1_delivery.yaml",
+  "channels": [
+    "vec1",
+    "vec2",
+    "vec3",
+    "vec4",
+    "vec5",
+    "keypoint"
+  ],
+  "thresholds": {
+    "vec1": 0.9108889102935791,
+    "vec2": 0.8713333606719971,
+    "vec3": 0.9108889102935791,
+    "vec4": 0.9306666851043701,
+    "vec5": 0.9306666851043701,
+    "keypoint": 0.25822222232818604
+  },
+  "canvas_size": 512,
+  "normalization": "imagenet",
+  "num_references": 200,
+  "references": [
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4543:139cac6d263f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "䕃",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/d04f32a57daade11e4c9.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/䕃_139cac6d263f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e07:0bda55e55943",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "万",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/cf78fa42c7a1c88359b2.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/万_0bda55e55943.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e0a:b93db9b0f725",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "上",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/ba456200291f93210788.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/上_b93db9b0f725.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e0d:c9cfcf167902",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "不",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/9b5328b1728caaed713d.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/不_c9cfcf167902.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e1d:3586d6be84bb",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "丝",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/3f62ef2a7526d93ca091.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/丝_3586d6be84bb.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e43:0af0e41c790f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "乃",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/2964f3ad2bf188a91e4c.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/乃_0af0e41c790f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e54:e3eaa0f99bf3",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "乔",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/b3393bac691b02fde3c5.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/乔_e3eaa0f99bf3.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e58:68481e98b1f8",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "乘",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/15c789155a464e0c3194.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/乘_68481e98b1f8.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e5d:08223de72349",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "九",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/b26f34f57932c9a5dd03.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/九_08223de72349.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e71:31114ee745d8",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "乱",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/0471348a8578a182e07a.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/乱_31114ee745d8.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e89:b1f12547f489",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "争",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/267266f9f3deb4b697a5.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/争_b1f12547f489.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e8e:b03c333ba626",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "于",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/d53980c856a402fe1a0a.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/于_b03c333ba626.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4e8f:49e7a72e88ed",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "亏",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/292c38cc902b74cae6b8.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/亏_49e7a72e88ed.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4ea7:3c1046633b36",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "产",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/7f17596ee527b70ce813.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/产_3c1046633b36.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4eae:716778b42f72",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "亮",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/f543f48fa7706c6e330c.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/亮_716778b42f72.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4eba:7e9c402ca84a",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "人",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/1e83a537c74f122afd52.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/人_7e9c402ca84a.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4ed5:94c05b99591a",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "仕",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/c42f307e709922b2310f.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/仕_94c05b99591a.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4ee3:d8f8c651831f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "代",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/28c2c856f53ebdb131a1.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/代_d8f8c651831f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4f1f:a8a8f38a0dc8",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "伟",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/90ebe27e084a9f2239fd.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/伟_a8a8f38a0dc8.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4f5b:a843f5700273",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "佛",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/5b6b8f59f7ddf7ca6aa7.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/佛_a843f5700273.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:4f7b:377fc958a721",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "佻",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/b408bc79168197a496d4.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/佻_377fc958a721.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:501f:379e825a5cd0",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "借",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/42f137a22d5710d6ea63.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/借_379e825a5cd0.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:505c:0897b7e5055e",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "停",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/d959e140573293e16250.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/停_0897b7e5055e.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:506d:2cd39c428df8",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "偭",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/d4c4ce88a47bd533c81f.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/偭_2cd39c428df8.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:50da:d53f6c3cf01e",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "僚",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/40ccb47dd5eab149fa94.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/僚_d53f6c3cf01e.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:510c:9fedf9dd6f6f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "儌",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/95281ea7c8bc1b623741.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/儌_9fedf9dd6f6f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5188:f74523ba25ab",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "冈",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/a45451c4e62b77839d03.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/冈_f74523ba25ab.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:518a:fb1de01f4cb7",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "冊",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/727cb6a0b44f76194e05.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/冊_fb1de01f4cb7.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:523a:dad6d6a0c22c",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "刺",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/d1e773aeab7c250ff440.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/刺_dad6d6a0c22c.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5251:f635bc84cf6f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "剑",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/aa11cf98cccbfc848ab8.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/剑_f635bc84cf6f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5278:bdcb87adb816",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "剸",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/4a8840de090958c514c3.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/剸_bdcb87adb816.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:529f:e1608551c499",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "功",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/c13ebc4dbf78ebc16c73.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/功_e1608551c499.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:52c3:ae87962c0171",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "勃",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/985a1d9ed3ab15e66239.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/勃_ae87962c0171.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:52d1:00fe11b73412",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "勑",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/55132f8e729a9adf6645.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/勑_00fe11b73412.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:52d9:58c19f36a155",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "務",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/0adaa4aa39a2c21dc3b2.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/務_58c19f36a155.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5321:5de6792da0a8",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "匡",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/3988ce149b602a1f1831.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/匡_5de6792da0a8.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:534f:a59e58f63b8b",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "协",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/1203331a501df078fc97.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/协_a59e58f63b8b.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5351:f76ca814960d",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "卑",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/3720358bb8bf4147d2ca.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/卑_f76ca814960d.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5373:757a64cd4a6e",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "即",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/efd278977642dff83362.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/即_757a64cd4a6e.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:538c:b8dfd11a5647",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "厌",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/73dd31302c634907cc01.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/厌_b8dfd11a5647.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:53c2:bbb93a38255f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "参",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/be5cc5b516fa665bdf50.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/参_bbb93a38255f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:53da:190edcbb156c",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "叚",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/4cfa0b5957fce8844d78.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/叚_190edcbb156c.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:541e:21c39fb8e65a",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "吞",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/07d9ce444ace6b837892.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/吞_21c39fb8e65a.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:542f:cfac7c58512c",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "启",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/6e54aafa8710f9492737.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/启_cfac7c58512c.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5434:8a2c8ea3357b",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "吴",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/5f560c292b5e975c5842.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/吴_8a2c8ea3357b.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5435:604397a5f2a1",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "吵",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/6a43630e724bfc566a70.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/吵_604397a5f2a1.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5448:bf855f85b622",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "呈",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/d97c1bebba3a7a36b994.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/呈_bf855f85b622.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:54a8:1774c2cfd18a",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "咨",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/77c01a0dc05a96253eb8.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/咨_1774c2cfd18a.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:54e9:c255d205da6c",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "哩",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/3a97b62289d4fada3bdb.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/哩_c255d205da6c.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5531:7a51d672fb4e",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "唱",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/4b0d21a21d42b66b8e46.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/唱_7a51d672fb4e.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:555f:b67392f94cb6",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "啟",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/418729ba3e91060f38fc.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/啟_b67392f94cb6.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:557e:f99b59242c71",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "啾",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/beea5f75f7a0787f7142.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/啾_f99b59242c71.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:559d:fc944d591db9",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "喝",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/26cb060d486ecdc75310.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/喝_fc944d591db9.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5706:45b47e692643",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "圆",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/75292b36bc28fbcc8fe5.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/圆_45b47e692643.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5712:3051081ac100",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "園",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/0aad8aa0e68a9b79ba4f.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/園_3051081ac100.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:574f:d932e2a84479",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "坏",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/31178c1ae81e1e654d42.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/坏_d932e2a84479.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:575a:649af7076747",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "坚",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/1717c89c6fc33204ae8a.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/坚_649af7076747.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:57a3:1a8d0aa28eeb",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "垣",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/f9f8e5566a0e5305c467.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/垣_1a8d0aa28eeb.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:592a:e9266fe846e0",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "太",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/9fa51756259e92b9e245.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/太_e9266fe846e0.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5992:0ff3c38fa4b2",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "妒",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/f4b199b4a32b80bb86f8.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/妒_0ff3c38fa4b2.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:59d1:3601ddc09f9b",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "姑",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/fe25df66de5694441571.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/姑_3601ddc09f9b.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:59e3:00be4780a197",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "姣",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/1ececb303efd9ad350e2.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/姣_00be4780a197.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5a66:706fe0c99b36",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "婦",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/c583b476443ae539defb.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/婦_706fe0c99b36.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5aaf:4efe100af4c5",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "媯",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/4aabcfc8397438e5c530.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/媯_4efe100af4c5.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5ad4:20ea75bd9a8d",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "嫔",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/e8599f1ef7852ec5ecf7.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/嫔_20ea75bd9a8d.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5b58:3bf185e35ccd",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "存",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/0587dcaea79ec7932dd7.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/存_3bf185e35ccd.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5b5c:8d88c414656d",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "孜",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/66793545b281887847a3.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/孜_8d88c414656d.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5b87:728c22a2d635",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "宇",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/114c014eaeb5778b9aee.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/宇_728c22a2d635.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5bbd:8802fd2c062f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "宽",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/26b4da422ce92e8e1f98.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/宽_8802fd2c062f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5bc2:b725b4fba03a",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "寂",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/a6c7779ec2d1a89698f3.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/寂_b725b4fba03a.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5be5:351d32647f4c",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "寥",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/457ad3b32061840ea153.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/寥_351d32647f4c.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5bf5:f5a9407ff905",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "寵",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/2b0efb05222b2b109cea.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/寵_f5a9407ff905.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5c09:024c3d10ca10",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "尉",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/5a7f913b08120b86a0ad.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/尉_024c3d10ca10.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5c3a:b6f152504919",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "尺",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/14d69a3e712fec696c21.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/尺_b6f152504919.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5c4a:a8fd61eebd4f",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "届",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/2f6442a5d2789bdb52d0.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/届_a8fd61eebd4f.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5cad:95e259634edd",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "岭",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/526b799385443fde5063.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/岭_95e259634edd.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5d47:e84fa03684ac",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "嵇",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/ede4d7d93e35e4f2379f.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/嵇_e84fa03684ac.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5d57:96594b4f1bf4",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "嵗",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/a989f4a902d0b8b6ba09.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/嵗_96594b4f1bf4.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5dee:d2094f77001a",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "差",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/3d7a09dbcc5047ab7a4f.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/差_d2094f77001a.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5e02:ff69c17ea61d",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "市",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/baa888acac0447a9f6c8.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/市_ff69c17ea61d.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5e7f:1e1ca7f0677b",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "广",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/440868476a05179571f0.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/广_1e1ca7f0677b.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5e8a:e9f41f9dfcdf",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "床",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/0c9b04d7813a4e1776e7.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/床_e9f41f9dfcdf.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5e94:d832d5d5de9d",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "应",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/a7e4e87bb44e5d801c3a.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/应_d832d5d5de9d.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5ea2:10ff481f3f2a",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "庢",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/ef683152678126d032ba.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/庢_10ff481f3f2a.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5eb8:bf553b44d6c9",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "庸",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/5fc6df11b6ef556714f8.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/庸_bf553b44d6c9.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5ee3:83c9d18aacff",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "廣",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/6b07b13d3ac6a5aacc8c.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/廣_83c9d18aacff.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5ef7:4498f5aff923",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "廷",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/100b445b65f4297b80f6.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/廷_4498f5aff923.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5f03:ee9266a09dd9",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "弃",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/513d5448fc06d2442c62.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/弃_ee9266a09dd9.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:5fbc:d454e83a3557",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "徼",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/cade6c63146f740cae9c.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/徼_d454e83a3557.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:6069:1d4c57d348b7",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "恩",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/a271e6fad9b856d629d5.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/恩_1d4c57d348b7.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:606f:31f6add0e832",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "息",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/202c1489692151bfb1e0.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/息_31f6add0e832.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:607b:017b35f6dbfb",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "恻",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/46652bd36282830762cd.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/恻_017b35f6dbfb.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:60c5:8f8dc2ebbf9c",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "情",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/f24403cb7e952a43b4f8.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/情_8f8dc2ebbf9c.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:60ee:988db46aa387",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "惮",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/0292cbfc96d46a2249f9.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/惮_988db46aa387.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:60f6:aaaab4150354",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "惶",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/886ff1bdfc4d4f8a7c5f.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/惶_aaaab4150354.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:6101:795e15230e05",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "愁",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/514780338abdf3c8ce9e.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/愁_795e15230e05.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:61d0:8f53b7957835",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "懐",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/1b9c570aa424023e17e5.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/懐_8f53b7957835.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:6211:9fe93733dc8b",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "我",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/3831d7bfe67d8fd53eab.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/我_9fe93733dc8b.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:6236:0953f0de4b15",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "戶",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/818b4927cc176a91fd80.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/戶_0953f0de4b15.png"
+    },
+    {
+      "reference_id": "ouyang_xun_regular_calli_tongji_beta:6243:b5408e69e15c",
+      "style_id": "ouyang_xun_regular_calli_tongji_beta",
+      "target_char": "扃",
+      "cache_path": "ouyang_xun_regular_calli_tongji_beta/9fd6647e93c1539275ab.npz",
+      "source_image_path": "images/calli_tongji_beta/ouyang_xun_regular_calli_tongji_beta/扃_b5408e69e15c.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e0e:94f21a46c16a",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "与",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/7624bb9b8e3d0d6a7442.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/与_94f21a46c16a.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e19:0189a48da226",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "丙",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/0757e9376bc495106131.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/丙_0189a48da226.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e34:4665d430b576",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "临",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/be6c3abd8fe578b500ec.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/临_4665d430b576.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e49:4cda7cf0e75a",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "义",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/c7b66d6b87b6dbf68068.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/义_4cda7cf0e75a.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e4d:cfc5abf1084f",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "乍",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/f64eff50fd2aebf571c0.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/乍_cfc5abf1084f.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e60:7f0573255a8a",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "习",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/7fce2ede9ae5c79f01fe.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/习_7f0573255a8a.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e7e:62d31c9a174c",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "乾",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/8b7b14d3101c5d8f9753.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/乾_62d31c9a174c.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4e95:01cc78b9161e",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "井",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/c1e123581d24b1dc895f.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/井_01cc78b9161e.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4eae:f07498f75446",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "亮",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/6d6596bb4e53f4e302aa.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/亮_f07498f75446.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4eca:47e01be9d50c",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "今",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/746122670e41a612df78.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/今_47e01be9d50c.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4efb:d6dc20e4ad69",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "任",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/737246ac92cb826bd7f8.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/任_d6dc20e4ad69.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4f1a:4764ed33c1a2",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "会",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/7feb9ba449c45f0651bd.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/会_4764ed33c1a2.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4f7f:e626e4ef0129",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "使",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/4d643211bf90572e45d8.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/使_e626e4ef0129.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4fa0:3a721184a290",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "侠",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/7d61c0aa09bb8803b9f4.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/侠_3a721184a290.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4fc2:e985719d0d91",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "係",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/63ee0bdf1b05df3f45ed.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/係_e985719d0d91.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:4ff6:548b24a204c5",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "俶",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/58f2e4c69fe820b1095e.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/俶_548b24a204c5.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5047:6894fd4f9fb8",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "假",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/ce929525d5c3ed1ce7ed.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/假_6894fd4f9fb8.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:512a:8a34869f6ff1",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "優",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/cdf7429ac2cc78843a7d.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/優_8a34869f6ff1.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5170:1592a34a8837",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "兰",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/73c6a6f1fa66adf621c9.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/兰_1592a34a8837.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:517e:fe471ca1cbff",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "兾",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/9291fc2ed3b7c65d1f75.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/兾_fe471ca1cbff.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:520a:ee5fc49d64a1",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "刊",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/169a0edbe3c751b92287.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/刊_ee5fc49d64a1.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:521a:6949d210e0b9",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "刚",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/dea91f1dce68b458c7b9.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/刚_6949d210e0b9.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:521d:afc65c9c7f43",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "初",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/45b52fcfa09ce32d013d.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/初_afc65c9c7f43.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5220:67f427a66307",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "删",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/f91683792f32f34caa40.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/删_67f427a66307.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5236:fbb78801eb54",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "制",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/8303ccb5c86bb2db0e67.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/制_fbb78801eb54.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5243:3aea81d87ee8",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "剃",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/cf64e71d8544515ea5b0.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/剃_3aea81d87ee8.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:529d:c4a7b2bdb0bc",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "劝",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/79d52da7dbd70148d879.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/劝_c4a7b2bdb0bc.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:529f:0e0007de08f7",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "功",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/fb3b4467059e6a61cead.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/功_0e0007de08f7.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:52a3:720fbe5d7725",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "劣",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/90112bb8cff16eb7500c.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/劣_720fbe5d7725.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:52d1:ce06e1271c6e",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "勑",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/6f7ed627e8e044fae8e6.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/勑_ce06e1271c6e.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:52ff:44c5dd62c495",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "勿",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/568d0bf902f4839366ee.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/勿_44c5dd62c495.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:532e:482f2640b03f",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "匮",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/8ba1c6daffb04bf53b69.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/匮_482f2640b03f.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5345:47f6385a910e",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "卅",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/c07ce3430fb3d1b57520.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/卅_47f6385a910e.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5348:515c5fb3d310",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "午",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/2e8dfe02ed10c30592bf.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/午_515c5fb3d310.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:539d:2ff6661cb24d",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "厝",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/01a4555484ab728731ba.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/厝_2ff6661cb24d.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:539f:8e706d84a000",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "原",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/0b587f4955a4d6be7d1c.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/原_8e706d84a000.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:53cd:aff5b1a9f7ca",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "反",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/e6817dcd7e7b90cc013d.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/反_aff5b1a9f7ca.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:53d9:422a8c0869fe",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "叙",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/b436b6be0eaf0ad8c123.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/叙_422a8c0869fe.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:53ea:6e0a827b0bfc",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "只",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/6b5cc0bb7d547afe5e14.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/只_6e0a827b0bfc.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:53ef:8cb8f4b8caf8",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "可",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/4471d442c43a4d80fffa.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/可_8cb8f4b8caf8.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:542b:bf3cf9dcdf26",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "含",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/a10ee98187857016b71c.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/含_bf3cf9dcdf26.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5475:d6b34a361532",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "呵",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/9d3224b6fca03313c4b8.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/呵_d6b34a361532.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:55e3:52ba2b44f080",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "嗣",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/80608c8881b018af5f5b.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/嗣_52ba2b44f080.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5617:3f3c971c4bea",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "嘗",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/c81ea08bed9aa7c7dff0.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/嘗_3f3c971c4bea.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:56de:7946a09309ff",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "回",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/c01e409262445043175c.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/回_7946a09309ff.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:56ed:1b1765abaed3",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "园",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/abd6718d6f20e9b524a6.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/园_1b1765abaed3.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:582f:961e1b818daa",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "堯",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/79710ded3d00d816a445.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/堯_961e1b818daa.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5875:c100ba79de80",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "塵",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/ec69c045942e786e55ad.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/塵_c100ba79de80.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5897:14dcbb90ee39",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "増",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/86931142ce2bfb019a6c.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/増_14dcbb90ee39.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:58a8:a212dd3b4803",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "墨",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/35c5576eace4f1a261b5.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/墨_a212dd3b4803.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5965:666b5a239683",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "奥",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/3231e86a93defe15d5c1.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/奥_666b5a239683.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:59d4:bc69223b9479",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "委",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/12438b0ca6f00938ce01.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/委_bc69223b9479.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5b59:dbf487b02296",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "孙",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/0b8f0061216b84d0e8fc.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/孙_dbf487b02296.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5b8c:6a60b2ecaed1",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "完",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/2ac10a59fb16dcb78d56.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/完_6a60b2ecaed1.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5b97:45a7f1ba4e74",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "宗",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/68895fde7d2366475624.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/宗_45a7f1ba4e74.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5bbf:dd03939f6dbe",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "宿",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/99cceb49f35a8065246c.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/宿_dd03939f6dbe.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5bd3:43f29f4efcc7",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "寓",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/d569e14dcef9d48f1b60.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/寓_43f29f4efcc7.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5bf8:12add680b8a9",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "寸",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/3abe7275106c138d928d.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/寸_12add680b8a9.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5c04:059badeffe31",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "射",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/a8660a0416f6c25e5616.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/射_059badeffe31.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5c06:6b4722345e41",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "将",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/0ba8b19aebe7b0a66336.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/将_6b4722345e41.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5c09:2efaaddf5000",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "尉",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/fc4b8e2ad65b22fb7335.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/尉_2efaaddf5000.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5c31:ef6403c61202",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "就",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/d7eb843c7e538bdc7599.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/就_ef6403c61202.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5c38:38fe4fdc889d",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "尸",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/e869274a054228ac3d25.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/尸_38fe4fdc889d.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5c39:ba775f21d381",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "尹",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/7885a450bfa1b0431ed2.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/尹_ba775f21d381.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5ca9:afdc5ddeab17",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "岩",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/2dc2e942e9b90de3961d.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/岩_afdc5ddeab17.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5d57:8c8fb70e052e",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "嵗",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/9362a427b2df70b4ca92.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/嵗_8c8fb70e052e.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5dd6:1ee0825d7505",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "巖",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/e0665bee3cb81ff45ac1.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/巖_1ee0825d7505.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5df2:886211c4ba6a",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "已",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/a96e94f191ba2cab82ea.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/已_886211c4ba6a.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5df4:115232badaf0",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "巴",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/734fcd24e13548101340.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/巴_115232badaf0.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5e00:b7b4666449dc",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "帀",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/c80e196629144457a5fc.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/帀_b7b4666449dc.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5e1b:849ea94bdd1f",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "帛",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/d794c6e5da2c7ed514a5.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/帛_849ea94bdd1f.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5e37:6d7194155a79",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "帷",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/312793526d7c3deaab76.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/帷_6d7194155a79.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5ea6:e7d6fa17211e",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "度",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/70f234dabe2adef2e2e5.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/度_e7d6fa17211e.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5ebe:005f397ce8a6",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "庾",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/adbf019a1e4366825b12.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/庾_005f397ce8a6.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5efa:92cc52a878d0",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "建",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/055e2b49bdbdf813aa40.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/建_92cc52a878d0.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5eff:261be2874ebf",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "廿",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/9572aafd01a4c9ee0791.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/廿_261be2874ebf.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5f03:adcdde2b550a",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "弃",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/00ad24ed3e26f88a40ce.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/弃_adcdde2b550a.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5f3a:5fd741103d23",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "强",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/5421ba64057b010490ed.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/强_5fd741103d23.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5f8b:4d75f097c5a6",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "律",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/5403dd184f8e0b76e447.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/律_4d75f097c5a6.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5f98:bb28128612f8",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "徘",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/bc029235b6b848c7ea90.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/徘_bb28128612f8.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:5fc9:d71d11ff940c",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "忉",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/9f882d005f7924710dfb.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/忉_d71d11ff940c.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:601d:6870c9cf4cac",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "思",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/04c11f94deeecb6178d0.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/思_6870c9cf4cac.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6025:79133eaa943f",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "急",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/1e55126314040339cc88.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/急_79133eaa943f.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:606f:4b80138cec9c",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "息",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/ab62d7f9ab897d8b9a5b.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/息_4b80138cec9c.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6076:99ed47939cff",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "恶",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/2e4b9d0e7fd6ef28d25f.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/恶_99ed47939cff.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:60d3:e4abdec2a253",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "惓",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/635c437809217c96ee86.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/惓_e4abdec2a253.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:61c8:ddec449b5256",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "懈",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/da71929a586347b69c79.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/懈_ddec449b5256.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:61f7:52c95f25f6d6",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "懷",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/8552169639fc9533da35.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/懷_52c95f25f6d6.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6200:67d662dba689",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "戀",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/08243047836e5044a860.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/戀_67d662dba689.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6210:b92de362bbc2",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "成",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/8ddc369818504e323b9d.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/成_b92de362bbc2.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6216:f9e90a2d9bab",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "或",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/e6210dee2fbbeab77fc4.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/或_f9e90a2d9bab.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6278:83ce7939877c",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "扸",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/21b1b6ba433066f95cfa.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/扸_83ce7939877c.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6279:01dd947b4098",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "批",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/a8f96db01ca2009f4e6b.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/批_01dd947b4098.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:62a4:04f3b44ad902",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "护",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/90eaa682224deba80737.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/护_04f3b44ad902.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:62c8:e54cc4a740b3",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "拈",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/cbbdc77aba7de0edd604.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/拈_e54cc4a740b3.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6307:97faea0328c3",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "指",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/7e8ad3cf2021c31c8554.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/指_97faea0328c3.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:6339:12e324f56dab",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "挹",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/03717e138d0c2c7d6efd.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/挹_12e324f56dab.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:655b:e5d5a0560f83",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "敛",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/214be433759a939d4faa.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/敛_e5d5a0560f83.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:65a5:9ca606511c04",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "斥",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/88bf95df92a81ad28a0e.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/斥_9ca606511c04.png"
+    },
+    {
+      "reference_id": "wang_xizhi_running_calli_tongji_beta:65bd:d8a28bc3e356",
+      "style_id": "wang_xizhi_running_calli_tongji_beta",
+      "target_char": "施",
+      "cache_path": "wang_xizhi_running_calli_tongji_beta/90cbaa14b03c0a1251be.npz",
+      "source_image_path": "images/calli_tongji_beta/wang_xizhi_running_calli_tongji_beta/施_d8a28bc3e356.png"
+    }
+  ]
+}

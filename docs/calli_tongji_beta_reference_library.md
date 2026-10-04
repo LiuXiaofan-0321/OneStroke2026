@@ -20,6 +20,7 @@
 ## 团队协作边界
 
 - 共享并提交：`references/calli_tongji_beta_manifest.csv`、导入脚本、数据来源、许可证和校验哈希。
+- 自 2026-10-04 起，按项目维护者要求共享已冻结的 `references/cache/segformer_b2_v1/`：200 个模型生成的六通道 mask、索引及来源说明。遵循源数据的 `CC-BY-NC-4.0` 署名和非商业使用要求；这些 mask 不是人工标注 GT。
 - 不提交：`references/images/` 下的原始/裁切 PNG；该目录被 `.gitignore` 忽略。
 - 团队成员需要从官方来源自行下载同一压缩包，并用 SHA-256 与本文档比对。
 
@@ -59,7 +60,7 @@ python -m onestroke_model.scripts.cache_reference_masks `
   --batch-size 4
 ```
 
-缓存也是由受限数据导出的内容，位于被 Git 忽略的 `references/cache/`，不可提交。随后按用户已选定的字和风格评分：
+已冻结的 `references/cache/segformer_b2_v1/` 缓存已纳入 Git，克隆后可直接使用；其余缓存目录仍默认忽略。缓存来源和使用条件见该目录的 `README.md`。以上命令用于重新生成缓存。随后按用户已选定的字和风格评分：
 
 ```powershell
 python -m onestroke_model.scripts.score_reference_style `

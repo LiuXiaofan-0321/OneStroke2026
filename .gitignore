@@ -54,7 +54,8 @@ paper/figures/method_overview.png
 # Licensed external reference images are reproducible from their tracked manifests,
 # but must not be redistributed through this repository.
 references/images/
-references/cache/
+references/cache/*
+!references/cache/segformer_b2_v1/
 references/*.report.json
 
 # The frozen B2 delivery checkpoint is intentionally versioned through Git LFS.

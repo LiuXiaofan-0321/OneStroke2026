@@ -19,11 +19,11 @@
 
 ## 部署前准备
 
-以下文件不提交 GitHub，部署节点必须自行准备：
+部署节点需要以下资源：
 
-1. `checkpoints/segformer_b2_v1/best.pt`（Git LFS）；
-2. Calli-Tongji Beta 原始 zip，按 `docs/calli_tongji_beta_reference_library.md` 导入；
-3. `references/cache/segformer_b2_v1/index.json` 及对应的 `.npz` mask cache。
+1. `checkpoints/segformer_b2_v1/best.pt`：已通过 Git LFS 托管，克隆后运行 `git lfs pull`；
+2. Calli-Tongji Beta 原始 zip：不随仓库分发，需要原图或重新生成缓存时，按 `docs/calli_tongji_beta_reference_library.md` 自行下载并导入；
+3. `references/cache/segformer_b2_v1/index.json` 及对应的 200 个 `.npz` mask cache：已纳入 Git，克隆后可直接使用，来源和非商业使用要求见缓存目录的 `README.md`。
 
 部署机的最小验证：
 
