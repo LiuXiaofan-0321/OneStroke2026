@@ -15,10 +15,10 @@ NL = r" \\"
 MODELS = {"unet": "U-Net", "deeplabv3plus": "DeepLabV3+", "segformer": "SegFormer-B2"}
 TASKS = {
     "overlap": "Overlapping",
-    "single_label_decode": "One active label at decoding",
+    "single_label_decode": "Single-label decoding",
     "exclusive": "Exclusive softmax",
-    "no_endpoint": "Without endpoint loss",
-    "no_boundary": "Without boundary loss",
+    "no_endpoint": "No endpoint loss",
+    "no_boundary": "No boundary loss",
 }
 
 
@@ -120,6 +120,7 @@ def archived():
 def development():
     d = load("development")
     refit = load("refit")
+    grouped = load("group_sensitivity")["panel"]["no_group_reuse"]["spearman"]
     s = d["spearman"]
     rows = []
     for key, title in [
@@ -137,10 +138,12 @@ def development():
                 ci(main),
                 with_ci(d["within"]["agreement"][key]),
                 estimate(d["disjoint_spearman"][key]),
+                estimate(grouped[key]),
             ]
         )
     if (STATS / "crossfit_scores.json").exists():
         extra = load("crossfit_scores")
+        grouped_pred = load("group_sensitivity_predicted")["no_group_reuse"]["spearman"]
         for key, title in (
             ("xfit", "ASDS, predicted union"),
             ("xfit_coverage", "Coverage, predictions"),
@@ -155,12 +158,20 @@ def development():
                     ci(v),
                     with_ci(extra["within"]["agreement"][key]),
                     estimate(extra["disjoint_spearman"][key]),
+                    estimate(grouped_pred[key]),
                 ],
             )
     table(
         "panel",
-        r"Association with the mean of three ratings on 150 development pairs. Intervals resample characters. Concordance gives each character equal weight and uses 189 within-character comparisons. The last column uses 130 pairs without shared glyphs. The final row pools held-out predictions from the recorded masks and refits weights within each draw for the primary correlation interval.",
-        ["Score", r"$\rho$", "95\\% CI", "Concordance [95\\% CI]", r"$\rho_{130}$"],
+        r"Association with the mean of three ratings on 150 development pairs. Intervals resample characters. Concordance gives each character equal weight and uses 189 within-character comparisons. The last two columns use 130 pairs without image reuse and 117 without group reuse. The final row pools held-out predictions from the recorded masks and refits weights within each draw for the primary correlation interval.",
+        [
+            "Score",
+            r"$\rho$",
+            "95\\% CI",
+            "Concordance [95\\% CI]",
+            r"$\rho_{130}$",
+            r"$\rho_{117}$",
+        ],
         rows,
     )
     rows = []
@@ -322,6 +333,7 @@ def visual():
 
 def crossfit():
     d = load("crossfit_segmentation")
+    unique = load("crossfit_grouped")
     rows = []
     for k, name in TASKS.items():
         values = d["variants"][k]["estimates"]
@@ -367,11 +379,14 @@ def crossfit():
     rows = []
     for k, name in list(TASKS.items())[1:]:
         dlt = d["contrasts"]["overlap - " + k]
-        rows.append([name, with_ci(dlt["macro"]), with_ci(dlt["exact_overlap"])])
+        grouped = unique["contrasts"]["overlap - " + k]
+        rows.append(
+            [name, with_ci(dlt["macro"]), with_ci(dlt["exact_overlap"]), estimate(grouped["macro"])]
+        )
     table(
         "supplementary_model_contrasts",
-        r"Overlapping model minus each control, paired by character and training seed. The intervals condition on the three fixed seeds.",
-        ["Control", "Family Dice", "Exact at overlaps"],
+        r"Overlapping model minus each control, paired by character and training seed. The intervals condition on the three fixed seeds. Grouped repeats the family Dice contrast on the 690 representative images.",
+        ["Control", "Family Dice", "Exact at overlaps", "Grouped"],
         rows,
         esm=True,
     )
@@ -669,6 +684,7 @@ def natural():
 
 def heldout():
     data = load("heldout_allocations")
+    distinct = load("heldout_between_groups")
     rows = []
     for key, name in TASKS.items():
         cur = data["variants"][key]
@@ -680,12 +696,13 @@ def heldout():
                 estimate(cur["primary"]),
                 estimate(cur["pixel_agreement"]),
                 with_ci(cur["crossing_agreement"]),
+                estimate(distinct["variants"][key]["visible"]),
             ]
         )
     table(
         "supplementary_heldout",
-        r"Allocation on the same 120 unedited pairs, training without each test identity. Visible and Full are mean cell-histogram intersections and Top is dominant-family accuracy. Pixels and Crossings give per-pixel agreement over all changed ink and over recorded multi-family changes, respectively.",
-        ["Output", "Visible", "Full", "Top", "Pixels", r"Crossings [95\% CI]"],
+        r"Allocation on the same 120 unedited pairs, training without each test identity. Visible and Full are mean cell-histogram intersections and Top is dominant-family accuracy. Pixels and Crossings give per-pixel agreement over all changed ink and over recorded multi-family changes, respectively. Across uses the visible target on the 80 pairs from different groups.",
+        ["Output", "Visible", "Full", "Top", "Pixels", r"Crossings [95\% CI]", "Across"],
         rows,
         esm=True,
     )

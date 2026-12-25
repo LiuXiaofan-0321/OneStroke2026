@@ -44,7 +44,7 @@ The manuscript archive has one root, a generated bibliography and only the refer
 | `context_*.csv`, `context_*.json` | Orientation and supervised neighbourhood estimates on the same deletion cases |
 | `crossfit_pairs.csv`, `crossfit_scores.json` | Unseen-character predictions scored on the original rated pairs |
 | `mask_observations.csv.gz` | 8,400 attempts keyed by reference, intervention and level, with blank fields for ineligible measures |
-| `alignment_*.csv`, `controlled_by_edit.csv`, `historical.json`, `diagnostics.json`, `failure_categories.csv`, `registration.json`, `extent.json` | Repeated comparisons on the 200 cached references |
+| `alignment_*.csv`, `controlled_by_edit.csv`, `historical.json`, `diagnostics.json`, `failure_categories.csv`, `registration.json`, `postfit.json`, `extent.json` | Repeated comparisons on the 200 cached references |
 | `external_audit.json`, `pixels_*.csv`, `removal_*.csv`, `transfer_*.json` | Per-image counts and controlled deletion results. Suffixes project, w and k refer to the project test, CCSE-HW and CCSE-Kai. |
 | `natural_allocations.csv`, `natural.json`, `stress.csv`, `stress.json` | All natural standard-test pairs, and an exploratory off-grid test with matched no-deletion controls |
 
@@ -102,7 +102,7 @@ python -m onestroke_model.revision.extent
 python -m onestroke_model.revision.units
 ```
 
-The new translation proposal and the fine wide grid are isolated experiments. They do not change the deployed service, the old scoring rule or the ASDS weights.
+The field `raster_loss` concerns generation of the input transform, while the `*_crop` flags concern the selected reference warp. The last command produces both the fitted-warp sensitivity and the compressed ledger. The new translation proposal and the fine wide grid are isolated experiments. They do not change the deployed service, the old scoring rule or the ASDS weights.
 
 ### Character-held-out predictions and blinded study
 
@@ -119,7 +119,7 @@ python paper/tools/package_coordinator.py
 python paper/tools/package_coordinator.py --legacy-v2 --out artifacts/revision_work/legacy-analysis.zip
 ```
 
-Run `--prepare` once. Five separate workers with `--folds 0` through `--folds 4` can replace the sequential training command. All use the same per-seed schedule. The summary checks that no character occurs on both sides of a fold. The optional early `crossfit_eval --only overlap` followed by `--only human` is available when all 15 overlapping fits are complete. Run `crossfit_eval --only segmentation` after the remaining variants finish. The two smaller annotation budgets use a separate working directory and can be run after `--prepare`. Each epoch contains the same four positions per training character. For the one-instance condition they are independently augmented repetitions.
+Run `--prepare` once. Five separate workers with `--folds 0` through `--folds 4` can replace the sequential training command. All use the same per-seed schedule. The summary checks that no character occurs on both sides of a fold. The optional early `crossfit_eval --only overlap` followed by `--only human` is available when all 15 overlapping fits are complete. Run `crossfit_eval --only segmentation` after the remaining variants finish. Its 690-group table is a sensitivity check on the evaluation records. `heldout_allocation` needs all four sets of trained weights and uses the predictions written by this command. The two smaller annotation budgets use a separate working directory and can be run after `--prepare`. Each epoch contains the same four positions per training character. For the one-instance condition they are independently augmented repetitions.
 
 R07–R09 (v3) are the current forms. R04–R06 (v2) are only for studies that already started. The analysis rejects mixing versions. Build both keys for exact reproduction of the archived study designs. See the design amendment for the rendering-group screen. Generating the study package never supplies consent, authorization or human observations. Only after receiving voluntary independent returns run `python -m onestroke_model.revision.returns incoming/R07_results_*.json incoming/R08_results_*.json` with one file per respondent. The optional `legacy_returns` command takes the three original CSVs or complete original JSON backups, or one merged CSV, and a required `--non-author` code confirmed by the study lead. It checks all 495 responses and all 150 stored means, and never imputes individual ratings. If needed supply `--key` with the original internal presentation table.
 
@@ -152,3 +152,8 @@ The code validates each incoming checkpoint, test archive and assignment mapping
 The natural test needs the saved B2 predictions. The held-out allocation check needs that test and all auxiliary predictions. HCSU comparisons use the manuscript image as query and compare it to all rubbing images within a dyad. The query and gallery positions start at zero. Equal positions denote the same character. The stored grid IDs for the private reader study are one-based. Figure provenance uses zero-based cells.
 
 Use `python -m onestroke_model.revision.verify --only basic features` for selected checks. `python paper/tools/revision_tables.py --part development visual` rebuilds the scalar and frozen-feature tables. Rerun the full commands for the complete paper. Do not report results from any synthetic test fixtures or interrupted runs.
+
+
+## Optional private weight archives
+
+After evaluation, `python paper/tools/package_auxiliary_models.py --out artifacts/revision_work/weights` verifies each trained checkpoint against the saved training metadata and writes one ZIP per seed. The three ZIPs restore 60 primary and 30 budget fits under `artifacts/revision_work/crossfit/` when extracted at the repository root. Use a fresh work area. Prepare the source inputs independently. Check `models.json` and the per-seed checksum files. These private author archives contain weights and training logs only. No raw images, other model weights, study keys or ratings are included.

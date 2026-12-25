@@ -51,7 +51,8 @@ def panel(*, crossfit=False):
         scores["oof"] = [float(original[r["pair_id"]]["spatial_group_cv_oof_score"]) for r in rows]
         contrasts = [("asds", "direct"), ("oof", "coverage")]
         if crossfit:
-            scores["xfit"] = [float(predicted[r["pair_id"]]["xfit"]) for r in rows]
+            for name in ("xfit", "xfit_coverage", "xfit_production"):
+                scores[name] = [float(predicted[r["pair_id"]][name]) for r in rows]
             contrasts.append(("xfit", "direct"))
         report[scope] = {
             "n": len(y),
