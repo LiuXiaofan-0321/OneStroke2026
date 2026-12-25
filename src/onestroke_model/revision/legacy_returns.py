@@ -83,7 +83,7 @@ def original_rows(path):
             yield row
 
 
-def read_answers(paths, allowed):
+def read_answers(paths, allowed, targets=None):
     answers = {}
     for path in paths:
         for row in original_rows(path):
@@ -92,6 +92,8 @@ def read_answers(paths, allowed):
                 raise ValueError(
                     "Unexpected evaluator, duplicate or unknown ID. Supply the archived presentation key if necessary."
                 )
+            if targets and "target_char" in row and row["target_char"] != targets[k[1]]:
+                raise ValueError("Character and original presentation key disagree")
             value = float(row.get("rating", row.get("structural_similarity_rating_1_to_5", "")))
             if value not in (1, 2, 3, 4, 5):
                 raise ValueError("Expected integer ratings 1 to 5")
@@ -101,17 +103,34 @@ def read_answers(paths, allowed):
     return answers
 
 
-def analyse(paths, non_author, supplied_key=None):
+def validated_panel(paths, non_author, supplied_key=None):
+    """Validate the key and pair means before any aggregate is produced."""
     if non_author not in NAMES:
         raise ValueError("Identify the non-author from project records")
     dev = read_csv(DEV)
     ids = [r["source_pair_id"] for r in dev]
-    groups = [r["char_id"] for r in dev]
     canonical, repeat = key_from_records(dev, supplied_key)
-    answers = read_answers(paths, set(canonical.values()) | set(repeat.values()))
+    targets = None
+    if "target_char" in dev[0]:
+        by_id = {r["source_pair_id"]: r["target_char"] for r in dev}
+        targets = {
+            bid: by_id[pid] for mapping in (canonical, repeat) for pid, bid in mapping.items()
+        }
+    answers = read_answers(paths, set(canonical.values()) | set(repeat.values()), targets)
     y = np.array([[answers[e, canonical[pid]] for e in NAMES] for pid in ids])
     if not np.allclose(y.mean(1), [float(r["human_mean"]) for r in dev], rtol=0, atol=1e-12):
         raise ValueError("Per-pair mean mismatch with the archived cohort. Check the original key.")
+    repeated = {
+        e: [[answers[e, canonical[pid]], answers[e, repeat[pid]]] for pid in repeat] for e in NAMES
+    }
+    repeat_groups = [dev[ids.index(pid)]["char_id"] for pid in repeat]
+    return dev, y, repeated, repeat_groups
+
+
+def analyse(paths, non_author, supplied_key=None):
+    dev, y, repeated, repeat_groups = validated_panel(paths, non_author, supplied_key)
+    ids = [r["source_pair_id"] for r in dev]
+    groups = [r["char_id"] for r in dev]
     direct = {r["source_pair_id"]: float(r["direct_ink_asds_score"]) for r in read_csv(DIRECT)}
     outcomes = {"panel": y.mean(1)}
     for i, e in enumerate(NAMES):
@@ -122,10 +141,6 @@ def analyse(paths, non_author, supplied_key=None):
         "coverage": [float(r["coverage_aware_score"]) for r in dev],
         "asds": [float(r["spatial_structure_score"]) for r in dev],
         "direct": [direct[pid] for pid in ids],
-    }
-    repeat_groups = [groups[ids.index(pid)] for pid in repeat]
-    repeated = {
-        e: [[answers[e, canonical[pid]], answers[e, repeat[pid]]] for pid in repeat] for e in NAMES
     }
     icc = agreement(y, groups)
     pooled = agreement([r for e in NAMES for r in repeated[e]], repeat_groups * 3, repeats=True)

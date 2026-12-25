@@ -117,6 +117,88 @@ def archived():
     )
 
 
+def panel_audit():
+    d = load("original_panel")
+    role = {
+        "author_1": "Author A",
+        "author_2": "Author B",
+        "collaborator": "Collaborator",
+        "pooled": "Pooled",
+        "authors": "Author mean",
+        "panel": "Panel mean",
+        "median": "Panel median",
+    }
+
+    def fmt(x, dp=3):
+        # Suppress negative zero from floating-point evaluation of kappa.
+        return f"{x:.{dp}f}" if abs(x) >= 0.5 * 10 ** (-dp) else f"{0:.{dp}f}"
+
+    def entry(stat, dp=3):
+        a, b = stat["ci95"]
+        return "$" + fmt(stat["estimate"], dp) + r"\;[" + fmt(a, dp) + ", " + fmt(b, dp) + "]$"
+
+    rows = []
+    for field in ("between", "repeat"):
+        if rows:
+            rows.append(None)
+        for key, stat in d[field].items():
+            which = " and ".join(role[part] for part in key.split(" / "))
+            n = (
+                d["pairs"]
+                if field == "between"
+                else d["repeat_judgments" if key == "pooled" else "repeat_pairs"]
+            )
+            rows.append(
+                [
+                    which,
+                    str(n),
+                    str(round(n * stat["exact"]["estimate"])),
+                    str(round(n * stat["within_one"]["estimate"])),
+                    estimate(stat["mad"]),
+                    entry(stat["qwk"]),
+                ]
+            )
+    table(
+        "rater_reliability",
+        r"Between-reader agreement on canonical pairs (top) and same-reader agreement on hidden repeats (bottom). Exact and within one point give counts. MAD is mean absolute difference. Quadratic weighted kappa has a 95\% character interval.",
+        ["Readers", r"$n$", "Exact", r"Within $\pm1$", "MAD", r"Weighted $\kappa$"],
+        rows,
+        esm=True,
+    )
+    inputs = list(d["association"].items())
+    comp = d["collaborator_without_group_reuse"]
+    inputs.extend([("restricted", comp["spearman"]), ("refit", d["author_refit"])])
+    role.update({"restricted": "No reuse", "refit": "Refitted"})
+    predicted = "xfit" in d["association"]["panel"]
+    for gap in (False, True):
+        keys = ["asds", "direct"] if not gap else ["asds - direct"]
+        header = [r"Recorded $-$ direct"] if gap else ["Recorded", "Direct"]
+        if predicted:
+            keys.append("xfit - direct" if gap else "xfit")
+            header.append(r"Predicted $-$ direct" if gap else "Predicted")
+        rows = []
+        for name, stats in inputs:
+            if name in ("authors", "restricted"):
+                rows.append(None)
+            rows.append(
+                [
+                    role[name],
+                    *[entry(stats[k], 4 if gap else 3) if k in stats else "--" for k in keys],
+                ]
+            )
+        table(
+            "supplementary_role_contrasts" if gap else "supplementary_raters",
+            (
+                r"Paired differences between the correlations above. The 95\% intervals are pointwise. The same resampled characters are used on both sides of each comparison."
+                if gap
+                else r"ASDS association by reader or aggregation rule. Entries give Spearman $\rho$ and a 95\% interval. The last two rows use only the collaborator's judgments, first on 117 pairs without group reuse, then on all 150 with new weights trained on the two authors. Dashes mark untested combinations."
+            ),
+            ["Outcome", *header],
+            rows,
+            esm=True,
+        )
+
+
 def development():
     d = load("development")
     refit = load("refit")
@@ -1109,6 +1191,7 @@ def main():
         original,
         historic_details,
         development,
+        panel_audit,
         diagnostic,
         visual,
         crossfit,

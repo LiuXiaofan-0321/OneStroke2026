@@ -10,7 +10,7 @@
 
 - Use the latest results JSON per evaluator. Keep all author-involved judgments out of the independent primary analysis. Report attendance, incomplete blocks, eligibility, training background, agreement, analysis unit and all valid denominators.
 - The independent scorebook uses held-out predictions and no human answers. Inspect the resulting tables before incorporating them. Replace the statement about the absence of new judgments only after genuine observations have been analysed.
-- If the original E01–E03 files or merged CSV are available, use the project records to identify the non-author. Check the matching key, 495 presentation records, 150 archived means, pooled agreement and non-author sensitivity before revising the original reliability section.
+- Keep the original reanalysis separate. The three original files were verified against the archived digests, 495 records and 150 means. The study lead identified the two author-raters and the collaborating specialist. That collaborator is ineligible for the independent panel.
 - Never put raw returns, identifying data, consent documents, private correspondence or coordinator materials in the public repository.
 
 ## Before uploading a revision

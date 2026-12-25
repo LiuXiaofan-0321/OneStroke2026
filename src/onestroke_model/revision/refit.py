@@ -20,17 +20,29 @@ from onestroke_model.revision.statistics import (
     weighted_spearman,
     weights,
 )
-from onestroke_model.spatial_score_development import _feature_matrix, _simplex_weights
+from onestroke_model.spatial_score_development import (
+    WEIGHT_GRID_DENOMINATOR,
+    _feature_matrix,
+    _simplex_weights,
+)
 
 
-def candidates(features):
+def candidates(features, *, neutral_ties=False):
     target = np.array([0.15, 0.70, 0.15])
+
+    def distance(w):
+        if neutral_ties:
+            # Minimum squared distance to uniform on this simplex. Integer
+            # arithmetic preserves exact ties between permutations.
+            return int(np.square(np.rint(WEIGHT_GRID_DENOMINATOR * w)).sum())
+        return float(np.abs(w - target).sum())
+
     # Put the preferred candidate first for all exact ties in training rho.
     grid = np.array(
         sorted(
             _simplex_weights(),
             key=lambda w: (
-                float(np.abs(w - target).sum()),
+                distance(w),
                 -float(w[1]),
                 -float(w[0]),
                 -float(w[2]),
@@ -78,8 +90,8 @@ def fit_fold(x, y, groups, w):
     return np.concatenate(choices)
 
 
-def predict_oof(features, target, folds, groups, w):
-    grid, x = candidates(features)
+def predict_oof(features, target, folds, groups, w, *, neutral_ties=False):
+    grid, x = candidates(features, neutral_ties=neutral_ties)
     out = np.full_like(w, np.nan, dtype=float)
     by_fold = {}
     for fold in sorted(set(folds)):

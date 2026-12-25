@@ -72,10 +72,10 @@ GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何
 5. 网页中的自述不能替代身份核对和正式知情同意。按机构批准的方案保管与销毁数据。
    如不方便本地计算，可以只把每人最新的 results JSON 发回当前对话。
 
-另有旧三人数据时可单独分析。此步骤与上面新评分的处理互不依赖。
+原三人的 495 条评分已核验。若需本地复核，可单独执行以下步骤。
   将旧三人的匿名逐题 CSV（每人 165 条）或单份 merged_ratings.csv 放在 original 文件夹内。
   旧版 E01 至 E03 的完整 expert_ratings_backup.json 同样可用，同一人的两种格式只交一份。
-  核实 E01、E02、E03 中哪一位是非作者。不要推测，请用确认后的编号替换下方的 EXX。
+  如要重跑，请用研究负责人确认的非作者编号替换下方的 EXX。
   python analyze_original.py --non-author EXX
   程序只重建题号对应关系，不重建任何答案。如保留原始键表，可另加 --key 文件路径。
   analysis/original_panel.json 给出逐人、留一人、非作者单人结果及重测、一致性与区间。
@@ -127,6 +127,7 @@ def package(output: Path, *, legacy_v2=False):
                 [
                     "source_pair_id",
                     "char_id",
+                    "target_char",
                     "human_mean",
                     "production_score",
                     "coverage_aware_score",

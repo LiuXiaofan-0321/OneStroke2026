@@ -11,6 +11,14 @@ never a segmentation target. A pairing key or form is never a human result.
 The study-specific figures have builders under `paper/figures/revision`.
 The paper source records model-assisted preparation.
 
+The study lead provided all three original CSVs during revision and
+confirmed the non-author role. The raw byte hashes recorded below, all
+495 keys and characters, the 150 stored means and the original rounded
+reliability statistics were verified. The qualifications in the text
+follow the [cohort note](RATER_QUALIFICATION_NOTE.md), which documents
+the limitations of the short export fields. Only aggregate statistics
+from the returns are released. The three-person cohort is unchanged.
+
 ## Original evidence
 
 The following paths refer to the September workflow. Some large intermediate

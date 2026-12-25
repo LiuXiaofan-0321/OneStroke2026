@@ -9,8 +9,9 @@ The editable archive and the journal upload archive have different roots.
 Only the latter should be placed in a manuscript source slot.
 
 The revision separates recorded masks from character-held-out predictions.
-The sixth mask is an automatically rendered endpoint proxy. The original
-human panel contains two authors and one non-author. Independent follow-up
+The sixth mask records coloured markers used as an endpoint proxy.
+The [original panel](revision/README.md#original-150-pair-panel) included two authors and
+one collaborating specialist. All 495 original judgments were checked. Independent follow-up
 materials and analyses are in [the study guide](revision/RATERS_zh.md).
 No result follows from preparing a questionnaire.
 

@@ -173,3 +173,48 @@ def test_maximum_disjoint_matches_public_count():
     rows = [{**r, "pair_id": r["source_pair_id"]} for r in read_csv(DEV)]
     kept = disjoint_indices(rows)
     assert len(kept) == 130 and len({rows[i][k] for i in kept for k in ROLES}) == 260
+
+
+def test_public_panel_icc_matches_two_way_anova_without_any_returns():
+    from onestroke_model.revision.verify import icc_from_aggregates
+
+    rng = np.random.default_rng(345)
+    matrix = rng.integers(1, 6, size=(19, 3))
+    correct = icc_2_1_and_2_k(matrix)
+    match = icc_from_aggregates(
+        matrix.mean(1), 3, int((matrix**2).sum()), int((matrix.sum(0) ** 2).sum())
+    )
+    np.testing.assert_allclose(match, [correct["icc_2_1"], correct["icc_2_k"]])
+    with pytest.raises(ValueError, match="Impossible panel"):
+        icc_from_aggregates(matrix.mean(1), 3, 0, 0)
+
+
+def test_original_reader_character_must_agree_with_key(tmp_path):
+    from onestroke_model.revision.legacy_returns import read_answers
+
+    f = tmp_path / "fixture.csv"
+    f.write_text("evaluator_id,blinded_pair_id,target_char,rating\nE03,fixture,A,3\n")
+    with pytest.raises(ValueError, match="Character"):
+        read_answers([f], {"fixture"}, {"fixture": "B"})
+
+
+def test_author_fit_uses_no_collaborator_labels_in_weight_selection():
+    from onestroke_model.revision.panel_audit import author_refit
+    from onestroke_model.revision.refit import candidates
+
+    rng = np.random.default_rng(384)
+    groups = np.repeat(np.arange(15), 3)
+    folds = groups % 5
+    scores = rng.random((len(groups), 3))
+    grid, _ = candidates(scores, neutral_ties=True)
+    np.testing.assert_allclose(grid[0], [0.325, 0.35, 0.325])
+    train = rng.integers(1, 6, size=(len(groups), 2)).mean(1)
+    other = rng.integers(1, 6, len(groups))
+    first = author_refit(scores, scores, train, other, folds, groups, reps=9)
+    second = author_refit(scores, 1 - scores, train, 6 - other, folds, groups, reps=9)
+    field = "full_sample_weights_grid_polar_projection"
+    assert first[field] == second[field]
+    assert first["asds"]["estimate"] == pytest.approx(-second["asds"]["estimate"])
+    assert first["asds - direct"]["estimate"] == pytest.approx(0)
+    assert first["asds - direct"]["ci95"] == pytest.approx([0, 0])
+    assert first["asds"]["estimate"] == pytest.approx(second["direct"]["estimate"])

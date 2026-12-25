@@ -65,6 +65,101 @@ def compare_nested(actual, saved):
         eq(actual, saved)
 
 
+def icc_from_aggregates(means, k, sum_of_squared_ratings, sum_of_squared_rater_totals):
+    """Absolute agreement from the public means plus two anonymous sums."""
+    means = np.asarray(means, dtype=float)
+    n = len(means)
+    correction = k * means.sum() ** 2 / n
+    row = k * np.square(means - means.mean()).sum()
+    col = sum_of_squared_rater_totals / n - correction
+    resid = sum_of_squared_ratings - correction - row - col
+    if min(row, col, resid) < -1e-10:
+        raise ValueError("Impossible panel aggregates")
+    a, b, e = row / (n - 1), col / (k - 1), resid / ((n - 1) * (k - 1))
+    return (
+        (a - e) / (a + (k - 1) * e + k * (b - e) / n),
+        (a - e) / (a + (b - e) / n),
+    )
+
+
+def check_panel():
+    """Verify identities and report consistency, without imputing any raw answers."""
+    panel = data("original_panel")
+    means = [float(r["human_mean"]) for r in read_csv(DEV)]
+    for key, expected in {
+        "matched_return_hashes": 3,
+        "pairs": 150,
+        "characters": 40,
+        "repeat_pairs": 15,
+        "repeat_characters": 15,
+        "canonical_judgments": 450,
+        "repeat_judgments": 45,
+        "replicates": 10_000,
+        "seed": 20261225,
+    }.items():
+        eq(panel[key], expected)
+    a, b = icc_from_aggregates(means, 3, **panel["icc_sums"])
+    eq(a, panel["icc"]["icc_A1"]["estimate"])
+    eq(b, panel["icc"]["icc_Ak"]["estimate"])
+    eq([round(a, 3), round(b, 3)], [0.448, 0.709])
+    for k, expected in (("exact", 22 / 45), ("within_one", 42 / 45), ("mad", 26 / 45)):
+        eq(panel["repeat"]["pooled"][k]["estimate"], expected)
+        eq(
+            np.mean(
+                [
+                    panel["repeat"][r][k]["estimate"]
+                    for r in ("author_1", "author_2", "collaborator")
+                ]
+            ),
+            expected,
+        )
+    eq(round(panel["repeat"]["pooled"]["qwk"]["estimate"], 3), 0.634)
+    if len(panel["between"]) != 3:
+        raise ValueError("Incomplete pairwise reader agreement")
+    for stats in (
+        *panel["association"].values(),
+        panel["collaborator_without_group_reuse"]["spearman"],
+        panel["collaborator_within"]["agreement"],
+        panel["author_refit"],
+    ):
+        for k, estimate in stats.items():
+            if " - " in k:
+                lhs, rhs = k.split(" - ")
+                eq(stats[lhs]["estimate"] - stats[rhs]["estimate"], estimate["estimate"])
+    for k, stats in panel["differences_by_role"].items():
+        for name, s in stats.items():
+            lhs, rhs = name.split(" - ")
+            eq(
+                panel["association"][lhs][k]["estimate"] - panel["association"][rhs][k]["estimate"],
+                s["estimate"],
+            )
+    for k in ("asds", "direct", "coverage", "production", "xfit"):
+        target = data("crossfit_scores" if k == "xfit" else "development")["spearman"]
+        compare_nested(panel["association"]["panel"][k], target[k])
+    for v in panel["author_refit"]["full_sample_weights_grid_polar_projection"].values():
+        eq(sum(v), 1)
+        eq(np.rint(np.array(v) * 40), np.array(v) * 40)
+    eq(panel["collaborator_without_group_reuse"]["n"], 117)
+    eq(
+        panel["collaborator_within"]["comparisons"]
+        + panel["collaborator_within"]["tied_judgments"],
+        210,
+    )
+
+    def check_intervals(t):
+        if not isinstance(t, dict):
+            return
+        if "estimate" in t:
+            eq(t["valid_draws"], panel["replicates"])
+            low, high = t["ci95"]
+            if not -1.00001 <= low <= high <= 4.00001:
+                raise ValueError("Invalid agreement or correlation bounds")
+        for child in t.values():
+            check_intervals(child)
+
+    check_intervals(panel)
+
+
 def check_groups():
     rows = read_csv(RESULTS / "within_character_screen.csv")
     audit = data("near_duplicates")
@@ -249,7 +344,7 @@ def check_masks():
             "old_exact": "diagnostic_exact",
         }
         eq(mean(local, alias.get(k, k)), d["estimate"])
-    compare_nested(summarize_fits(rows),data("postfit"))
+    compare_nested(summarize_fits(rows), data("postfit"))
     aligned = data("registration")
     for family in ("nuisance", "structural"):
         sub = [r for r in valid if r["family"] == family]
@@ -515,6 +610,7 @@ def check_galleries():
 def main():
     choices = (
         "basic",
+        "panel",
         "tiles",
         "groups",
         "budget",
@@ -529,6 +625,8 @@ def main():
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
     for name in args.only:
+        if name == "panel":
+            check_panel()
         if name == "groups":
             check_groups()
         if name == "tiles":
