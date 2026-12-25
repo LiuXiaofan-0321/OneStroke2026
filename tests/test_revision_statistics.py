@@ -134,3 +134,25 @@ def test_reject_malformed_return(tmp_path):
     path.write_text('{"answers":{"A":1,"A":2}}')
     with pytest.raises(ValueError, match="Duplicate"):
         parse_response(path, key, "fixture")
+
+
+def test_refitting_matches_brute_force_frequency_expansion():
+    from scipy.stats import rankdata
+
+    from onestroke_model.revision.refit import candidates, fit_fold, refit_spearman
+
+    rng = np.random.default_rng(34)
+    groups = np.repeat(np.arange(12), 3)
+    features = rng.random((len(groups), 3))
+    target = rng.integers(1, 6, len(groups))
+    _, matrix = candidates(features)
+    frequencies = next(weights(groups, 10))
+    choices = fit_fold(matrix, target, groups, frequencies)
+    rhos = refit_spearman(matrix[:, choices].T, target, frequencies)
+    for i, w in enumerate(frequencies):
+        rows = np.repeat(np.arange(len(groups)), w.astype(int))
+        ranks = rankdata(matrix[rows], axis=0)
+        y = rankdata(target[rows])
+        cov = (y - y.mean()) @ (ranks - ranks.mean(axis=0))
+        assert choices[i] == cov.argmax()
+        assert rhos[i] == pytest.approx(spearmanr(matrix[rows, choices[i]], target[rows]).statistic)
