@@ -159,6 +159,7 @@ def masks5(target):
 def pixel_records(case, binary, ink, domain):
     target = masks5(case.gt)
     result = {"cluster": case.cluster, "sample_id": case.uid, "seed": 20260709}
+    result["empty_records"] = case.empty_records
     variants = {"main": None}
     if domain != "project":
         for k, ignored in (("without16", {16}), ("basic", set(transfer.CCSE) - transfer.BASIC)):
@@ -195,6 +196,7 @@ def evaluate(args, domain, model):
                 "cluster": case.cluster,
                 "sample_id": case.uid,
                 "family": metadata["family"],
+                "empty_records": case.empty_records,
                 "category": metadata["category"],
                 "changed_warp": int(changed),
                 "truth_size": int(truth.sum()),
@@ -212,9 +214,12 @@ def evaluate(args, domain, model):
     save_csv(RESULTS / f"pixels_{domain}.csv", pixels)
 
 
-def report(domain, distribution):
+def report(domain, distribution, *, without_empty=False):
     rows = read_csv(RESULTS / f"removal_{domain}.csv")
     pixels = read_csv(RESULTS / f"pixels_{domain}.csv")
+    if without_empty:
+        pixels = [r for r in pixels if int(r["empty_records"]) == 0]
+        rows = [r for r in rows if int(r["empty_records"]) == 0]
     result = {
         "n": len(pixels),
         "eligible": len(rows),
@@ -278,6 +283,10 @@ def report(domain, distribution):
             "accuracy": values,
             "balanced": float(np.mean([v for v in values if v is not None])),
         }
+    if without_empty:
+        return result
+    if any(int(r["empty_records"]) > 0 for r in pixels):
+        result["without_empty"] = report(domain, distribution, without_empty=True)
     save_json(RESULTS / f"transfer_{domain}.json", result)
     print(
         domain,

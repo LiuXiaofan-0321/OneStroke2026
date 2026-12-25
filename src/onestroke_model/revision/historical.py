@@ -37,7 +37,10 @@ def main():
         raise ValueError("Incomplete perturbation run")
     valid = keyed(raw)
     feedback = keyed(read_csv(PAPER / "feedback_diagnostic/after/feedback_diagnostic_results.csv"))
-    coverage = keyed(read_csv(PAPER / "structure_score_audit/score_audit_results.csv"))
+    audit = read_csv(PAPER / "structure_score_audit/score_audit_results.csv")
+    if sum(r["perturbation"] == "identity" for r in audit) != 200:
+        raise ValueError("Missing self-baselines")
+    coverage = keyed([r for r in audit if r["perturbation"] != "identity"])
     align = read_csv(PAPER / "alignment_ablation/alignment_ablation_results.csv")
     kept = [r for r in align if r["valid"] == "True"]
     variants = Counter(r["alignment_variant"] for r in kept)

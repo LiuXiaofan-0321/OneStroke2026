@@ -217,3 +217,15 @@ def test_placement_stress_uses_same_warp_for_control():
     assert scale in (0.975, 1.025) and abs(degrees) == 1.5
     assert change.any()
     np.testing.assert_array_equal((control < THRESHOLD) ^ (user < THRESHOLD), change)
+
+
+def test_coco_empty_crowd_record_cannot_supply_edit_support():
+    pytest.importorskip("torch")
+    pytest.importorskip("pycocotools")
+    from onestroke_model.revision.transfer import coco_mask
+
+    assert not coco_mask({"counts": [14400], "size": [120, 120]}, 120, 120).any()
+    nonempty = coco_mask({"counts": [2, 4, 10], "size": [4, 4]}, 4, 4)
+    assert nonempty.shape == (4, 4) and nonempty.sum() == 4
+    polygon = coco_mask([[1.0, 1.0, 1.0, 4.0, 4.0, 4.0, 4.0, 1.0]], 6, 6)
+    assert polygon.sum() == 9

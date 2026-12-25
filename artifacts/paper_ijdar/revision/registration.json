@@ -1,0 +1,1171 @@
+{
+  "nuisance": {
+    "n": 2804,
+    "references": 200,
+    "statistics": {
+      "none": {
+        "estimate": 38.57261501688611,
+        "ci95": [
+          37.667535977877144,
+          39.52900155788144
+        ],
+        "valid_draws": 10000
+      },
+      "translation": {
+        "estimate": 25.506803976640576,
+        "ci95": [
+          24.75798168891359,
+          26.253124069290656
+        ],
+        "valid_draws": 10000
+      },
+      "constrained": {
+        "estimate": 8.454989839704567,
+        "ci95": [
+          8.079465971388693,
+          8.874808578178344
+        ],
+        "valid_draws": 10000
+      },
+      "wide_fine": {
+        "estimate": 8.454989839704567,
+        "ci95": [
+          8.079465971388693,
+          8.874808578178344
+        ],
+        "valid_draws": 10000
+      },
+      "new_winner": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - none": {
+        "estimate": -30.117625177181544,
+        "ci95": [
+          -30.754820186606278,
+          -29.48766069229511
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - translation": {
+        "estimate": -17.05181413693601,
+        "ci95": [
+          -17.57792512861883,
+          -16.524960444156218
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_fine": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "no_raster_loss": {
+    "n": 2804,
+    "references": 200,
+    "statistics": {
+      "none": {
+        "estimate": 38.57261501688611,
+        "ci95": [
+          37.667535977877144,
+          39.52900155788144
+        ],
+        "valid_draws": 10000
+      },
+      "translation": {
+        "estimate": 25.506803976640576,
+        "ci95": [
+          24.75798168891359,
+          26.253124069290656
+        ],
+        "valid_draws": 10000
+      },
+      "constrained": {
+        "estimate": 8.454989839704567,
+        "ci95": [
+          8.079465971388693,
+          8.874808578178344
+        ],
+        "valid_draws": 10000
+      },
+      "wide_fine": {
+        "estimate": 8.454989839704567,
+        "ci95": [
+          8.079465971388693,
+          8.874808578178344
+        ],
+        "valid_draws": 10000
+      },
+      "new_winner": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - none": {
+        "estimate": -30.117625177181544,
+        "ci95": [
+          -30.754820186606278,
+          -29.48766069229511
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - translation": {
+        "estimate": -17.05181413693601,
+        "ci95": [
+          -17.57792512861883,
+          -16.524960444156218
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_fine": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "complete_nuisance": {
+    "n": 504,
+    "references": 28,
+    "statistics": {
+      "none": {
+        "estimate": 40.614117335642135,
+        "ci95": [
+          38.27217628231116,
+          43.14465838995473
+        ],
+        "valid_draws": 10000
+      },
+      "translation": {
+        "estimate": 30.110355268200223,
+        "ci95": [
+          28.35711468310265,
+          31.99042982072799
+        ],
+        "valid_draws": 10000
+      },
+      "constrained": {
+        "estimate": 8.173405361927692,
+        "ci95": [
+          7.221788761754051,
+          9.25595502308609
+        ],
+        "valid_draws": 10000
+      },
+      "wide_fine": {
+        "estimate": 8.173405361927692,
+        "ci95": [
+          7.221788761754051,
+          9.25595502308609
+        ],
+        "valid_draws": 10000
+      },
+      "new_winner": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - none": {
+        "estimate": -32.44071197371444,
+        "ci95": [
+          -33.987583987938244,
+          -30.942515789449082
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - translation": {
+        "estimate": -21.93694990627253,
+        "ci95": [
+          -22.8822331668774,
+          -20.97071757701317
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_fine": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "structural": {
+    "n": 4800,
+    "references": 200,
+    "statistics": {
+      "none": {
+        "estimate": 3.6766402233881674,
+        "ci95": [
+          3.5827904191731017,
+          3.7723055565867143
+        ],
+        "valid_draws": 10000
+      },
+      "translation": {
+        "estimate": 15.336904857134314,
+        "ci95": [
+          14.116798569770285,
+          16.58730784434579
+        ],
+        "valid_draws": 10000
+      },
+      "constrained": {
+        "estimate": 14.865302067918467,
+        "ci95": [
+          13.713739751700553,
+          16.051005677371712
+        ],
+        "valid_draws": 10000
+      },
+      "wide_fine": {
+        "estimate": 14.853483558255979,
+        "ci95": [
+          13.707262694982893,
+          16.03506217375028
+        ],
+        "valid_draws": 10000
+      },
+      "new_winner": {
+        "estimate": 0.011041666666666667,
+        "ci95": [
+          0.007083333333333333,
+          0.015416666666666667
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - none": {
+        "estimate": 11.1886618445303,
+        "ci95": [
+          10.093671969859372,
+          12.314327165813273
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - translation": {
+        "estimate": -0.4716027892158472,
+        "ci95": [
+          -0.5853701239160254,
+          -0.36509416871445327
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_fine": {
+        "estimate": 0.011818509662488097,
+        "ci95": [
+          0.002684982286290261,
+          0.02189388516989301
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "compound_allowed_transform": {
+    "valid": {
+      "n": 276,
+      "references": 156,
+      "statistics": {
+        "none": {
+          "estimate": 43.94663000191565,
+          "ci95": [
+            42.33674303355404,
+            45.631595114946045
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 36.54608374256554,
+          "ci95": [
+            34.91015834521148,
+            38.19301592763208
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 8.142535102488717,
+          "ci95": [
+            7.6172796849707565,
+            8.724127012322482
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 8.142535102488717,
+          "ci95": [
+            7.6172796849707565,
+            8.724127012322482
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": -35.804094899426936,
+          "ci95": [
+            -37.227624023997876,
+            -34.360822598351895
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -28.403548640076828,
+          "ci95": [
+            -29.822238444149427,
+            -26.940069791040123
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 324,
+    "lost_in_retained": 0,
+    "complete_references": 29,
+    "complete_by_level": {
+      "1.0": 8.575745701834235,
+      "2.0": 6.811297326764831,
+      "3.0": 7.63149955781306
+    }
+  },
+  "direction_terminal_deletion": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 2.1345282402257992,
+          "ci95": [
+            2.0161736527578435,
+            2.2587545972030365
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 20.6819252550273,
+          "ci95": [
+            18.186381769581207,
+            23.17991640435535
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 19.756705889528085,
+          "ci95": [
+            17.42218760419876,
+            22.12755968529028
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 19.70116565065736,
+          "ci95": [
+            17.367436712754543,
+            22.0610091916012
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0375,
+          "ci95": [
+            0.0225,
+            0.05375
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": 17.622177649302287,
+          "ci95": [
+            15.406427141390628,
+            19.873009709767516
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -0.9252193654992134,
+          "ci95": [
+            -1.1936441225498204,
+            -0.6746885683869069
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.055540238870726455,
+          "ci95": [
+            0.01747966992179082,
+            0.10586050123868398
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "0.05": 8.036465114635947,
+      "0.1": 14.953418116167887,
+      "0.2": 24.695664125984216,
+      "0.3": 31.34127620132428
+    }
+  },
+  "direction_width_dilate": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 4.624302493683478,
+          "ci95": [
+            4.441667007507593,
+            4.815791449346441
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 24.975581677737996,
+          "ci95": [
+            22.99036994212004,
+            26.98709344435647
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 24.034390608918635,
+          "ci95": [
+            22.173357504790765,
+            25.911756753351312
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 24.028504254410695,
+          "ci95": [
+            22.16805950772917,
+            25.894525489176054
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0175,
+          "ci95": [
+            0.0075,
+            0.03
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": 19.410088115235155,
+          "ci95": [
+            17.64079877733766,
+            21.186368806050794
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -0.9411910688193608,
+          "ci95": [
+            -1.1868918328795381,
+            -0.7177378765855342
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.005886354507939728,
+          "ci95": [
+            -0.02025829150606544,
+            0.0330090726489133
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "1.0": 9.071057131012264,
+      "2.0": 17.194957123185155,
+      "4.0": 30.467191701576784,
+      "6.0": 39.40435647990028
+    }
+  },
+  "direction_width_erode": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 4.640991565029776,
+          "ci95": [
+            4.413777049247253,
+            4.878890601547344
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 23.00581023459818,
+          "ci95": [
+            20.873527120607385,
+            25.21053774192383
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 22.22512835646995,
+          "ci95": [
+            20.230191266715973,
+            24.2676161897937
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 22.21564389187367,
+          "ci95": [
+            20.22045171185122,
+            24.259025584154323
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.01125,
+          "ci95": [
+            0.00375,
+            0.02125
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": 17.584136791440173,
+          "ci95": [
+            15.659760145780206,
+            19.565127817129948
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -0.780681878128231,
+          "ci95": [
+            -1.0360715137329672,
+            -0.542737088459578
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.009484464596280162,
+          "ci95": [
+            -0.0036945252475106827,
+            0.026696529553597238
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "1.0": 9.543427852795656,
+      "2.0": 18.90120797971216,
+      "3.0": 27.064739130822463,
+      "4.0": 33.391138462549584
+    }
+  },
+  "extra_direction_fragment": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 0.9227582067169687,
+          "ci95": [
+            0.8743846848260725,
+            0.9715431311525247
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 11.588864691757896,
+          "ci95": [
+            10.068295357687365,
+            13.191309903559587
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 11.398360263944788,
+          "ci95": [
+            9.944411437634267,
+            12.926687331859325
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 11.398360263944788,
+          "ci95": [
+            9.944411437634267,
+            12.926687331859325
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": 10.47560205722782,
+          "ci95": [
+            9.056755667542573,
+            11.962667027237092
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -0.19050442781310828,
+          "ci95": [
+            -0.3247627060534214,
+            -0.06652496753961794
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "0.05": 5.099209571728203,
+      "0.1": 8.68199389243023,
+      "0.2": 14.010580516026716,
+      "0.3": 17.801657075594008
+    }
+  },
+  "global_rotation": {
+    "valid": {
+      "n": 520,
+      "references": 180,
+      "statistics": {
+        "none": {
+          "estimate": 15.927483830538334,
+          "ci95": [
+            15.32421121919876,
+            16.561880007665685
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 15.81846228197288,
+          "ci95": [
+            15.197597215250958,
+            16.461702147064507
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 5.394817503929973,
+          "ci95": [
+            5.077292782602436,
+            5.76050341031836
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 5.394817503929973,
+          "ci95": [
+            5.077292782602436,
+            5.76050341031836
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": -10.53266632660836,
+          "ci95": [
+            -10.884261920902373,
+            -10.181661518099261
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -10.423644778042908,
+          "ci95": [
+            -10.792293638413593,
+            -10.057493519167188
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 80,
+    "lost_in_retained": 0,
+    "complete_references": 167,
+    "complete_by_level": {
+      "0.5": 5.250771006187266,
+      "1.5": 5.50295140148088,
+      "2.5": 5.401390455953816
+    }
+  },
+  "global_scale_down": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 48.35481981381501,
+          "ci95": [
+            47.36342595732261,
+            49.37543631641027
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 48.34731078125989,
+          "ci95": [
+            47.340790734842976,
+            49.385818209970786
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 16.356099898457952,
+          "ci95": [
+            15.660072147544934,
+            17.10085445991469
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 16.356099898457952,
+          "ci95": [
+            15.660072147544934,
+            17.10085445991469
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": -31.99871991535706,
+          "ci95": [
+            -32.511832807786384,
+            -31.490951132031114
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -31.99121088280194,
+          "ci95": [
+            -32.50989609950553,
+            -31.475775670021246
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "0.025": 15.801526479210757,
+      "0.075": 15.200284140289364,
+      "0.125": 17.3496125359271,
+      "0.175": 17.07297643840457
+    }
+  },
+  "global_scale_up": {
+    "valid": {
+      "n": 408,
+      "references": 170,
+      "statistics": {
+        "none": {
+          "estimate": 35.86917170247638,
+          "ci95": [
+            34.141758660579534,
+            37.49252351826593
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 35.61497604391758,
+          "ci95": [
+            33.89619160609453,
+            37.22076092102728
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 13.652614709398872,
+          "ci95": [
+            12.965297816348912,
+            14.404049027095493
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 13.652614709398872,
+          "ci95": [
+            12.965297816348912,
+            14.404049027095493
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": -22.216556993077507,
+          "ci95": [
+            -23.661989332807668,
+            -20.651245579556452
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": -21.962361334518707,
+          "ci95": [
+            -23.401648124002463,
+            -20.41308927026175
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 392,
+    "lost_in_retained": 0,
+    "complete_references": 32,
+    "complete_by_level": {
+      "0.025": 13.556124180021907,
+      "0.075": 12.175319435956906,
+      "0.125": 12.438622225297337,
+      "0.175": 11.108147860888067
+    }
+  },
+  "global_translation": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 43.03446641159674,
+          "ci95": [
+            42.05546799436073,
+            44.032664143405384
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": -43.03446641159674,
+          "ci95": [
+            -44.032664143405384,
+            -42.05546799436073
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "4.0": 0.0,
+      "8.0": 0.0,
+      "12.0": 0.0,
+      "16.0": 0.0
+    }
+  },
+  "keypoint_shift": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 7.467512066708426,
+          "ci95": [
+            7.290497993191806,
+            7.63994921227858
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 7.467512066708426,
+          "ci95": [
+            7.290497993191806,
+            7.63994921227858
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 7.467512066708426,
+          "ci95": [
+            7.290497993191806,
+            7.63994921227858
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 7.467512066708426,
+          "ci95": [
+            7.290497993191806,
+            7.63994921227858
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "2.0": 0.0,
+      "4.0": 1.7230651268072896,
+      "8.0": 12.202411514128318,
+      "12.0": 15.944571625898089
+    }
+  },
+  "local_fragment_shift": {
+    "valid": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "none": {
+          "estimate": 2.2697487679645456,
+          "ci95": [
+            2.135225110448883,
+            2.409078235646843
+          ],
+          "valid_draws": 10000
+        },
+        "translation": {
+          "estimate": 4.301735216976016,
+          "ci95": [
+            3.8865317865221947,
+            4.761868306433862
+          ],
+          "valid_draws": 10000
+        },
+        "constrained": {
+          "estimate": 4.3097152219409605,
+          "ci95": [
+            3.8897202493698892,
+            4.773445060199182
+          ],
+          "valid_draws": 10000
+        },
+        "wide_fine": {
+          "estimate": 4.3097152219409605,
+          "ci95": [
+            3.8897202493698892,
+            4.773445060199182
+          ],
+          "valid_draws": 10000
+        },
+        "new_winner": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - none": {
+          "estimate": 2.039966453976415,
+          "ci95": [
+            1.689187307595505,
+            2.4303350811489923
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - translation": {
+          "estimate": 0.007980004964944776,
+          "ci95": [
+            -0.005451444638824232,
+            0.023140670135605033
+          ],
+          "valid_draws": 10000
+        },
+        "constrained - wide_fine": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "screened_out_n": 0,
+    "lost_in_retained": 0,
+    "complete_references": 200,
+    "complete_by_level": {
+      "4.0": 1.2123674040945591,
+      "8.0": 3.7447253637758773,
+      "12.0": 5.427795336278105,
+      "16.0": 6.853972783615323
+    }
+  }
+}

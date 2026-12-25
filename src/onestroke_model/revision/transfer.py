@@ -66,6 +66,7 @@ class Case:
     strokes: list[
         tuple[int, int, int, np.ndarray]
     ]  # instance, family (1–5), original category, mask
+    empty_records: int = 0
 
 
 def stroke_mapping(path):
@@ -108,8 +109,23 @@ def legacy_cases(mapping, split="test"):
         )
 
 
-def ccse_cases(root, domain):
+def coco_mask(segmentation, h, w):
+    """COCO accepts polygon lists, uncompressed RLEs and encoded RLEs."""
     from pycocotools import mask as coco
+
+    if isinstance(segmentation, list):
+        encoded = coco.merge(coco.frPyObjects(segmentation, h, w))
+    elif isinstance(segmentation["counts"], list):
+        encoded = coco.frPyObjects(segmentation, h, w)
+    else:
+        encoded = segmentation
+    actual = coco.decode(encoded).astype(bool)
+    if actual.shape != (h, w):
+        raise ValueError("Annotation dimensions disagree with image")
+    return actual
+
+
+def ccse_cases(root, domain):
 
     filename, n, n_ann, sha = SOURCES[domain]
     if digest(root / filename) != sha:
@@ -130,16 +146,19 @@ def ccse_cases(root, domain):
                 raise ValueError(f"Image dimensions disagree for {uid}")
             strokes = []
             gt = np.zeros((h, w, 5), bool)
+            empty = 0
             for ann in by_image[info["id"]]:
-                raw = coco.frPyObjects(ann["segmentation"], h, w)
-                m = coco.decode(coco.merge(raw)).astype(bool)
+                m = coco_mask(ann["segmentation"], h, w)
+                if not m.any():
+                    empty += 1
+                    continue
                 cat = ann["category_id"]
                 c = CCSE[cat]
                 strokes.append((ann["id"], c, cat, m))
                 gt[..., c - 1] |= m
             if not strokes:
                 raise ValueError("Missing annotation")
-            yield Case(uid, uid, gray, gt, strokes)
+            yield Case(uid, uid, gray, gt, strokes, empty)
 
 
 def visible_strokes(case):

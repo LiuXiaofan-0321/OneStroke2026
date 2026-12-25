@@ -114,3 +114,32 @@ spatial support and attribution as above, plus the fraction of pairs in
 which residual ink is larger for the edited image. Keep these results
 separate from the original translation-only intervention. No threshold
 or classifier is fitted to either outcome.
+
+## Follow-up analyses of attribution
+
+The first 120 natural comparisons use a B2 trained on other instances of
+those identities. After inspecting those results we added a separate
+question about training exposure. Keep the 120 pairs and their roles and
+take the same direct-ink alignment. Supply to each auxiliary U-Net only
+its held-out characters. Restore its masks to the same evaluation canvas.
+Compare the overlapping head against its one-label projection, the
+exclusive model and the loss ablations. Use the fixed visible allocation
+target and the following two levels of comparison.
+
+* Histogram intersection by sign, cell and direction on each natural
+  pair, with and without changes inside common ink.
+* Mean histogram intersection of the per-pixel direction shares on all
+  visible changes and on true crossings alone. Group per-pixel sums by
+  character, then pool before division. Retain all seeds in every draw.
+  A single family cannot attain more than half credit at a crossing.
+  Only the all-pixel and paired distribution measurements address how
+  much this representational constraint matters to the whole comparison.
+
+For image interventions we also include the planned orientation control
+and a contextual baseline using the local moment regressor from the
+natural test. The former uses only the principal axis and elongation
+of the observed ink difference. The latter sees a neighbourhood of the
+ink on the side with the change, without using a neural segmentation
+mask. Neither receives the true transform or the edited region. These
+are secondary comparisons. The original comparison against the
+descriptor SVM is retained regardless of the additional results.
