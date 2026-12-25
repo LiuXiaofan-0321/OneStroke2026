@@ -194,3 +194,16 @@ the other ablations. The primary descriptive contrast is four minus one
 for macro family Dice, with overlap and endpoint measures tabulated for
 context. The full-data model makes more updates. It is not an
 update-matched comparator for either of these small budgets.
+
+## Exploratory withholding of local proposals
+
+The mixed edits left a non-trivial residual even on their placement-only
+controls. After seeing these residuals we added a separate test of deciding
+when to issue a proposal. The threshold is the nearest-rank 95th percentile
+of the control residuals for all other characters. Apply a strict exceedance
+to both the edited and unchanged version of every withheld glyph. Report
+false positive rate, sensitivity, mean cell IoU with silent cases counted
+as zero and joint family/peak success over all edited cases. Also compare
+the residual of each edit with all control values by AUROC. Refit each
+threshold inside each of 10,000 character-cluster resamples. This exploratory
+rule uses no judgments and cannot define a pedagogical threshold.
