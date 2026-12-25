@@ -176,3 +176,21 @@ over queries, then equally over dyads. Also count top-one retrieval,
 fractionally for ties. Resample intact dyads 10,000 times with fixed
 galleries. This is a restricted, small-gallery check of the identity
 signal. It does not validate assessment against independent teachers.
+
+## Annotation budget sensitivity
+
+To give the low-resource description a measured scale, add two smaller
+training sets without viewing their outcomes. Keep the 5 character folds,
+3 training seeds, fixed thresholds, optimization and augmentation of the
+overlap U-Net. For each seed rank the training examples separately within
+each character by a deterministic hash. Keep either the first example or
+the first four. In each epoch show four instances per retained training
+character in both conditions, repeating the lone example with independently
+drawn augmentation in the first condition. Corresponding batch positions
+contain the same character in both conditions. This fixes the number of
+updates, the character sequence and the random augmentation draws. No
+held-out example may enter either set. Pool out-of-character counts as for
+the other ablations. The primary descriptive contrast is four minus one
+for macro family Dice, with overlap and endpoint measures tabulated for
+context. The full-data model makes more updates. It is not an
+update-matched comparator for either of these small budgets.
