@@ -1,0 +1,85 @@
+"""Toy units only. No archived or prospective participant answers are generated."""
+
+import numpy as np
+import pytest
+
+from onestroke_model.revision.identity import METHODS, ranking, summarize
+from onestroke_model.revision.return_tables import fragment, show
+from onestroke_model.revision.returns import location_block
+
+
+def test_gallery_ties_and_clustering():
+    assert ranking([1, 1, 0], 1) == (0.75, 0.5)
+    assert ranking([2, 1, 0], 1) == (0.5, 0.0)
+    with pytest.raises(ValueError):
+        ranking([1], 0)
+    rows = []
+    for block, n in enumerate((2, 4)):
+        for i in range(n):
+            for j in range(n):
+                ordinals = {k: float(i == j) if not block else float(i != j) for k in METHODS}
+                rows.append(
+                    {
+                        "dyad": str(block),
+                        "query": str(i),
+                        "reference": str(j),
+                        "query_blank": 0,
+                        "reference_blank": 0,
+                        **ordinals,
+                    }
+                )
+    d = summarize(rows, reps=128)
+    assert (d["dyads"], d["queries"], d["comparisons"]) == (2, 6, 20)
+    # A micro average over queries would give one third. Both dyads count equally.
+    assert d["statistics"]["direct_rank"]["estimate"] == 0.5
+    assert d["statistics"]["direct_first"]["estimate"] == 0.5
+    assert d["statistics"]["chance_first"]["estimate"] == 0.375
+    assert d["statistics"]["predicted_rank - direct_rank"]["ci95"] == [0.0, 0.0]
+    with pytest.raises(ValueError):
+        summarize(rows[:-1], reps=10)
+    with pytest.raises(ValueError):
+        summarize(rows + [rows[0]], reps=10)
+
+
+def test_empty_followup_is_not_a_result():
+    no_response = {"blocks": {b: {"status": "No complete return"} for b in "ABC"}}
+    assert fragment(no_response) is None
+    assert show(None) == "--"
+    assert show({"estimate": None}) == "--"
+
+
+def test_illustrative_region_geometry_counts_abstentions_separately():
+    test_ids = ("A", "B")
+
+    def toy_pair(i):
+        return "toy-" + str(i)
+
+    inputs = [
+        {"pair_id": toy_pair(i), "evaluator_id": q, "answer": [] if i < 4 else [2, 3]}
+        for q in test_ids
+        for i in range(40)
+    ]
+    book = {
+        toy_pair(i): {
+            "direct_cell": "1",
+            "xfit_cell": "2",
+            "ink_peak": "2",
+            "share_peak": "2",
+            "ink_extent": "1 2 3",
+        }
+        for i in range(40)
+    }
+    scores = location_block(inputs, test_ids, book, reps=16)
+    assert scores["A"]["marked"] == 36
+    assert scores["A"]["no_clear_difference"] == 4
+    assert scores["A/B"]["both_empty"] == 4
+    assert scores["A/B"]["jaccard_either_marked"]["jaccard"]["estimate"] == 1.0
+    m = scores["A"]["conditional_on_marked"]
+    assert m["ink_peak_hit"]["estimate"] == 1.0
+    assert m["ink_peak_iou"]["estimate"] == 0.5
+    assert m["ink_extent_iou"]["estimate"] == pytest.approx(2.0 / 3)
+    assert m["ink_extent_exact"]["estimate"] == 0.0
+    assert m["ink_extent_size"]["estimate"] == 3.0
+    assert m["xfit_cell_hit - direct_cell_hit"]["estimate"] == 1.0
+    with pytest.raises(ValueError):
+        ranking([np.nan, 1], 0)

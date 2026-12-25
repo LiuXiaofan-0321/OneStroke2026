@@ -15,6 +15,13 @@ from onestroke_model.revision.common import FOLDS, RESULTS, SEEDS, fold_of, glyp
 from onestroke_model.revision.pixels import ablation, counts
 from onestroke_model.revision.protocol import DEV, digest, read_csv, save_csv, save_json
 from onestroke_model.revision.statistics import paired_spearman, within_character
+from onestroke_model.visible_residual import (
+    Warp,
+    attributed_mass,
+    cell_mass,
+    cover,
+    refine_translation,
+)
 
 CACHE = train.WORK / "predictions"
 SINGLE = "single_label_decode"
@@ -25,7 +32,7 @@ def evaluate_one(variant, seed, fold, ids, inputs):
     model = train.load_model(variant, seed, fold)
     _, indices, _, _ = train.partition(ids, fold)
     result = []
-    yhat = []
+    yhat = {}
     for start in range(0, len(indices), train.BATCH):
         idx = indices[start : start + train.BATCH]
         x = torch.from_numpy(inputs[idx, :1]) / 255.0
@@ -54,19 +61,19 @@ def evaluate_one(variant, seed, fold, ids, inputs):
                         **row,
                     }
                 )
-            if name == "overlap":
-                yhat.append(np.packbits(binary, axis=-1))
+            yhat.setdefault(name, []).append(np.packbits(binary, axis=-1))
     path = train.model_path(variant, seed, fold)
     meta = json.loads(path.with_suffix(".json").read_text())
     meta["last_loss"] = meta.pop("loss")[-1]
     if meta["input_sha256"] != digest(train.INPUT_FILE):
         raise ValueError("Mismatched training targets")
-    if variant == "overlap":
-        CACHE.mkdir(parents=True, exist_ok=True)
+    for head, packed in yhat.items():
+        path = prediction_file(head, seed, fold)
+        path.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(
-            CACHE / f"{seed}_{fold}.npz",
+            path,
             ids=[ids[i] for i in indices],
-            masks=np.concatenate(yhat),
+            masks=np.concatenate(packed),
             checkpoint=meta["checkpoint"],
         )
     return result, meta
@@ -116,14 +123,19 @@ def restored(bits):
     return np.unpackbits(a[..., None], axis=-1, count=6).astype(bool)
 
 
-def panels():
+def prediction_file(variant, seed, fold):
+    return CACHE / variant / f"{seed}_{fold}.npz"
+
+
+def panels(variant="overlap"):
     per_seed = {}
     wanted = {r["sample_id"] for r in samples()}
     for seed in SEEDS:
         bank = {}
         for fold in FOLDS:
-            path = train.model_path("overlap", seed, fold)
-            with np.load(CACHE / f"{seed}_{fold}.npz", allow_pickle=False) as data:
+            model_key = "overlap" if variant == SINGLE else variant
+            path = train.model_path(model_key, seed, fold)
+            with np.load(prediction_file(variant, seed, fold), allow_pickle=False) as data:
                 if data["checkpoint"].item() != digest(path):
                     raise ValueError("Predictions do not match current weights")
                 for sid, m in zip(data["ids"], data["masks"], strict=True):
@@ -139,6 +151,28 @@ def panels():
         return restored((a & b) | (a & c) | (b & c))
 
     return per_seed, majority
+
+
+def blind_localization(row, majority):
+    """Score the natural follow-up without access to the hidden return file.
+
+    The original ink and prediction-only single cells stay in the scorebook.
+    Extra comparisons share the same registration and signed support. Cell IDs
+    in the form are 1-based. A deterministic prefix has the same 90% coverage
+    as the main controlled experiment, with no cap on the number of cells.
+    """
+    x, y = [glyph(row[k]) < 240 for k in study.ROLES]
+    _, t = scalar.PreparedReferenceScorer(scalar._ink_stack(y)).align(scalar._ink_stack(x))
+    warp = refine_translation(x, y, Warp.from_search(t), radius=round(32 * len(x) / 512))
+    r = warp.apply(y)
+    a, b = [majority(row[k])[..., :5] for k in study.ROLES]
+    cells = cell_mass(x ^ r)
+    mass = attributed_mass(x, r, a, warp.apply(b))[:, :, :5]
+    return {
+        "ink_peak": int(cells.argmax()) + 1 if cells.any() else 0,
+        "share_peak": int(np.unravel_index(mass.argmax(), mass.shape)[1]) + 1 if mass.any() else 0,
+        "ink_extent": " ".join(str(c + 1) for c in sorted(cover(cells))),
+    }
 
 
 def coordinator(rows):
@@ -161,6 +195,9 @@ def coordinator(rows):
         "coverage",
         "direct_cell",
         "xfit_cell",
+        "ink_peak",
+        "share_peak",
+        "ink_extent",
     )
     save_csv(folder / "followup_scores.csv", [{k: r[k] for k in fields} for r in rows])
     info.update(
@@ -188,6 +225,7 @@ def human():
                 "xfit_coverage": result["coverage"],
             }
         )
+        row.update(blind_localization(row, majority))
         if row["pair_id"] in targets:
             for seed in SEEDS:
 

@@ -12,10 +12,12 @@ from collections import Counter
 import numpy as np
 from scipy.stats import rankdata
 
+from onestroke_model.revision import identity
+from onestroke_model.revision.allocation_summary import summarize
 from onestroke_model.revision.audit import archived, cohort
-from onestroke_model.revision.common import DIRECT, RESULTS, SEEDS, fold_of, samples
+from onestroke_model.revision.common import RESULTS, SEEDS, fold_of, samples
 from onestroke_model.revision.pixels import metrics
-from onestroke_model.revision.protocol import DEV, read_csv
+from onestroke_model.revision.protocol import DEV, DIRECT, read_csv
 
 
 def data(name):
@@ -190,6 +192,28 @@ def check_crossfit():
                     eq(np.mean(v), summary["estimates"][k]["estimate"])
 
 
+def check_attribution():
+    rows = read_csv(RESULTS / "heldout_allocations.csv")
+    expected = {
+        (r["candidate"], r["reference"], r["char"])
+        for r in read_csv(RESULTS / "natural_allocations.csv")
+    }
+    if len(rows) != 1800 or expected != {(r["candidate"], r["reference"], r["char"]) for r in rows}:
+        raise ValueError("Cross-fitted comparisons on different pairs")
+    d = data("heldout_allocations")
+    report = summarize(rows)
+    for k in ("pairs", "pixels", "crossings", "pairs_with_crossings"):
+        eq(d[k], report[k])
+    for kind in ("variants", "contrasts"):
+        for key, values in report[kind].items():
+            for k, stat in values.items():
+                eq(d[kind][key][k]["estimate"], stat["estimate"])
+                eq(d[kind][key][k]["ci95"], stat["ci95"])
+    for variant in ("exclusive", "single_label_decode"):
+        if d["variants"][variant]["crossing_agreement"]["estimate"] > 0.5 + 1e-10:
+            raise ValueError("Infeasible single-label result")
+
+
 def compare_means(rows, values):
     for k, v in values.items():
         if " - " in k:
@@ -292,8 +316,21 @@ def check_transfer(domains):
         check_context("stress", stress)
 
 
+def check_galleries():
+    scores = read_csv(RESULTS / "historical_galleries.csv")
+    d = data("historical_galleries")
+    recomputed = identity.summarize(scores)
+    for stat, count in (("dyads", 22), ("queries", 139), ("comparisons", 979)):
+        eq(recomputed[stat], count)
+        eq(d[stat], count)
+    eq(recomputed["blank_parses"], d["blank_parses"])
+    for k, item in recomputed["statistics"].items():
+        eq(item["estimate"], d["statistics"][k]["estimate"])
+        eq(item["ci95"], d["statistics"][k]["ci95"])
+
+
 def main():
-    choices = ("basic", "features", "masks", "project", "external", "crossfit")
+    choices = ("basic", "features", "masks", "project", "external", "identity", "crossfit")
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
@@ -309,8 +346,11 @@ def main():
             check_transfer({"project": 120})
         if name == "external":
             check_transfer({"w": 729, "k": 937})
+        if name == "identity":
+            check_galleries()
         if name == "crossfit":
             check_crossfit()
+            check_attribution()
             check_scores("crossfit_scores", "crossfit_pairs")
         print(name, "OK", flush=True)
 
