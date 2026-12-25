@@ -158,8 +158,11 @@ def load_model(variant, seed, fold, work=WORK):
     return model.eval().to(memory_format=torch.channels_last)
 
 
-def fit(variant, seed, fold):
-    path = model_path(variant, seed, fold)
+def fit(variant, seed, fold, *, budget=None, work=WORK):
+    if (work == WORK) != (budget is None):
+        raise ValueError("Keep limited-budget fits outside the main grid")
+    path = model_path(variant, seed, fold, work)
+    path.parent.mkdir(parents=True, exist_ok=True)
     inputs = json.loads((WORK / "inputs.json").read_text())
     ids = [r["sample_id"] for r in samples()]
     if (
@@ -169,6 +172,16 @@ def fit(variant, seed, fold):
     ):
         raise ValueError("Rebuild auxiliary inputs")
     train, test, train_chars, test_chars = partition(ids, fold)
+    budget_log = {}
+    if budget is not None:
+        from onestroke_model.revision.budget_design import limited_indices
+
+        train = limited_indices(ids, train, seed, budget)
+        budget_log = {
+            "per_character": budget,
+            "epoch_presentations": [ids[i] for i in train],
+            "updates": EPOCHS * math.ceil(len(train) / BATCH),
+        }
     data = torch.from_numpy(np.load(INPUT_FILE, mmap_mode="c"))
     train_idx = torch.tensor(train)
     torch.manual_seed(seed)
@@ -198,7 +211,8 @@ def fit(variant, seed, fold):
             "variant": variant,
             "seed": seed,
             "fold": fold,
-            "train_n": len(train),
+            "train_n": len(set(train)),
+            **budget_log,
             "test_n": len(test),
             "train_chars": train_chars,
             "test_chars": test_chars,

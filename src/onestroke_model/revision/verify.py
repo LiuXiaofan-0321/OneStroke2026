@@ -15,6 +15,7 @@ from scipy.stats import rankdata
 from onestroke_model.revision import identity
 from onestroke_model.revision.allocation_summary import summarize
 from onestroke_model.revision.audit import archived, cohort
+from onestroke_model.revision.budget_design import BUDGETS, limited_indices
 from onestroke_model.revision.common import RESULTS, SEEDS, fold_of, samples
 from onestroke_model.revision.pixels import metrics
 from onestroke_model.revision.protocol import DEV, DIRECT, read_csv
@@ -176,6 +177,45 @@ def check_crossfit():
             raise ValueError("Character leakage")
         if held != {i for i in range(40) if fold_of(str(i)) == fit["fold"]}:
             raise ValueError("Inconsistent fold")
+    check_per_seed(rows, d)
+
+
+def check_budget():
+    logs = data("budget_training")
+    rows = read_csv(RESULTS / "budget_counts.csv")
+    if len(logs) != 30 or len(rows) != 240:
+        raise ValueError("Incomplete budget comparison")
+    schedule = {(r["per_character"], r["seed"], r["fold"]): r for r in logs}
+    ids = [r["sample_id"] for r in samples()]
+    if len({r["checkpoint"] for r in logs}) != 30 or len({r["input_sha256"] for r in logs}) != 1:
+        raise ValueError("Check unique budget checkpoints and common inputs")
+    for fold in range(5):
+        train = [i for i, x in enumerate(ids) if fold_of(x) != fold]
+        for seed in SEEDS:
+            seq = None
+            for budget in BUDGETS:
+                r = schedule[budget, seed, fold]
+                current = [ids[i] for i in limited_indices(ids, train, seed, budget)]
+                if current != r["epoch_presentations"] or r["train_n"] != len(set(current)):
+                    raise ValueError("Unexpected labeled subset")
+                order = [int(k.split("/")[0]) for k in current]
+                if seq is not None and order != seq:
+                    raise ValueError("Mismatch in training character order")
+                seq = order
+                if (
+                    r["variant"] != "overlap"
+                    or r["epochs"] != 40
+                    or r["updates"] != 40 * ((len(seq) + 7) // 8)
+                ):
+                    raise ValueError("Unequal budget schedule")
+                if set(r["test_chars"]) != set(range(40)) - set(seq) or r["test_n"] != len(
+                    ids
+                ) - len(train):
+                    raise ValueError("Overlapping characters in budget study")
+    check_per_seed(rows, data("budget_segmentation"))
+
+
+def check_per_seed(rows, d):
     for variant, summary in d["variants"].items():
         for j, seed in enumerate(sorted(SEEDS)):
             sub = [r for r in rows if r["variant"] == variant and int(r["seed"]) == seed]
@@ -330,11 +370,22 @@ def check_galleries():
 
 
 def main():
-    choices = ("basic", "features", "masks", "project", "external", "identity", "crossfit")
+    choices = (
+        "budget",
+        "basic",
+        "features",
+        "masks",
+        "project",
+        "external",
+        "identity",
+        "crossfit",
+    )
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
     for name in args.only:
+        if name == "budget":
+            check_budget()
         if name == "basic":
             check_original()
             check_scores("development", "development_ablations")

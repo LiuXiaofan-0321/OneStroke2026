@@ -1,0 +1,6 @@
+failure_type,count,fraction_of_exact_region_failures
+multi_region_or_grid_boundary_truth,1922,0.5391304347826087
+wrong_direction_channel,876,0.24572230014025245
+local_finding_absent_from_top3,718,0.20140252454417953
+wrong_missing_extra_type,38,0.010659186535764377
+alignment_residual_region_shift,11,0.0030855539971949507

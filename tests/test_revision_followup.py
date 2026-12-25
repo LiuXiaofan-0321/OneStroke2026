@@ -83,3 +83,44 @@ def test_illustrative_region_geometry_counts_abstentions_separately():
     assert m["xfit_cell_hit - direct_cell_hit"]["estimate"] == 1.0
     with pytest.raises(ValueError):
         ranking([np.nan, 1], 0)
+
+
+def test_matched_budgets_have_identical_character_sequence():
+    from collections import Counter
+
+    from onestroke_model.revision.budget_design import limited_indices
+
+    ids = [f"{i}/{j}" for i in range(5) for j in range(12)]
+    train = list(range(48))
+    a = limited_indices(ids, train, 246, 1)
+    b = limited_indices(ids, train, 246, 4)
+    assert len(a) == len(b) == 16
+    assert set(a) < set(b) <= set(train)
+    assert set(Counter(a).values()) == {4}
+    assert set(Counter(b).values()) == {1}
+    assert [ids[k][0] for k in a] == [ids[k][0] for k in b]
+    assert b == limited_indices(ids, train[::-1], 246, 4)
+    with pytest.raises(ValueError):
+        limited_indices(ids, train[:2], 246, 1)
+
+
+def test_thresholds_are_fitted_on_other_controls_inside_resampling():
+    from scipy.stats import mannwhitneyu
+
+    from onestroke_model.revision.withholding import metrics, threshold_draws
+
+    groups = np.repeat(np.arange(5), 3)
+    control = np.array([0.0, 0.6, 0.4, 0.2, 0.3, 0.1, 0.1, 0.6, 0.9, 0.5, 0.3, 0.2, 0.5, 0.3, 0.1])
+    edit = np.minimum(1.0, control + 0.2)
+    freq = np.repeat([[1, 1, 1, 1, 1], [0, 1, 2, 1, 1]], 3, axis=1)
+    limits = threshold_draws(control, groups, freq)
+    scores = metrics(control, edit, np.ones_like(edit), np.ones_like(edit), groups, freq)
+    for i, w in enumerate(freq):
+        indices = np.repeat(np.arange(len(groups)), w)
+        for j in range(len(groups)):
+            seen = indices[groups[indices] != groups[j]]
+            expected = np.quantile(control[seen], 0.95, method="inverted_cdf")
+            assert limits[i, j] == expected
+        stat = mannwhitneyu(edit[indices], control[indices]).statistic
+        assert scores["auc"][i] == stat / len(indices) ** 2
+        assert scores["sensitivity"][i] == scores["joint"][i]

@@ -100,20 +100,24 @@ def segmentation(variants=train.VARIANTS):
         save_json(RESULTS / "crossfit_segmentation.json", report)
         save_json(RESULTS / "crossfit_training.json", manifest)
         save_csv(train.WORK / "counts.csv", rows)
-        # Reduce the public sufficient counts to the bootstrap unit.
-        keys = ("variant", "seed", "cluster")
-        grouped = {}
-        for r in rows:
-            key = tuple(r[k] for k in keys)
-            group = grouped.setdefault(key, {k: r[k] for k in keys})
-            for k, v in r.items():
-                if k not in (*keys, "sample_id"):
-                    group[k] = group.get(k, 0) + v
-        for group in grouped.values():
-            if group["variant"] == "no_endpoint":
-                for k in ("end_true", "end_pred", "end_tp"):
-                    group[k] = ""
-        save_csv(RESULTS / "character_counts.csv", grouped.values())
+        collapse_counts(rows, RESULTS / "character_counts.csv")
+
+
+def collapse_counts(rows, output):
+    # Reduce the public sufficient counts to the bootstrap unit.
+    keys = ("variant", "seed", "cluster")
+    grouped = {}
+    for r in rows:
+        key = tuple(r[k] for k in keys)
+        group = grouped.setdefault(key, {k: r[k] for k in keys})
+        for k, v in r.items():
+            if k not in (*keys, "sample_id"):
+                group[k] = group.get(k, 0) + v
+    for group in grouped.values():
+        if group["variant"] == "no_endpoint":
+            for k in ("end_true", "end_pred", "end_tp"):
+                group[k] = ""
+    save_csv(output, grouped.values())
 
 
 def restored(bits):

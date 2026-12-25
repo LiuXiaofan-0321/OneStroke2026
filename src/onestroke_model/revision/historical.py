@@ -10,6 +10,7 @@ import numpy as np
 from onestroke_model.revision.common import RESULTS
 from onestroke_model.revision.extent import key
 from onestroke_model.revision.protocol import PAPER, read_csv, save_csv, save_json
+from onestroke_model.revision.statistics import paired_means
 
 
 def holm(values):
@@ -89,6 +90,13 @@ def main():
     )
     cross = PAPER / "cross_reference"
     cross_data = json.loads((cross / "cross_reference_statistics.json").read_text())
+    including_identity = [
+        float(r["v1_coverage_corrected"]) - float(r["v1_current"])
+        for r in audit
+        if r["status"] == "valid"
+    ]
+    if len(including_identity) != 7804:
+        raise ValueError("Unexpected historical denominator")
     report = {
         "attempted": len(raw),
         "valid": len(valid),
@@ -103,6 +111,9 @@ def main():
             "mean": float(np.mean(deltas)),
             "min": float(min(deltas)),
             "max": float(max(deltas)),
+            "nonzero": int(np.count_nonzero(np.abs(deltas) > 1e-12)),
+            "including_200_identities": float(np.mean(including_identity)),
+            "paired": paired_means({"delta": deltas}, [x[0] for x in valid])["delta"],
         },
         "cross_reference": read_csv(cross / "cross_reference_summary.csv"),
         "effect": cross_data["effects_vs_negative"]["same_character_cross_style"]["cliffs_delta"],

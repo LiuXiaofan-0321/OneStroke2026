@@ -38,6 +38,123 @@
       0.26155750000000433
     ]
   },
+  "fit_by_fold": {
+    "0": {
+      "train_pairs": 115,
+      "test_pairs": 35,
+      "test_characters": 9,
+      "observed_grid_polar_projection": [
+        0.225,
+        0.775,
+        0.0
+      ],
+      "bootstrap_percentiles_grid_polar_projection": [
+        [
+          0.0,
+          0.1,
+          0.0
+        ],
+        [
+          0.525,
+          0.975,
+          0.55
+        ]
+      ],
+      "unique_choices": 461
+    },
+    "1": {
+      "train_pairs": 125,
+      "test_pairs": 25,
+      "test_characters": 7,
+      "observed_grid_polar_projection": [
+        0.075,
+        0.775,
+        0.15
+      ],
+      "bootstrap_percentiles_grid_polar_projection": [
+        [
+          0.0,
+          0.025,
+          0.0
+        ],
+        [
+          0.475,
+          0.975,
+          0.725
+        ]
+      ],
+      "unique_choices": 486
+    },
+    "2": {
+      "train_pairs": 125,
+      "test_pairs": 25,
+      "test_characters": 7,
+      "observed_grid_polar_projection": [
+        0.225,
+        0.7,
+        0.075
+      ],
+      "bootstrap_percentiles_grid_polar_projection": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.625,
+          0.975,
+          0.725
+        ]
+      ],
+      "unique_choices": 547
+    },
+    "3": {
+      "train_pairs": 112,
+      "test_pairs": 38,
+      "test_characters": 10,
+      "observed_grid_polar_projection": [
+        0.075,
+        0.65,
+        0.275
+      ],
+      "bootstrap_percentiles_grid_polar_projection": [
+        [
+          0.0,
+          0.075,
+          0.0
+        ],
+        [
+          0.475,
+          0.9506249999999908,
+          0.6
+        ]
+      ],
+      "unique_choices": 450
+    },
+    "4": {
+      "train_pairs": 123,
+      "test_pairs": 27,
+      "test_characters": 7,
+      "observed_grid_polar_projection": [
+        0.075,
+        0.775,
+        0.15
+      ],
+      "bootstrap_percentiles_grid_polar_projection": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.525,
+          0.975,
+          0.775
+        ]
+      ],
+      "unique_choices": 523
+    }
+  },
   "refit_minus_coverage_aware_score": {
     "estimate": 0.11092309106442605,
     "ci95": [

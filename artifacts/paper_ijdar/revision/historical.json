@@ -1,0 +1,99 @@
+{
+  "attempted": 8400,
+  "valid": 7604,
+  "invalid": {
+    "global_scale_up": 392,
+    "compound_allowed_transform": 324,
+    "global_rotation": 80
+  },
+  "inactive_references": [
+    {
+      "style_id": "ALL",
+      "inactive_direction_count": "0",
+      "reference_count": "159",
+      "fraction": "0.795"
+    },
+    {
+      "style_id": "ALL",
+      "inactive_direction_count": "1",
+      "reference_count": "36",
+      "fraction": "0.18"
+    },
+    {
+      "style_id": "ALL",
+      "inactive_direction_count": "2",
+      "reference_count": "5",
+      "fraction": "0.025"
+    },
+    {
+      "style_id": "ALL",
+      "inactive_direction_count": "3",
+      "reference_count": "0",
+      "fraction": "0.0"
+    },
+    {
+      "style_id": "ALL",
+      "inactive_direction_count": "4",
+      "reference_count": "0",
+      "fraction": "0.0"
+    },
+    {
+      "style_id": "ALL",
+      "inactive_direction_count": "5",
+      "reference_count": "0",
+      "fraction": "0.0"
+    }
+  ],
+  "both_empty": 1580,
+  "correction": {
+    "mean": -0.2964192941193398,
+    "min": -15.40208841310033,
+    "max": 0.0,
+    "nonzero": 1252,
+    "including_200_identities": -0.28882269509014097,
+    "paired": {
+      "estimate": -0.2964192941193398,
+      "ci95": [
+        -0.3938628261159363,
+        -0.20804854232446943
+      ],
+      "valid_draws": 10000
+    }
+  },
+  "cross_reference": [
+    {
+      "pair_type": "same_character_same_style_different_instance",
+      "n": "0",
+      "mean": "",
+      "median": "",
+      "std_ddof1": "",
+      "mean_ci95_low": "",
+      "mean_ci95_high": ""
+    },
+    {
+      "pair_type": "same_character_cross_style",
+      "n": "7",
+      "mean": "20.238924687692737",
+      "median": "20.272366415693043",
+      "std_ddof1": "7.140099257580771",
+      "mean_ci95_low": "15.639026721128785",
+      "mean_ci95_high": "25.06926255711955"
+    },
+    {
+      "pair_type": "different_character_negative",
+      "n": "50",
+      "mean": "9.740713609644855",
+      "median": "8.868711271411229",
+      "std_ddof1": "4.535488097684541",
+      "mean_ci95_low": "8.584413198578277",
+      "mean_ci95_high": "10.969867422489187"
+    }
+  ],
+  "effect": 0.84,
+  "family_holm_p": [
+    5.744585651045409e-34,
+    5.744585651045409e-34,
+    5.744585651045409e-34,
+    2.3947843715537075e-14
+  ]
+}

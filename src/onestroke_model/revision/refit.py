@@ -7,6 +7,7 @@ condition on the retrospective feature families and the fixed five folds.
 from __future__ import annotations
 
 import numpy as np
+from scipy.stats import kendalltau, spearmanr
 
 from onestroke_model.revision.common import RESULTS
 from onestroke_model.revision.protocol import DEV, DIRECT, read_csv, save_json
@@ -14,6 +15,7 @@ from onestroke_model.revision.statistics import (
     REPS,
     SEED,
     interval,
+    paired_spearman,
     weighted_rank,
     weighted_spearman,
     weights,
@@ -110,6 +112,57 @@ def refit_spearman(predictions, y, w):
     return np.array(result)
 
 
+def score_range(dev, scores, target, groups):
+    """Character extremes vs interior ranks of the original stratified sample.
+
+    These are within-frame sensitivities, not estimates for unsampled pairs.
+    This comparison holds the features and historical OOF predictions fixed.
+    """
+    extreme = np.zeros(len(dev), bool)
+    for g in np.unique(groups):
+        order = sorted(
+            np.flatnonzero(groups == g),
+            key=lambda i: (scores["production"][i], dev[i]["source_pair_id"]),
+        )
+        if len(order) not in (3, 4):
+            raise ValueError("Unexpected number selected per character")
+        extreme[order[0]] = extreme[order[-1]] = True
+    if extreme.sum() != 80:
+        raise ValueError("Expected two extremes per character")
+    result = {}
+    for name, sub in (("extremes", extreme), ("interior", ~extreme)):
+        result[name] = {
+            "n": int(sub.sum()),
+            "characters": len(np.unique(groups[sub])),
+            "spearman": paired_spearman(
+                {k: v[sub] for k, v in scores.items()},
+                target[sub],
+                groups[sub],
+                [("asds", "direct"), ("oof", "coverage")],
+            ),
+        }
+    # Different pair counts per stratum, but every character appears in both.
+    paired = np.vstack((np.ones(len(target)), *weights(groups, REPS, SEED)))
+    result["extremes_minus_interior"] = {}
+    for k, v in scores.items():
+        a, b = (
+            weighted_spearman(v[sub], target[sub], paired[:, sub]) for sub in (extreme, ~extreme)
+        )
+        diff = a - b
+        result["extremes_minus_interior"][k] = interval(diff[0], diff[1:])
+    result["full_kendall_tau_b"] = {
+        k: float(kendalltau(v, target, variant="b").statistic) for k, v in scores.items()
+    }
+    result["omit_one_character_fixed_scores"] = {}
+    for k, x in scores.items():
+        rho = [
+            float(spearmanr(x[groups != g], target[groups != g]).statistic)
+            for g in np.unique(groups)
+        ]
+        result["omit_one_character_fixed_scores"][k] = [min(rho), max(rho)]
+    return result
+
+
 def main():
     dev = read_csv(DEV)
     direct = {r["source_pair_id"]: float(r["direct_ink_asds_score"]) for r in read_csv(DIRECT)}
@@ -131,6 +184,19 @@ def main():
             str(k): v[1:].mean(0).tolist() for k, v in by_fold.items()
         },
     }
+    report["fit_by_fold"] = {
+        str(fold): {
+            "train_pairs": int((folds != fold).sum()),
+            "test_pairs": int((folds == fold).sum()),
+            "test_characters": len(set(groups[folds == fold])),
+            "observed_grid_polar_projection": v[0].tolist(),
+            "bootstrap_percentiles_grid_polar_projection": np.quantile(
+                v[1:], [0.025, 0.975], axis=0
+            ).tolist(),
+            "unique_choices": len(np.unique(v[1:], axis=0)),
+        }
+        for fold, v in by_fold.items()
+    }
     scores = {
         k: np.array([float(r[k]) for r in dev])
         for k in (
@@ -144,6 +210,19 @@ def main():
     for k, x in scores.items():
         diff = rho - weighted_spearman(x, y, w)
         report[f"refit_minus_{k}"] = interval(diff[0], diff[1:])
+    sensitivity = score_range(
+        dev,
+        {
+            "production": scores["production_score"],
+            "coverage": scores["coverage_aware_score"],
+            "asds": scores["spatial_structure_score"],
+            "direct": scores["direct"],
+            "oof": recorded,
+        },
+        y,
+        groups,
+    )
+    save_json(RESULTS / "score_range.json", sensitivity)
     save_json(RESULTS / "refit.json", report)
     print(report)
 
