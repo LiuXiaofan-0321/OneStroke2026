@@ -1,0 +1,190 @@
+{
+  "nuisance": {
+    "eligible": 2804,
+    "complete": 2722,
+    "complete_references": 200,
+    "cropped": {
+      "translation": 28,
+      "constrained": 27,
+      "wide_coarse": 41,
+      "wide_fine": 27,
+      "extra": 28
+    },
+    "statistics": {
+      "none": {
+        "estimate": 38.30454869787827,
+        "ci95": [
+          37.40267887849986,
+          39.24765607878311
+        ],
+        "valid_draws": 10000
+      },
+      "translation": {
+        "estimate": 24.871222581338223,
+        "ci95": [
+          24.070462242346743,
+          25.65466343842769
+        ],
+        "valid_draws": 10000
+      },
+      "constrained": {
+        "estimate": 8.222172173325784,
+        "ci95": [
+          7.843072430006699,
+          8.630271130896649
+        ],
+        "valid_draws": 10000
+      },
+      "wide_coarse": {
+        "estimate": 11.157821131083162,
+        "ci95": [
+          10.690601154112546,
+          11.656003306925369
+        ],
+        "valid_draws": 10000
+      },
+      "wide_fine": {
+        "estimate": 8.222172173325784,
+        "ci95": [
+          7.843072430006699,
+          8.630271130896649
+        ],
+        "valid_draws": 10000
+      },
+      "extra": {
+        "estimate": 8.184822735690789,
+        "ci95": [
+          7.813063313002841,
+          8.586796379582351
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - none": {
+        "estimate": -30.082376524552483,
+        "ci95": [
+          -30.72462353686541,
+          -29.454482728462665
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_coarse": {
+        "estimate": -2.935648957757378,
+        "ci95": [
+          -3.074882092192943,
+          -2.7946705305432786
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_fine": {
+        "estimate": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - extra": {
+        "estimate": 0.03734943763499565,
+        "ci95": [
+          0.018819249133173965,
+          0.05731215664492066
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "structural": {
+    "eligible": 4800,
+    "complete": 4540,
+    "complete_references": 200,
+    "cropped": {
+      "translation": 176,
+      "constrained": 221,
+      "wide_coarse": 211,
+      "wide_fine": 221,
+      "extra": 0
+    },
+    "statistics": {
+      "none": {
+        "estimate": 3.5939445203557208,
+        "ci95": [
+          3.4992890458729615,
+          3.6894865889337503
+        ],
+        "valid_draws": 10000
+      },
+      "translation": {
+        "estimate": 13.898121668147724,
+        "ci95": [
+          12.750987322665603,
+          15.043326109558334
+        ],
+        "valid_draws": 10000
+      },
+      "constrained": {
+        "estimate": 13.533823070649564,
+        "ci95": [
+          12.448179177974065,
+          14.611601403453694
+        ],
+        "valid_draws": 10000
+      },
+      "wide_coarse": {
+        "estimate": 13.772815056997931,
+        "ci95": [
+          12.648181785778826,
+          14.900169228733885
+        ],
+        "valid_draws": 10000
+      },
+      "wide_fine": {
+        "estimate": 13.525600394501405,
+        "ci95": [
+          12.44130817965675,
+          14.600251847085971
+        ],
+        "valid_draws": 10000
+      },
+      "extra": {
+        "estimate": 3.5939445203557208,
+        "ci95": [
+          3.4992890458729615,
+          3.6894865889337503
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - none": {
+        "estimate": 9.939878550293844,
+        "ci95": [
+          8.908301228028753,
+          10.973218024688599
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_coarse": {
+        "estimate": -0.23899198634836694,
+        "ci95": [
+          -0.30979800715731076,
+          -0.17363891319627317
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - wide_fine": {
+        "estimate": 0.008222676148159636,
+        "ci95": [
+          0.001114823787957331,
+          0.017527952952426238
+        ],
+        "valid_draws": 10000
+      },
+      "constrained - extra": {
+        "estimate": 9.939878550293844,
+        "ci95": [
+          8.908301228028753,
+          10.973218024688599
+        ],
+        "valid_draws": 10000
+      }
+    }
+  }
+}

@@ -67,7 +67,10 @@ def rows():
 
 
 def write_units(path=PATH):
+    from onestroke_model.revision.postfit import augment
+
     data = rows()
+    augment(data)
     keys = list(dict.fromkeys(k for r in data for k in r))
     stream = io.StringIO()
     w = csv.DictWriter(stream, fieldnames=keys, lineterminator="\n")

@@ -20,6 +20,7 @@ from onestroke_model.revision.audit import archived, calibration, cohort, verify
 from onestroke_model.revision.budget_design import BUDGETS, limited_indices
 from onestroke_model.revision.common import QC, RESULTS, SEEDS, fold_of, samples
 from onestroke_model.revision.pixels import metrics
+from onestroke_model.revision.postfit import summary as summarize_fits
 from onestroke_model.revision.protocol import DEV, DIRECT, PAPER, read_csv
 from onestroke_model.revision.render_groups import group
 from onestroke_model.revision.source_tiles import summarize as summarize_tiles
@@ -248,6 +249,7 @@ def check_masks():
             "old_exact": "diagnostic_exact",
         }
         eq(mean(local, alias.get(k, k)), d["estimate"])
+    compare_nested(summarize_fits(rows),data("postfit"))
     aligned = data("registration")
     for family in ("nuisance", "structural"):
         sub = [r for r in valid if r["family"] == family]
