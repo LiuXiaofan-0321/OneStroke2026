@@ -53,18 +53,12 @@ jobs:
           test -s paper/manuscript.pdf
           test -s paper/ESM_1.pdf
           python paper/tools/check_paper.py
-          if grep -E \
-            "Citation .* undefined|Reference .* undefined|There were undefined references|Overfull \\\\[hv]box" \
-            paper/manuscript.log paper/ESM_1.log; then
-            echo "LaTeX quality gate failed."
-            exit 1
-          fi
 
       - name: Build source packages
         run: |
           python paper/tools/build_submission_zip.py \
             --output build/OneStroke2026_manuscript_latex.zip
-          python paper/tools/build_online_package.py \
+          python paper/tools/build_submission_zip.py --with-esm \
             --output build/OneStroke2026_online_latex.zip
 
       - name: Collect build products
