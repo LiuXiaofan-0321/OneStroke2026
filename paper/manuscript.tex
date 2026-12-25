@@ -41,32 +41,34 @@ Scoring}
   \orgaddress{\city{Shanghai}, \country{China}}}
 
 \abstract{%
-\textbf{Purpose} A comparison of two handwritten instances of a Chinese
-character can reveal a gap in the ink. Does identifying the stroke that
-accounts for the gap require more than a silhouette comparison?
+\textbf{Purpose} When comparing a handwritten Chinese character with
+a reference, what does stroke parsing add to a direct comparison of
+the ink? We distinguish overall structural similarity, the location of
+a discrepancy and the stroke family that accounts for it.
 \par
-\textbf{Methods} We separate structural similarity, localization and
-direction assignment. Each changed pixel contributes one unit of evidence,
-shared among its predicted direction families. An additional translation
-candidate limits the effect of a local edit on registration. We evaluate
-overlapping parsing on 769 digital glyphs and test transfer on 1,666
-handwritten and typeset characters from two external test sets. Three
-raters, including two authors, judged 150 same-character pairs.
+\textbf{Methods} We register two silhouettes and divide each changed
+pixel among its predicted direction families, retaining unassigned
+ink. A second translation estimate reduces the influence of local
+deletions on registration. We study 769 digital glyphs, two external
+stroke datasets and historical manuscripts and rubbings. Three raters,
+including two authors, judged 150 same-character pairs.
 \par
-\textbf{Results} The best mean direction Dice was 0.963 for held-out
+\textbf{Results} The highest mean family Dice was 0.963 for held-out
 instances and 0.887 for held-out characters. Aligned spatial-distribution
-similarity, developed retrospectively on the rated pairs, correlated
-similarly with judgments for recorded mask unions and thresholded ink
-(Spearman \(\rho=0.556\) for both). Repeating weight selection within
-character bootstrap draws gave an internal validation estimate of
-0.540 (95\% interval 0.393--0.640). In 4,000 controlled mask edits,
-the original single-cell rule hit a changed cell in 65.7\% of cases but
-recovered the complete set in 10.9\%.
+similarity, developed on the rated pairs, correlated similarly with
+the judgments for recorded mask unions and direct ink (Spearman
+\(\rho=0.556\) for both). Repeating weight selection within character
+bootstrap draws gave an internal validation estimate of 0.540
+(95\% interval 0.393--0.640). On 4,000 controlled mask edits, mean
+cell-set intersection over union rose from 0.268 to 0.648 with the
+revised registration and region rule. On 120 raster deletions combined
+with placement changes, the parser identified the family in 88 cases
+versus 70 for a classifier using local ink geometry.
 \par
-\textbf{Conclusion} A scalar silhouette comparison offers little evidence
-for the value of parsing. Direction attribution requires its own evaluation.
-The human results describe structural similarity in one author-involved
-panel.}
+\textbf{Conclusion} Parsing helped attribute visible changes in these
+tests. The original human comparison gives little evidence of a
+benefit for scalar scoring. Independent judgments of the relevance
+of localized differences remain necessary.}
 
 \keywords{Chinese calligraphy, handwriting analysis, multi-label segmentation,
 image registration, structural similarity, localization}

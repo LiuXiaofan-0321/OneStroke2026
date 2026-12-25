@@ -16,9 +16,11 @@ The same distinction applies to location. Assigning a family to a
 changed pixel cannot improve the raw difference mask in
 Eq.~\eqref{eq:support}. Registration can. A method can identify the
 right region while naming the wrong stroke, or assign the right family
-to a displaced region. On the mixed project edits, a cell hit rate of 95\% coexists with
-2.5\% exact set recovery. Counting only hits would hide the extent
-of the misregistration.
+to a displaced region. On the mixed project edits, a cell hit rate
+of 95\% coexists with 2.5\% exact set recovery. Counting only hits would hide the extent
+of the misregistration. The additional translation is most useful
+when unchanged strokes can coincide. It has no way to undo residual
+rotation, scale error or a local deformation.
 
 \subsection{Sources of uncertainty}
 
@@ -32,8 +34,10 @@ pre-QC training images. The SVM and moment regressor used labelled
 supports and pixels from 530 QC training images. They test how far
 local geometry can take a supervised method, without matching the
 parser's pretraining or capacity. Even the external data provide
-only partial coverage of the intended domain. CCSE-HW favours separable strokes, CCSE-Kai is a
-typeface, and the historical references have no family annotations.
+only partial coverage of the intended domain. CCSE-HW favours
+separable strokes, CCSE-Kai is a typeface, and the historical references
+have no family annotations. Recognizing a character across media is a
+weaker requirement than judging two copies of it.
 
 The human comparison is small, score-stratified and partly
 author-rated. Inspecting the ratings influenced the feature design,
