@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 from collections import defaultdict
 
+from onestroke_model.revision.render_groups import representatives
+
 BUDGETS = (1, 4)
 
 
@@ -20,7 +22,10 @@ def limited_indices(ids, train, seed, budget):
             groups[char],
             key=lambda i: hashlib.sha256(f"budget-v1|{seed}|{ids[i]}".encode()).digest(),
         )
-        if len(order) < 4 or len(set(order)) != len(order):
+        # Keep the original first image, then skip members of a group already seen.
+        indices = {ids[i]: i for i in order}
+        order = [indices[sid] for sid in representatives(indices)]
+        if len(order) < 4 or len(order) != len(set(order)):
             raise ValueError("Need at least four unique training examples per character")
         chosen.extend(order[:budget] * (4 // budget))
     return chosen

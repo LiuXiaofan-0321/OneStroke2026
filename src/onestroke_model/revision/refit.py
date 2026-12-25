@@ -153,6 +153,22 @@ def score_range(dev, scores, target, groups):
     result["full_kendall_tau_b"] = {
         k: float(kendalltau(v, target, variant="b").statistic) for k, v in scores.items()
     }
+    positions = np.array(
+        [
+            [int(r[k + "_instance_id"].split("/")[1]) for k in ("candidate", "reference")]
+            for r in dev
+        ]
+    )
+    result["omit_one_index_fixed_scores"] = {}
+    for index in np.unique(positions):
+        retained = (positions != index).all(1)
+        result["omit_one_index_fixed_scores"][str(index)] = {
+            "retained": int(retained.sum()),
+            "rho": {
+                k: float(spearmanr(v[retained], target[retained]).statistic)
+                for k, v in scores.items()
+            },
+        }
     result["omit_one_character_fixed_scores"] = {}
     for k, x in scores.items():
         rho = [

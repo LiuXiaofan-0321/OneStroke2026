@@ -11,6 +11,7 @@ from onestroke_model.revision.allocation_summary import summarize
 from onestroke_model.revision.common import QC, RESULTS, SEEDS, glyph, labels
 from onestroke_model.revision.protocol import read_csv, save_csv, save_json
 from onestroke_model.revision.removal import masks5
+from onestroke_model.revision.render_groups import group
 from onestroke_model.visible_residual import Warp, attributed_mass, dominant_family
 
 
@@ -111,6 +112,8 @@ def main():
                 )
     save_csv(RESULTS / "heldout_allocations.csv", result)
     save_json(RESULTS / "heldout_allocations.json", summarize(result))
+    reduced = [r for r in result if group(ids[r["candidate"]]) != group(ids[r["reference"]])]
+    save_json(RESULTS / "heldout_between_groups.json", summarize(reduced))
 
 
 if __name__ == "__main__":

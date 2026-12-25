@@ -86,6 +86,13 @@ def stroke_mapping(path):
     return [r[1:] for r in raw]
 
 
+def stroke_file(sid, k):
+    # The original archive has one time-suffixed tile. All 3,559 ink
+    # pixels of that tile lie in its recorded family (vec2).
+    name = "3 11.56.56.jpg" if (sid, k) == ("3/11", 3) else f"{k}.jpg"
+    return DATA / sid / name
+
+
 def legacy_cases(mapping, split="test"):
     families = stroke_mapping(mapping)
     ids = [
@@ -98,10 +105,7 @@ def legacy_cases(mapping, split="test"):
         char = sid.split("/")[0]
         strokes = []
         for k, c in enumerate(families[int(char)], 1):
-            # The original archive has one time-suffixed tile. All 3,559 ink
-            # pixels of that tile lie in its recorded family (vec2).
-            name = "3 11.56.56.jpg" if (sid, k) == ("3/11", 3) else f"{k}.jpg"
-            with Image.open(DATA / sid / name) as f:
+            with Image.open(stroke_file(sid, k)) as f:
                 mask = np.any(np.asarray(f.convert("RGB")) < 240, axis=2)
             strokes.append((k, c, 0, mask))
         yield Case(

@@ -34,6 +34,7 @@ dev = [
 ]
 revision = [
   "pyzipper>=0.4",
+  "opencv-python-headless>=4.9",
   "scikit-image>=0.22",
   "scikit-learn>=1.4",
   "pycocotools>=2.0.7",
