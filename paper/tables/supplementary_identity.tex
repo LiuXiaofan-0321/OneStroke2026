@@ -1,0 +1,20 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Cross-medium identity comparison in HCSU. Win is the probability of outranking another reference from the same gallery. First is top-one accuracy. The difference is the win rate minus that of aligned direct-ink ASDS. Each of the 22 pairs of calligraphers contributes equally.\par\smallskip
+\label{tab:supplementary-identity}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Measure & Win & First & Difference \\
+\midrule
+Random & 0.500 $[0.500, 0.500]$ & 0.185 $[0.152, 0.227]$ & -- \\
+Ink IoU & 0.757 $[0.707, 0.807]$ & 0.481 $[0.396, 0.571]$ & 0.027 $[-0.005, 0.059]$ \\
+Unaligned ink ASDS & 0.734 $[0.675, 0.793]$ & 0.432 $[0.336, 0.532]$ & 0.004 $[-0.014, 0.023]$ \\
+Direct ASDS & 0.730 $[0.676, 0.784]$ & 0.396 $[0.314, 0.486]$ & -- \\
+Predicted ASDS & 0.741 $[0.681, 0.802]$ & 0.449 $[0.346, 0.561]$ & 0.010 $[-0.006, 0.029]$ \\
+Predicted production & 0.738 $[0.680, 0.796]$ & 0.449 $[0.353, 0.551]$ & 0.008 $[-0.068, 0.077]$ \\
+Predicted coverage & 0.754 $[0.692, 0.816]$ & 0.494 $[0.390, 0.599]$ & 0.024 $[-0.053, 0.093]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}
