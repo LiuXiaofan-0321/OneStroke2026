@@ -237,3 +237,39 @@ the original panel and uses at most one representative of a group in
 the new block. Use one version per study. Never combine versions or
 ask readers who began v2 to restart. Preserve any v2 returns and report
 the original v2 estimand together with a separate sensitivity analysis.
+
+## Original returns recovered during revision
+
+The study lead supplied the three original coded CSVs and identified the
+collaborating specialist and the two author-raters. The hashes match the
+historical provenance record. This remains the original development panel.
+The original score choices were influenced by all three raters. We examined
+the individual fixed-score correlations and the archival reliability
+statistics before adding the following descriptive sensitivity checks.
+
+* Retain all 150 canonical rows. Verify every identifier, character,
+  consent flag and pair mean. Treat 15 repeat items as 15 character
+  clusters with three readers each. Use the same 10,000 character draws
+  for paired differences and retain the three readers as fixed.
+* Report pairwise weighted kappa, repeat consistency, ICC(2,1) and
+  ICC(2,3). Compare annotated, thresholded and character-held-out
+  silhouettes with each rater, the two-author mean, the three-person
+  mean and the median. Repeat the comparison for the collaborator on
+  the 117 pairs without reuse of a potential rendering group. Also
+  check ordering of copies within character and the sensitivity of
+  the recorded-versus-direct gap to leaving out one character.
+* Refit the 861 weight vectors on the two-author mean using the original
+  five training folds, scoring the collaborator only on withheld
+  characters. For an exact training tie prefer the weights closest to
+  equal in squared Euclidean distance, then larger polar, grid and
+  projection weights. Fit on the archived mask features and apply
+  identical weights to corresponding direct-ink features. Refit in each
+  character draw. Keep all results, regardless of direction. This
+  separates a new weight search from one reader's judgments, while
+  leaving that reader's influence on feature design intact.
+
+These are post hoc analyses. Report pointwise intervals. Avoid treating
+one collaborator or a small gap for an annotated mask as evidence of
+benefit from a learned parser for independent evaluators. Release only
+aggregate statistics. Keep input files, free text, respondent metadata,
+pair-level responses and presentation codes out of the public project.
