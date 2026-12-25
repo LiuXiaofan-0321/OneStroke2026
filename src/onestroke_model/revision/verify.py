@@ -7,18 +7,22 @@ import csv
 import gzip
 import io
 import json
+import re
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 from scipy.stats import rankdata
 
-from onestroke_model.revision import identity
+from onestroke_model.revision import group_sensitivity, identity, withholding
 from onestroke_model.revision.allocation_summary import summarize
-from onestroke_model.revision.audit import archived, cohort
+from onestroke_model.revision.audit import archived, calibration, cohort, verify_hash
 from onestroke_model.revision.budget_design import BUDGETS, limited_indices
-from onestroke_model.revision.common import RESULTS, SEEDS, fold_of, samples
+from onestroke_model.revision.common import QC, RESULTS, SEEDS, fold_of, samples
 from onestroke_model.revision.pixels import metrics
-from onestroke_model.revision.protocol import DEV, DIRECT, read_csv
+from onestroke_model.revision.protocol import DEV, DIRECT, PAPER, read_csv
+from onestroke_model.revision.render_groups import group
+from onestroke_model.revision.source_tiles import summarize as summarize_tiles
 
 
 def data(name):
@@ -44,7 +48,125 @@ def unique(rows, key, n):
         raise ValueError(f"Expected {n} unique {key} values")
 
 
+def compare_nested(actual, saved):
+    if isinstance(actual, dict):
+        if actual.keys() != saved.keys():
+            raise ValueError("Different statistical fields")
+        for k, v in actual.items():
+            compare_nested(v, saved[k])
+    elif isinstance(actual, list):
+        for a, b in zip(actual, saved, strict=True):
+            compare_nested(a, b)
+    elif actual is None or isinstance(actual, str):
+        if actual != saved:
+            raise ValueError("Unexpected missing value or identifier")
+    else:
+        eq(actual, saved)
+
+
+def check_groups():
+    rows = read_csv(RESULTS / "within_character_screen.csv")
+    audit = data("near_duplicates")
+    split = {r["sample_id"]: r["split"] for r in read_csv(QC / "standard_splits_qc_v1.csv")}
+    ids = [r["first"] for r in rows] + [r["second"] for r in rows]
+    if set(ids) != set(split) or len(set(map(group, ids))) != 690:
+        raise ValueError("Incorrect screened set")
+    if len(rows) != 7070 or len({tuple(sorted((r["first"], r["second"]))) for r in rows}) != 7070:
+        raise ValueError("Missing or duplicated screen")
+    containment = []
+    for r in rows:
+        x, y = r["first"], r["second"]
+        if x == y or x.split("/")[0] != y.split("/")[0]:
+            raise ValueError("Screen includes different characters or a self-pair")
+        linked = group(x) == group(y)
+        if int(r["same_group"]) != int(linked) or (linked and split[x] != split[y]):
+            raise ValueError("Group assignment or split changed")
+        containment.append(int(r["intersection"]) / min(int(r["n_first"]), int(r["n_second"])))
+    eq(sum(v >= 0.95 for v in containment), audit["containment_ge_095"])
+    eq(sum(int(r["same_group"]) for r in rows), audit["linked_cases"])
+    compare_nested(group_sensitivity.base(), data("group_sensitivity"))
+
+
+def check_sources():
+    # All public hashes with physical copies, plus the pinned hashes for
+    # the external archive and B2 checkpoint. The blind key is private.
+    table = Path("paper/ESM_1.tex").read_text(encoding="utf-8")
+    parts = re.findall(r"\\texttt\{([0-9a-f]{32})\}", table)
+    if len(parts) != 24:
+        raise ValueError("Unexpected provenance table")
+    codes = [a + b for a, b in zip(parts[::2], parts[1::2], strict=True)]
+    pinned = {
+        1: QC / "dataset_qc_exclusion_contract_v1.csv",
+        2: PAPER / "character_disjoint/splits_character_disjoint.csv",
+        3: QC / "character_disjoint_splits_qc_v1.csv",
+        4: PAPER / "task1/results_per_seed.csv",
+        5: PAPER / "task1/checkpoint_manifest.csv",
+        6: Path("references/cache/segformer_b2_v1/index.json"),
+        9: PAPER / "spatial_score_development/frozen_spatial_score_v1.json",
+        10: PAPER / "spatial_score_development/development_report.json",
+        11: PAPER / "direct_ink_asds/direct_ink_asds_report.json",
+    }
+    for index, path in pinned.items():
+        verify_hash(path, codes[index])
+    manifest = json.loads(pinned[6].read_text())
+    restored = data("restoration")
+    if restored["archive_sha256"] != codes[0] or manifest["checkpoint_sha256"] != codes[7]:
+        raise ValueError("Incorrect pinned hashes")
+    if codes[8] not in Path("paper/supplementary/PROVENANCE.md").read_text(encoding="utf-8"):
+        raise ValueError("Original blind key identifier changed")
+    eq(restored["same_mask_digests"], 840)
+    eq(restored["same_qc_decisions"], 840)
+    if len(restored["decoder_changes"]) + restored["same_image_digests"] != 840:
+        raise ValueError("Unaccounted JPEGs")
+
+
+def check_tiles():
+    rows = read_csv(RESULTS / "source_tiles.csv")
+    unique(rows, "sample_id", 840)
+    old = {r["sample_id"]: r for r in read_csv(QC / "dataset_qc_audit_v1.csv")}
+    if any((old[r["sample_id"]]["decision"] == "KEEP") != bool(int(r["kept"])) for r in rows):
+        raise ValueError("Tile audit does not match sample IDs")
+    retained = [r for r in rows if int(r["kept"])]
+    details = data("source_tiles")
+    for k, r in (("complete", rows), ("qc", retained)):
+        if summarize_tiles(r) != details[k]:
+            raise ValueError("Unexpected tile replay values")
+    eq(details["qc"]["marker_recorded"], data("audit")["labels"]["endpoint_pixels"])
+    sensitivity = data("tile_sensitivity")
+    pairs = read_csv(RESULTS / "tile_pairs.csv")
+    unique(pairs, "pair_id", 150)
+    human = {r["source_pair_id"]: r["human_mean"] for r in read_csv(DEV)}
+    y = [human[r["pair_id"]] for r in pairs]
+    assoc = {}
+    for name, d in sensitivity["human"].items():
+        if " - " in name:
+            a, b = name.split(" - ")
+            val = assoc[a] - assoc[b]
+        else:
+            val = rho([r[name] for r in pairs], y)
+        assoc[name] = val
+        eq(val, d["estimate"])
+    tile_pixels = read_csv(RESULTS / "tile_pixels.csv")
+    for name in ("archived", "replayed"):
+        sub = [r for r in tile_pixels if r["variant"] == name]
+        unique(sub, "sample_id", 120)
+        total = {
+            k: sum(int(r[k]) for r in sub)
+            for k in sub[0]
+            if k not in ("cluster", "sample_id", "seed", "variant")
+        }
+        for k, v in metrics(total).items():
+            eq(v, sensitivity["project"][name][k]["estimate"])
+    eq(
+        sensitivity["project"]["archived"]["macro"]["estimate"],
+        data("transfer_project")["main"]["macro"]["estimate"],
+    )
+
+
 def check_original():
+    check_sources()
+    if calibration() != data("calibration"):
+        raise ValueError("Calibration curves changed")
     original = data("audit")
     if json.loads(json.dumps(cohort())) != original["cohort"]:
         raise ValueError("Pair ledger changed")
@@ -178,6 +300,8 @@ def check_crossfit():
         if held != {i for i in range(40) if fold_of(str(i)) == fit["fold"]}:
             raise ValueError("Inconsistent fold")
     check_per_seed(rows, d)
+    check_per_seed(read_csv(RESULTS / "character_counts_grouped.csv"), data("crossfit_grouped"))
+    compare_nested(group_sensitivity.panel(crossfit=True), data("group_sensitivity_predicted"))
 
 
 def check_budget():
@@ -229,7 +353,10 @@ def check_per_seed(rows, d):
             for k, v in summary["per_seed"].items():
                 if v[j] is not None:
                     eq(ratios[k], v[j])
-                    eq(np.mean(v), summary["estimates"][k]["estimate"])
+                    if None not in v:
+                        eq(np.mean(v), summary["estimates"][k]["estimate"])
+                elif np.isfinite(ratios[k]):
+                    raise ValueError("A valid seed metric was omitted")
 
 
 def check_attribution():
@@ -242,6 +369,15 @@ def check_attribution():
         raise ValueError("Cross-fitted comparisons on different pairs")
     d = data("heldout_allocations")
     report = summarize(rows)
+    reduced = [
+        r
+        for r in rows
+        if group(group_sensitivity.sid(r["candidate"]))
+        != group(group_sensitivity.sid(r["reference"]))
+    ]
+    if len(reduced) != 1200:
+        raise ValueError("Unexpected filtered allocation count")
+    compare_nested(summarize(reduced), data("heldout_between_groups"))
     for k in ("pairs", "pixels", "crossings", "pairs_with_crossings"):
         eq(d[k], report[k])
     for kind in ("variants", "contrasts"):
@@ -354,6 +490,11 @@ def check_transfer(domains):
         unique(stress, "sample_id", data("stress")["n"])
         compare_means(stress, data("stress")["statistics"])
         check_context("stress", stress)
+        d = withholding.evaluate(stress)
+        stored = data("withholding")["statistics"]
+        for k, r in d["statistics"].items():
+            eq(r["estimate"], stored[k]["estimate"])
+            eq(r["ci95"], stored[k]["ci95"])
 
 
 def check_galleries():
@@ -371,8 +512,10 @@ def check_galleries():
 
 def main():
     choices = (
-        "budget",
         "basic",
+        "tiles",
+        "groups",
+        "budget",
         "features",
         "masks",
         "project",
@@ -384,6 +527,10 @@ def main():
     p.add_argument("--only", nargs="+", choices=choices, default=choices)
     args = p.parse_args()
     for name in args.only:
+        if name == "groups":
+            check_groups()
+        if name == "tiles":
+            check_tiles()
         if name == "budget":
             check_budget()
         if name == "basic":

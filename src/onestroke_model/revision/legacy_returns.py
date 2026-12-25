@@ -1,4 +1,4 @@
-"""Optional author-involvement sensitivity, exclusively from supplied 2026 CSVs.
+"""Optional author-involvement sensitivity, from the original CSVs or complete JSON backups.
 
 Regenerate only presentation *identifiers* with the original study function.
 No original rating is inferred from the pair averages. Instead, those averages
@@ -8,15 +8,18 @@ are checked after a complete, unique set of recorded answers has been loaded.
 from __future__ import annotations
 
 import argparse
+import json
 from itertools import combinations
 from pathlib import Path
 
 import numpy as np
 
 from onestroke_model.revision.protocol import CACHE, DEV, DIRECT, digest, read_csv, save_json
+from onestroke_model.revision.returns import unique_keys
 from onestroke_model.revision.statistics import agreement, paired_spearman
 
 NAMES = ("E01", "E02", "E03")
+ORIGINAL_VERSION = "expert_structural_validation_v1"
 
 
 def key_from_records(dev, supplied=None):
@@ -50,10 +53,40 @@ def key_from_records(dev, supplied=None):
     return canonical, repeat
 
 
+def original_rows(path):
+    """Read relevant fields only. Exclude comments and respondent metadata."""
+    if path.suffix.lower() == ".json":
+        payload = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+        if not isinstance(payload, dict) or payload.get("study_version") != ORIGINAL_VERSION:
+            raise ValueError("Not an original study backup")
+        meta = payload.get("metadata")
+        if not isinstance(meta, dict) or meta.get("consent_confirmed") is not True:
+            raise ValueError("Missing original study consent")
+        person = payload.get("evaluator_id")
+        entries = payload.get("answers")
+        if person not in NAMES or not isinstance(entries, dict):
+            raise ValueError("Invalid original backup")
+        for key, answer in entries.items():
+            if not isinstance(answer, dict) or type(answer.get("rating")) is not int:
+                raise ValueError("Incomplete or invalid response")
+            yield {"evaluator_id": person, "blinded_pair_id": key, "rating": answer["rating"]}
+    else:
+        for row in read_csv(path):
+            if row.get("study_version") not in (None, "", ORIGINAL_VERSION):
+                raise ValueError("Wrong original survey version")
+            if "consent_confirmed" in row and row["consent_confirmed"].strip().lower() not in (
+                "true",
+                "yes",
+                "1",
+            ):
+                raise ValueError("Consent field is not confirmed")
+            yield row
+
+
 def read_answers(paths, allowed):
     answers = {}
     for path in paths:
-        for row in read_csv(path):
+        for row in original_rows(path):
             k = row["evaluator_id"].strip(), row["blinded_pair_id"].strip()
             if k in answers or k[0] not in NAMES or k[1] not in allowed:
                 raise ValueError(

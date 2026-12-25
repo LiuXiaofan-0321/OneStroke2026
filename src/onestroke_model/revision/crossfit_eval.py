@@ -14,6 +14,8 @@ from onestroke_model.revision import scalar, study
 from onestroke_model.revision.common import FOLDS, RESULTS, SEEDS, fold_of, glyph, samples
 from onestroke_model.revision.pixels import ablation, counts
 from onestroke_model.revision.protocol import DEV, digest, read_csv, save_csv, save_json
+from onestroke_model.revision.render_groups import group as rendering_group
+from onestroke_model.revision.render_groups import one_per_group, retained_pairs
 from onestroke_model.revision.statistics import paired_spearman, within_character
 from onestroke_model.visible_residual import (
     Warp,
@@ -92,15 +94,26 @@ def segmentation(variants=train.VARIANTS):
                 rows.extend(data)
                 manifest.append(info)
     if set(variants) == set(train.VARIANTS):
-        report = ablation(rows)
-        # No endpoint prediction was made by this variant. Do not tabulate a fictitious zero.
-        for group in ("estimates", "per_seed"):
-            report["variants"]["no_endpoint"][group].pop("end")
-        report["contrasts"]["overlap - no_endpoint"].pop("end")
-        save_json(RESULTS / "crossfit_segmentation.json", report)
+        selected = one_per_group(ids)
+        if len(selected) != 690:
+            raise ValueError("Incorrect number of rendering groups")
         save_json(RESULTS / "crossfit_training.json", manifest)
         save_csv(train.WORK / "counts.csv", rows)
-        collapse_counts(rows, RESULTS / "character_counts.csv")
+        for filtered, summary, table in [
+            (rows, "crossfit_segmentation", "character_counts"),
+            (
+                [r for r in rows if r["sample_id"] in selected],
+                "crossfit_grouped",
+                "character_counts_grouped",
+            ),
+        ]:
+            report = ablation(filtered)
+            # A model with no endpoint supervision has no scored endpoint output.
+            for field in ("estimates", "per_seed"):
+                report["variants"]["no_endpoint"][field].pop("end")
+            report["contrasts"]["overlap - no_endpoint"].pop("end")
+            save_json(RESULTS / (summary + ".json"), report)
+            collapse_counts(filtered, RESULTS / (table + ".csv"))
 
 
 def collapse_counts(rows, output):
@@ -179,15 +192,24 @@ def blind_localization(row, majority):
     }
 
 
-def coordinator(rows):
-    folder = study.WORK / "coordinator"
+def coordinator(rows, *, strict):
+    root = study.V3_WORK if strict else study.WORK
+    folder = root / "coordinator"
     folder.mkdir(exist_ok=True, parents=True)
-    info = json.loads((study.WORK / "manifest.json").read_text())
-    _, key, stamp = study.design()
+    info = json.loads((root / "manifest.json").read_text())
+    pairs, key, stamp = study.design(strict=strict)
+    old_groups = {rendering_group(r[k]) for r in pairs["B"] for k in study.ROLES}
+    keep = retained_pairs(pairs["A"], old_groups) | retained_pairs(pairs["B"])
+    required = {r["pair_id"] for r in key}
+    rows = [
+        {**r, "group_disjoint": int(r["pair_id"] in keep)} for r in rows if r["pair_id"] in required
+    ]
+    if len(required) != 250 or len(rows) != 250 or {r["pair_id"] for r in rows} != required:
+        raise ValueError("Scorebook and forms disagree")
     if stamp != info["design_sha256"]:
         raise ValueError("Return key differs from rating materials")
     save_csv(folder / "coordinator_key.csv", key)
-    if digest(folder / "coordinator_key.csv") != digest(study.WORK / "coordinator_key.csv"):
+    if digest(folder / "coordinator_key.csv") != digest(root / "coordinator_key.csv"):
         raise ValueError("Presentation order changed")
     fields = (
         "pair_id",
@@ -202,6 +224,7 @@ def coordinator(rows):
         "ink_peak",
         "share_peak",
         "ink_extent",
+        "group_disjoint",
     )
     save_csv(folder / "followup_scores.csv", [{k: r[k] for k in fields} for r in rows])
     info.update(
@@ -216,6 +239,10 @@ def coordinator(rows):
 def human():
     bank, majority = panels()
     rows = read_csv(scalar.WORK / "scores.csv")
+    known = {r["pair_id"] for r in rows}
+    for pair in study.make_pairs(strict=True)["A"]:
+        if pair["pair_id"] not in known:
+            rows.append({**pair, **scalar.pair_features(pair)})
     targets = {r["source_pair_id"]: float(r["human_mean"]) for r in read_csv(DEV)}
     for i, row in enumerate(rows, 1):
         if i % 10 == 0:
@@ -245,7 +272,8 @@ def human():
 
             x, y = [resampled(row[k]) for k in study.ROLES]
             row["direct_160"] = scalar.asds(x, scalar.PreparedReferenceScorer(y).align(x)[0])
-    coordinator(rows)
+    coordinator(rows, strict=False)
+    coordinator(rows, strict=True)
     dev = [r for r in rows if r["pair_id"] in targets]
     if len(dev) != 150:
         raise ValueError("Incomplete human cohort")

@@ -23,6 +23,9 @@ from onestroke_model.revision.protocol import (
     DEV,
     PAPER,
     RATERS,
+    V3_RATERS,
+    V3_VERSION,
+    V3_WORK,
     VERSION,
     WORK,
     digest,
@@ -30,6 +33,7 @@ from onestroke_model.revision.protocol import (
     save_csv,
     save_json,
 )
+from onestroke_model.revision.render_groups import group, representatives
 
 SPEC = PAPER / "spatial_score_development/frozen_spatial_score_v1.json"
 ROLES = ("candidate_instance_id", "reference_instance_id")
@@ -39,7 +43,7 @@ def token(*values):
     return hashlib.sha256("|".join(map(str, (VERSION, *values))).encode()).hexdigest()[:20]
 
 
-def make_pairs():
+def make_pairs(*, strict=False):
     """Draw without replacement. The only development fields read are IDs."""
     pool = samples()
     qc = {r["sample_id"]: r for r in pool}
@@ -50,6 +54,7 @@ def make_pairs():
     excluded = {r[k] for r in development for k in ROLES}
     if len(development) != 150 or len(excluded) != 280 or not excluded <= set(qc):
         raise ValueError("Development identities do not match the audited cohort")
+    forbidden_groups = {group(sid) for sid in excluded}
     # Reject a duplicate even if it has a different ID.
     forbidden = {
         k: {qc[sid][k] for sid in excluded} for k in ("image_pixel_sha256", "mask_content_sha256")
@@ -69,6 +74,10 @@ def make_pairs():
             ),
             key=lambda sid: token("glyph", sid),
         )
+        if strict:
+            # Preserve the original score-free priority order. Remove whole
+            # groups used for development, taking at most one new member.
+            ids = list(representatives(sid for sid in ids if group(sid) not in forbidden_groups))
         need = 2 + int(c in extra)
         if len(ids) < 2 * need:
             raise ValueError(f"Insufficient unexposed glyphs for {c}")
@@ -86,6 +95,10 @@ def make_pairs():
     fresh_ids = [r[k] for r in fresh for k in ROLES]
     if len(fresh_ids) != 200 or len(set(fresh_ids)) != 200 or set(fresh_ids) & excluded:
         raise ValueError("Fresh glyphs must be disjoint from both cohorts")
+    if strict:
+        held = {group(sid) for sid in fresh_ids}
+        if len(held) != 200 or held & forbidden_groups:
+            raise ValueError("Repeated rendering group in independent block")
     for key in forbidden:
         if len({qc[sid][key] for sid in fresh_ids}) != 200:
             raise ValueError(f"Duplicate {key} in fresh cohort")
@@ -160,14 +173,15 @@ def schedule(pairs, rater, block):
     return rows
 
 
-def design():
-    pairs = make_pairs()
-    key = [r for rater in RATERS for b in BLOCKS for r in schedule(pairs[b], rater, b)]
+def design(*, strict=False):
+    pairs = make_pairs(strict=strict)
+    raters = V3_RATERS if strict else RATERS
+    key = [r for rater in raters for b in BLOCKS for r in schedule(pairs[b], rater, b)]
     hashes = {
         sid: digest(DATA / sid / "0.jpg") for sid in sorted({r[k] for r in key for k in ROLES})
     }
     contract = {
-        "version": VERSION,
+        "version": V3_VERSION if strict else VERSION,
         "order": key,
         "assets": hashes,
         "specification": json.loads(SPEC.read_text(encoding="utf-8")),
@@ -195,7 +209,7 @@ def review(pairs, path):
         page.save(path / f"review-{start // 20 + 1:02}.png")
 
 
-def html(key, fingerprint, rater):
+def html(key, fingerprint, rater, *, strict=False):
     deck = []
     assets = {}
     for r in key:
@@ -215,7 +229,7 @@ def html(key, fingerprint, rater):
         deck.append(item)
     assert Counter(r["block"] for r in deck) == {"A": 110, "B": 165, "C": 40}
     payload = {
-        "version": VERSION,
+        "version": V3_VERSION if strict else VERSION,
         "rater": rater,
         "fingerprint": fingerprint,
         "items": deck,
@@ -229,7 +243,12 @@ def html(key, fingerprint, rater):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=WORK)
+    p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--legacy-v2",
+        action="store_true",
+        help="Rebuild the original R04–R06 files for an existing study only",
+    )
     p.add_argument(
         "--review",
         action="store_true",
@@ -241,7 +260,11 @@ def main():
         help="Prepare blinded HTML for local release by the study lead",
     )
     a = p.parse_args()
-    pairs, key, fingerprint = design()
+    strict = not a.legacy_v2
+    raters = V3_RATERS if strict else RATERS
+    if a.out is None:
+        a.out = V3_WORK if strict else WORK
+    pairs, key, fingerprint = design(strict=strict)
     check_assets(pairs["A"])
     a.out.mkdir(parents=True, exist_ok=True)
     save_csv(a.out / "coordinator_key.csv", key)
@@ -249,11 +272,11 @@ def main():
     if a.review:
         review(pairs["A"], a.out / "check")
     if a.package:
-        for rater in RATERS:
+        for rater in raters:
             file = a.out / f"{rater}.html"
-            file.write_text(html(key, fingerprint, rater), encoding="utf-8")
+            file.write_text(html(key, fingerprint, rater, strict=strict), encoding="utf-8")
     info = {
-        "version": VERSION,
+        "version": V3_VERSION if strict else VERSION,
         "design_sha256": fingerprint,
         "block_counts": {b: len(rows) for b, rows in pairs.items()},
         "files": {f.name: digest(f) for f in sorted(a.out.glob("R*.html"))} if a.package else {},
@@ -262,6 +285,8 @@ def main():
         "distinct_new_glyphs": 200,
         "labels_collected_by_generator": 0,
     }
+    if strict:
+        info.update(distinct_new_groups=200, development_group_overlap=0)
     save_json(a.out / "manifest.json", info)
     print(json.dumps(info, indent=2))
 

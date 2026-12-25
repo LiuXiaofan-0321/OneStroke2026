@@ -124,3 +124,87 @@ def test_thresholds_are_fitted_on_other_controls_inside_resampling():
         stat = mannwhitneyu(edit[indices], control[indices]).statistic
         assert scores["auc"][i] == stat / len(indices) ** 2
         assert scores["sensitivity"][i] == scores["joint"][i]
+
+
+def test_old_backup_reader_checks_consent_and_ignores_comments(tmp_path):
+    import json
+
+    from onestroke_model.revision.legacy_returns import ORIGINAL_VERSION, original_rows
+
+    f = tmp_path / "toy.json"
+    record = {
+        "study_version": ORIGINAL_VERSION,
+        "evaluator_id": "E01",
+        "metadata": {"consent_confirmed": True},
+        "answers": {"toy": {"rating": 2, "optional_comment": "never export this"}},
+    }
+    f.write_text(json.dumps(record))
+    assert list(original_rows(f)) == [
+        {"evaluator_id": "E01", "blinded_pair_id": "toy", "rating": 2}
+    ]
+    record["metadata"]["consent_confirmed"] = False
+    f.write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="consent"):
+        list(original_rows(f))
+    f.write_text(json.dumps({"study_version": "different"}))
+    with pytest.raises(ValueError):
+        list(original_rows(f))
+
+
+def test_new_panel_keeps_legacy_version_and_avoids_linked_examples():
+    from onestroke_model.revision.render_groups import group, one_per_group, retained_pairs
+    from onestroke_model.revision.study import ROLES, make_pairs, samples
+
+    v2 = make_pairs(strict=False)
+    v3 = make_pairs(strict=True)
+    assert v2["B"] == v3["B"]
+    old = {group(r[k]) for r in v3["B"] for k in ROLES}
+    new = {group(r[k]) for r in v3["A"] for k in ROLES}
+    assert (len(old), len(new)) == (261, 200)
+    assert not old & new
+    assert len(retained_pairs(v2["A"], old)) == 82
+    assert len(retained_pairs(v3["A"], old)) == 100
+    assert len(retained_pairs(v2["B"])) == 117
+    assert len(one_per_group([r["sample_id"] for r in samples()])) == 690
+    assert {r["pair_id"] for r in v3["C"]} < {r["pair_id"] for r in v3["A"]}
+
+
+def test_group_budget_cannot_reuse_a_width_variant():
+    from onestroke_model.revision.budget_design import limited_indices
+    from onestroke_model.revision.render_groups import group
+
+    ids = [f"35/{j}" for j in (15, 16, 17, 18, 19, 20, 1, 2)]
+    for s in range(16):
+        chosen = limited_indices(ids, range(len(ids)), s, 4)
+        assert len({group(ids[k]) for k in chosen}) == 4
+        assert chosen[0] == limited_indices(ids, range(len(ids)), s, 1)[0]
+
+
+def test_forms_cannot_be_swapped_between_studies(tmp_path):
+    import json
+
+    from onestroke_model.revision.protocol import V3_VERSION, VERSION
+    from onestroke_model.revision.returns import parse_response
+
+    path = tmp_path / "return.json"
+    key = [{"blind_id": "toy", "block": "A", "evaluator_id": "R07"}]
+    data = {
+        "kind": "results",
+        "version": V3_VERSION,
+        "rater": "R07",
+        "fingerprint": "test",
+        "answers": {"toy": 3},
+        "profile": {
+            "consent": True,
+            "independent": True,
+            "experience": "3to9",
+            "background": "specialist",
+        },
+    }
+    path.write_text(json.dumps(data))
+    assert parse_response(path, key, "test", version=V3_VERSION)[0] == "R07"
+    with pytest.raises(ValueError):
+        parse_response(path, key, "test", version=VERSION)
+    path.write_text(json.dumps({**data, "rater": "R04"}))
+    with pytest.raises(ValueError):
+        parse_response(path, key, "test", version=V3_VERSION)

@@ -10,7 +10,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from onestroke_model.revision.legacy_returns import key_from_records
-from onestroke_model.revision.protocol import CACHE, DEV, DIRECT, WORK, digest, read_csv
+from onestroke_model.revision.protocol import CACHE, DEV, DIRECT, V3_WORK, WORK, digest, read_csv
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = Path("onestroke_model")
@@ -43,9 +43,9 @@ from onestroke_model.revision.legacy_returns import main
 if __name__ == "__main__":
     folder=Path(__file__).resolve().parent
     os.chdir(folder)
-    files=sorted(str(p) for p in (folder/"original").glob("*.csv"))
+    files=sorted(str(p) for p in (folder/"original").iterdir() if p.suffix.lower() in (".csv", ".json"))
     if not files:
-        raise SystemExit("请把原三人的合并 CSV 或匿名逐人 CSV 放在 original 目录。")
+        raise SystemExit("请把原三人的合并 CSV、逐人 CSV 或完整的旧版 JSON 备份放在 original 目录。")
     if "--key" not in sys.argv:
         sys.argv.extend(["--key","original_regenerated_key.csv"])
     sys.argv.extend(["--out","analysis/original_panel.json",*files])
@@ -62,8 +62,9 @@ GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何
 3. 查看 analysis/independent_summary.csv 和 analysis/independent.json。
    CSV 给出 A、B 组完成者的 Spearman 相关、同题差值、可估计的 ICC 及字符聚类区间。
    JSON 另含各组缺答数、单人结果、隐藏重复题、评价者间的一致性与 C 组位置。
-   另有 independent_tables.tex 供核对后插入补充材料。缺失招募信息、伦理和知情同意信息需据实补充，切勿直接投稿。
+   另有 independent_tables.tex 供核对后插入补充材料。请据实补充招募、伦理和知情同意信息，切勿直接投稿。
    部分提交只纳入已完成的组。重复题不进入相关系数。少于两位完成者时不报告新组间 ICC。
+   如有 no_shared_render_group 项，会另给出按保守样本分组筛除重叠后的次要结果。
 4. 把未交回、未完成人数及原因单独记录。不要根据评分高低或是否赞成模型删人。
    A 是新字样，B 是旧字样独立复评。主终点为 A 组 asds，direct 为直接墨迹，
    xfit 为按字留出的分割结果。original_panel_mean 是原三人均分。C 组仅为探索，
@@ -73,6 +74,7 @@ GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何
 
 另有旧三人数据时可单独分析。此步骤与上面新评分的处理互不依赖。
   将旧三人的匿名逐题 CSV（每人 165 条）或单份 merged_ratings.csv 放在 original 文件夹内。
+  旧版 E01 至 E03 的完整 expert_ratings_backup.json 同样可用，同一人的两种格式只交一份。
   核实 E01、E02、E03 中哪一位是非作者。不要推测，请用确认后的编号替换下方的 EXX。
   python analyze_original.py --non-author EXX
   程序只重建题号对应关系，不重建任何答案。如保留原始键表，可另加 --key 文件路径。
@@ -82,8 +84,9 @@ GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何
 """
 
 
-def package(output: Path):
-    coord = WORK / "coordinator"
+def package(output: Path, *, legacy_v2=False):
+    study = WORK if legacy_v2 else V3_WORK
+    coord = study / "coordinator"
     manifest = json.loads((coord / "manifest.json").read_text())
     if (
         digest(coord / "coordinator_key.csv") != manifest["key_sha256"]
@@ -107,7 +110,12 @@ def package(output: Path):
     ]
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as z:
-        z.writestr("00-负责人阅读.txt", GUIDE.encode("utf-8-sig"))
+        prefix = (
+            "适用卷号 R04 至 R06（v2），仅用于已开始的旧版研究。\n"
+            if legacy_v2
+            else "适用卷号 R07 至 R09（v3）。\n"
+        )
+        z.writestr("00-负责人阅读.txt", (prefix + GUIDE).encode("utf-8-sig"))
         z.writestr("analyze.py", MAIN)
         z.writestr("returns/", "")
         z.writestr("original/", "")
@@ -152,4 +160,10 @@ def package(output: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=CACHE / "coordinator.zip")
-    package(parser.parse_args().out)
+    parser.add_argument(
+        "--legacy-v2",
+        action="store_true",
+        help="Analyse a study already begun with the R04 to R06 forms",
+    )
+    a = parser.parse_args()
+    package(a.out, legacy_v2=a.legacy_v2)

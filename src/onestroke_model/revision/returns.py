@@ -20,6 +20,9 @@ from onestroke_model.revision.protocol import (
     CACHE,
     DEV,
     RATERS,
+    V3_RATERS,
+    V3_VERSION,
+    V3_WORK,
     VERSION,
     WORK,
     digest,
@@ -39,14 +42,15 @@ def unique_keys(items):
     return obj
 
 
-def parse_response(path, key, fingerprint):
+def parse_response(path, key, fingerprint, *, version=VERSION):
     data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
     if not isinstance(data, dict) or data.get("kind") != "results":
         raise ValueError(f"Use a results export, not an in-progress backup: {path.name}")
     rater = data.get("rater")
     if (
-        rater not in RATERS
-        or data.get("version") != VERSION
+        version not in (VERSION, V3_VERSION)
+        or rater not in (V3_RATERS if version == V3_VERSION else RATERS)
+        or data.get("version") != version
         or data.get("fingerprint") != fingerprint
     ):
         raise ValueError("Evaluator, version or frozen design mismatch")
@@ -131,6 +135,21 @@ def scalar_block(table, ids, scorebook, block, old, *, reps=REPS):
         },
         "repeats": {},
     }
+    keep = np.array([int(scorebook[p]["group_disjoint"]) == 1 for p in pair_ids])
+    if not keep.all():
+        kept_groups = np.array(group)[keep]
+        stats["no_shared_render_group"] = {
+            "n": int(keep.sum()),
+            "characters": len(set(kept_groups)),
+            "mean_rating_spearman": paired_spearman(
+                {k: np.asarray(v)[keep] for k, v in scores.items()},
+                y.mean(1)[keep],
+                kept_groups,
+                contrasts,
+                reps=reps,
+            ),
+            "icc": agreement(y[keep], kept_groups, reps=reps),
+        }
     for e in [*ids, "pooled"]:
         repeat = [
             r for r in table if int(r["is_repeat"]) and (e == "pooled" or r["evaluator_id"] == e)
@@ -221,13 +240,13 @@ def analyse(paths, folder, *, reps=REPS):
     responses = {}
     ledger = {}
     for path in paths:
-        e, rows, info = parse_response(path, key, meta["design_sha256"])
+        e, rows, info = parse_response(path, key, meta["design_sha256"], version=meta["version"])
         if e in responses:
             raise ValueError(f"Two exports for {e}. Supply one latest file per evaluator.")
         responses[e] = rows
         ledger[e] = info
     report = {
-        "version": VERSION,
+        "version": meta["version"],
         "design_sha256": meta["design_sha256"],
         "n_exports": len(responses),
         "analysis": "Complete blocks only, no imputation, resample characters, raters fixed.",
@@ -251,10 +270,14 @@ def analyse(paths, folder, *, reps=REPS):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--coordinator", type=Path, default=WORK / "coordinator")
+    p.add_argument("--coordinator", type=Path)
     p.add_argument("--out", type=Path, default=CACHE / "returns")
     p.add_argument("files", nargs="+", type=Path)
     a = p.parse_args()
+    if a.coordinator is None:
+        form = json.loads(a.files[0].read_text(encoding="utf-8-sig"))
+        key_dir = V3_WORK if form.get("version") == V3_VERSION else WORK
+        a.coordinator = key_dir / "coordinator"
     report = analyse(a.files, a.coordinator)
     save_json(a.out / "independent.json", report)
     tex = fragment(report)

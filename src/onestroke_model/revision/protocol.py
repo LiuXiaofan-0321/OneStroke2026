@@ -16,6 +16,9 @@ VERSION = "independent-v2-20261225"
 RATERS = ("R04", "R05", "R06")
 BLOCKS = ("A", "B", "C")
 WORK = CACHE / "independent"
+V3_VERSION = "independent-v3-20261225"
+V3_RATERS = ("R07", "R08", "R09")
+V3_WORK = CACHE / "independent_v3"
 
 
 def read_csv(path):
