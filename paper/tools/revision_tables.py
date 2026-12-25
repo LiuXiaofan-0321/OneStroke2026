@@ -474,6 +474,147 @@ def crossfit():
     )
 
 
+def granularity():
+    s = load("allocation_resolution")["statistics"]
+    rows = []
+    for key, title in (
+        ("prior", "Cell prior"),
+        ("trees", "Local moments"),
+        ("attributed", "B2 allocation"),
+        ("ceiling", "One-label ceiling"),
+    ):
+        pixel, cell = key + "_pixel", key + "_cell"
+        rounded = with_ci(s[cell])
+        if key == "ceiling":
+            rows.append(None)
+            low, high = s[cell]["ci95"]
+            rounded = f"{s[cell]['estimate']:.5f} $[{low:.5f}, {high:.5f}]$"
+        rows.append([title, with_ci(s[pixel]), rounded, with_ci(s[cell + " - " + pixel])])
+    table(
+        "supplementary_granularity",
+        r"Intersection on the same natural residuals at pixel and signed-cell resolutions. The last row optimizes one-label answers separately at each resolution using the recorded targets. Intervals resample 40 characters.",
+        ["Rule", "Pixel", "Cell", r"Cell $-$ pixel"],
+        rows,
+        esm=True,
+    )
+
+
+def external_heads():
+    d = load("external_heads")
+    inferences = []
+    paired = []
+    label = {"overlap": "Overlapping", "single_label_decode": "One label", "exclusive": "Exclusive"}
+    for source, name in [("w", "HW"), ("k", "Kai")]:
+        s = d["statistics"][source]
+        for head, title in label.items():
+            v = s["variants"][head]
+            inferences.append(
+                [
+                    name + " " + str(s["n"]) if head == "overlap" else "",
+                    title,
+                    with_ci(v["macro"]),
+                    *[
+                        estimate(v[k])
+                        for k in ("ink", "missing", "overlap", "exact_overlap", "exact_singleton")
+                    ],
+                ]
+            )
+            if head == "overlap":
+                continue
+            t = s["contrasts"]["overlap - " + head]["macro"]
+            paired.append(
+                [
+                    name,
+                    title,
+                    with_ci(t),
+                    number(t["range"][0]),
+                    number(t["range"][1]),
+                    str(t["positive_fits"]),
+                ]
+            )
+        inferences.append(None)
+    table(
+        "supplementary_external_heads",
+        r"Auxiliary models on CCSE at 160 pixels. HW uses all test images. Kai excludes incomplete annotations and characters in the project. Ink is union Dice. Miss is the unlabelled fraction of true foreground. Multi is overlap F1. Exact and Single give set recovery on crossings and single-family pixels.",
+        ["Source", "Output", "Family Dice", "Ink", "Miss", "Multi", "Exact", "Single"],
+        inferences[:-1],
+        esm=True,
+        colspec="llrrrrrr",
+    )
+    table(
+        "supplementary_external_contrasts",
+        r"Paired differences in mean family Dice for overlapping output minus each control. Min and Max span the 15 matched fits. Positive counts fits with a strictly positive difference. Each image draw retains all fits.",
+        ["Source", "Control", r"Difference [95\% CI]", "Min", "Max", "Positive"],
+        paired,
+        esm=True,
+        colspec="llrrrr",
+    )
+
+
+def transfer_errors():
+    ink = []
+    rows = []
+    retained = []
+    for source, name in [
+        ("project", "Project"),
+        ("w", "CCSE-HW"),
+        ("k", "CCSE-Kai"),
+        ("k", "Kai subset"),
+        ("stress", "Project, mixed"),
+    ]:
+        d = load("errors_" + source)
+        if name == "Kai subset":
+            d = d["without_empty"]
+        if "parsed_ink" in d:
+            x = d["parsed_ink"]["fractions"]
+            ink.append([name, *[with_ci(x[k]) for k in ("missing", "different", "exact")]])
+        u = d["decisions"]
+        m = u["assigned_majority"]
+        rows.append(
+            [
+                name,
+                str(u["edits"]),
+                str(u["parser_correct_only"]),
+                str(u["svm_correct_only"]),
+                str(sum(a["neither"] for a in m.values())),
+                str(u["no_parser_label"]),
+            ]
+        )
+        s = u["statistics"]
+        retained.append(
+            [
+                name,
+                str(m["retained"]["n"]),
+                estimate(s["retained_parser"]),
+                estimate(s["retained_svm"]),
+                with_ci(s["retained_difference"]),
+                estimate(s["omitted_parser"]),
+                estimate(s["omitted_svm"]),
+            ]
+        )
+    table(
+        "supplementary_missing",
+        r"Partition of all annotated foreground pixels on the unmodified images. Missing means no predicted family, Different means a nonempty but incorrect set and Exact requires every label to match. The denominator excludes background.",
+        ["Source", "Missing", "Different", "Exact"],
+        ink,
+        esm=True,
+    )
+    table(
+        "supplementary_discordance",
+        r"Disagreements on deletion family after refined registration. Share and SVM columns count cases where that method alone is correct. Neither counts joint failures. Blank counts cases with no parser label anywhere in the residual and can overlap with the previous columns.",
+        ["Source", "Edits", "Share only", "SVM only", "Neither", "Blank"],
+        rows,
+        esm=True,
+    )
+    table(
+        "supplementary_retained",
+        r"Exploratory support check. Keep a case if more than half of the residual has a predicted family. The next three columns report accuracy on those same cases and the paired difference. The final columns give accuracies on omitted cases in the same order. Dashes denote empty subsets.",
+        ["Source", "Kept", "Share", "SVM", r"Difference [95\% CI]", "Share out", "SVM out"],
+        retained,
+        esm=True,
+    )
+
+
 def transfer():
     rows = []
     extra = []
@@ -1196,6 +1337,9 @@ def main():
         visual,
         crossfit,
         transfer,
+        external_heads,
+        transfer_errors,
+        granularity,
         registration,
         extent,
         removal,

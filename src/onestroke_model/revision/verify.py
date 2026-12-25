@@ -14,7 +14,14 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
-from onestroke_model.revision import group_sensitivity, identity, withholding
+from onestroke_model.revision import (
+    allocation_resolution,
+    external_head_summary,
+    group_sensitivity,
+    identity,
+    transfer_errors,
+    withholding,
+)
 from onestroke_model.revision.allocation_summary import summarize
 from onestroke_model.revision.audit import archived, calibration, cohort, verify_hash
 from onestroke_model.revision.budget_design import BUDGETS, limited_indices
@@ -557,6 +564,24 @@ def check_context(domain, primary):
         compare_means(clean, d["without_empty"]["statistics"])
 
 
+def check_granularity(natural):
+    rows = read_csv(RESULTS / "allocation_resolution.csv")
+    if len(rows) != 120:
+        raise ValueError("Incomplete resolution test")
+    for r, base in zip(rows, natural, strict=True):
+        for key in ("candidate", "reference", "char"):
+            if r[key] != base[key]:
+                raise ValueError("Different natural comparison")
+        k = np.array([int(r[f"n_{i}"]) for i in range(6)])
+        eq(int(r["pixels"]), k.sum())
+        eq(int(r["crossings"]), k[2:].sum())
+        eq(k[0] / k.sum(), float(base["truth_unassigned"]))
+        eq(float(r["ceiling_pixel"]), (k / np.maximum(1, np.arange(6))).sum() / k.sum())
+        for field in ("trees", "attributed", "prior"):
+            eq(float(r[field + "_cell"]), float(base["visible_" + field]))
+    compare_nested(allocation_resolution.summary(rows), data("allocation_resolution"))
+
+
 def check_transfer(domains):
     external = data("external_audit")
     for domain, n in domains.items():
@@ -578,20 +603,60 @@ def check_transfer(domains):
                 check_pixels(clean, edited, d["without_empty"], domain)
         check_pixels(rows, removed, d, domain)
         check_context(domain, removed)
+        compare_nested(transfer_errors.summarize(domain), data("errors_" + domain))
     if "project" in domains:
         nat = read_csv(RESULTS / "natural_allocations.csv")
         if Counter(r["char"] for r in nat) != Counter({str(i): 3 for i in range(40)}):
             raise ValueError("Unbalanced natural selection")
         compare_means(nat, data("natural"))
+        check_granularity(nat)
         stress = read_csv(RESULTS / "stress.csv")
         unique(stress, "sample_id", data("stress")["n"])
         compare_means(stress, data("stress")["statistics"])
         check_context("stress", stress)
+        compare_nested(transfer_errors.summarize("stress"), data("errors_stress"))
         d = withholding.evaluate(stress)
         stored = data("withholding")["statistics"]
         for k, r in d["statistics"].items():
             eq(r["estimate"], stored[k]["estimate"])
             eq(r["ci95"], stored[k]["ci95"])
+
+
+def check_external_heads():
+    d = data("external_heads")
+    info = d["metadata"]
+    if (info["size"], info["canvas"], info["content"]) != (160, 512, 448):
+        raise ValueError("Unexpected head transfer framing")
+    audit = data("external_audit")
+    shared = set(info["kai_shared_with_project"])
+    if len(shared) != audit["k"]["unique_names_shared_with_project"]:
+        raise ValueError("Incorrect number of shared identities")
+    expected = set()
+    for source in ("w", "k"):
+        if info["sources"][source] != audit[source]["archive_sha256"]:
+            raise ValueError("Different transfer data")
+        eligible = {
+            r["sample_id"]
+            for r in read_csv(RESULTS / f"pixels_{source}.csv")
+            if int(r["empty_records"]) == 0
+        }
+        expected.update(eligible - shared)
+        eq(len(eligible - shared), info["images"][source])
+        if source == "k" and set(info["kai_shared_without_empty_masks"]) != eligible & shared:
+            raise ValueError("Unexpected shared identities among nonempty records")
+    eq(len(expected), 729 + 433)
+    expected_fits = {
+        (r["variant"], r["seed"], r["fold"], r["checkpoint"])
+        for r in data("crossfit_training")
+        if r["variant"] in ("overlap", "exclusive")
+    }
+    observed_fits = {(r["variant"], r["seed"], r["fold"], r["checkpoint"]) for r in d["fits"]}
+    if expected_fits != observed_fits or len(expected_fits) != 30 or len(d["fits"]) != 30:
+        raise ValueError("External fits do not match the project ablations")
+    rows = external_head_summary.read_counts()
+    if {r["sample_id"] for r in rows} != expected:
+        raise ValueError("Incomplete external head sample")
+    compare_nested(external_head_summary.summarize(rows, info), d["statistics"])
 
 
 def check_galleries():
@@ -618,6 +683,7 @@ def main():
         "masks",
         "project",
         "external",
+        "heads",
         "identity",
         "crossfit",
     )
@@ -644,6 +710,8 @@ def main():
             check_transfer({"project": 120})
         if name == "external":
             check_transfer({"w": 729, "k": 937})
+        if name == "heads":
+            check_external_heads()
         if name == "identity":
             check_galleries()
         if name == "crossfit":

@@ -41,11 +41,14 @@ The manuscript archive has one root, a generated bibliography and only the refer
 | `crossfit_training.json`, `character_counts.csv`, `crossfit_segmentation.json` | One training record per fit and sufficient pixel counts by character, seed and head |
 | `budget_*.json`, `budget_counts.csv` | Same number of updates with one or four distinct examples per training character |
 | `heldout_allocations.*` | Natural-pair allocation by variant and seed on characters outside training |
+| `allocation_resolution.*` | Pixel and signed-cell comparisons with identical pair weights, conditional one-label bounds and assignment multiplicities |
 | `historical_galleries.*` | HCSU identity matrices, rankings and paired differences by disjoint calligrapher group |
 | `context_*.csv`, `context_*.json` | Orientation and supervised neighbourhood estimates on the same deletion cases |
 | `crossfit_pairs.csv`, `crossfit_scores.json` | Unseen-character predictions scored on the original rated pairs |
 | `mask_observations.csv.gz` | 8,400 attempts keyed by reference, intervention and level, with blank fields for ineligible measures |
 | `alignment_*.csv`, `controlled_by_edit.csv`, `historical.json`, `diagnostics.json`, `failure_categories.csv`, `registration.json`, `postfit.json`, `extent.json` | Repeated comparisons on the 200 cached references |
+| `external_heads.json`, `external_head_counts.csv.gz` | Paired 160-pixel transfer on 729 handwritten and 433 complete non-project typeface records. Keep all 15 fits in each image resample. |
+| `errors_*.json` | Disjoint pixel error categories, paired family errors and the exploratory assigned-majority screen |
 | `external_audit.json`, `pixels_*.csv`, `removal_*.csv`, `transfer_*.json` | Per-image counts and controlled deletion results. Suffixes project, w and k refer to the project test, CCSE-HW and CCSE-Kai. |
 | `natural_allocations.csv`, `natural.json`, `stress.csv`, `stress.json` | All natural standard-test pairs, and an exploratory off-grid test with matched no-deletion controls |
 
@@ -139,10 +142,13 @@ python -m onestroke_model.revision.external_audit --archives incoming
 python -m onestroke_model.revision.transfer --archives incoming --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.removal --archives incoming --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.natural --mapping incoming/stroke_vector_mapping.py
+python -m onestroke_model.revision.resolution_eval --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.tile_sensitivity --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.stress --archives incoming --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.withholding
 python -m onestroke_model.revision.context_controls --archives incoming --mapping incoming/stroke_vector_mapping.py
+python -m onestroke_model.revision.transfer_errors
+python -m onestroke_model.revision.external_heads --archives incoming
 python -m onestroke_model.revision.historical_galleries --hcsu incoming/hcsu
 python -m onestroke_model.revision.heldout_allocation
 python -m onestroke_model.revision.group_sensitivity
@@ -158,7 +164,7 @@ python paper/tools/revision_tables.py
 The code validates each incoming checkpoint, test archive and assignment mapping. Images and caches are not required to inspect the published counts or rebuild the tables. The artwork in the original September release remains frozen.
 
 
-The natural test needs the saved B2 predictions. The held-out allocation check needs that test and all auxiliary predictions. HCSU comparisons use the manuscript image as query and compare it to all rubbing images within a dyad. The query and gallery positions start at zero. Equal positions denote the same character. The stored grid IDs for the private reader study are one-based. Figure provenance uses zero-based cells.
+The auxiliary head comparison needs the 15 overlap and 15 exclusive fits. The four stages can be run individually with `--only prepare`, `--only overlap`, `--only exclusive` and `--only report`. The comparison retains each test image across all fits and uses a separate 160-pixel evaluation. The transfer error tables use only the pixel counts and paired deletion outputs. The natural test needs the saved B2 predictions. The held-out allocation check needs that test and all auxiliary predictions. HCSU comparisons use the manuscript image as query and compare it to all rubbing images within a dyad. The query and gallery positions start at zero. Equal positions denote the same character. The stored grid IDs for the private reader study are one-based. Figure provenance uses zero-based cells.
 
 Use `python -m onestroke_model.revision.verify --only basic features` for selected checks. `python paper/tools/revision_tables.py --part development visual` rebuilds the scalar and frozen-feature tables. Rerun the full commands for the complete paper. Do not report results from any synthetic test fixtures or interrupted runs.
 

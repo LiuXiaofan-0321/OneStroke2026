@@ -1,0 +1,192 @@
+{
+  "decisions": {
+    "edits": 120,
+    "assigned_majority": {
+      "retained": {
+        "n": 120,
+        "both_correct": 113,
+        "parser_only": 6,
+        "svm_only": 0,
+        "neither": 1
+      },
+      "omitted": {
+        "n": 0,
+        "both_correct": 0,
+        "parser_only": 0,
+        "svm_only": 0,
+        "neither": 0
+      }
+    },
+    "parser_correct_only": 6,
+    "svm_correct_only": 0,
+    "no_parser_label": 0,
+    "confusion_parser": [
+      [
+        0,
+        22,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        28,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        26,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        24,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        19
+      ]
+    ],
+    "confusion_svm": [
+      [
+        0,
+        20,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        26,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        26,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        0,
+        22,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        19
+      ]
+    ],
+    "statistics": {
+      "coverage": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "retained_parser": {
+        "estimate": 0.9916666666666667,
+        "ci95": [
+          0.975,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "retained_svm": {
+        "estimate": 0.9416666666666667,
+        "ci95": [
+          0.9,
+          0.975
+        ],
+        "valid_draws": 10000
+      },
+      "retained_difference": {
+        "estimate": 0.050000000000000044,
+        "ci95": [
+          0.01666666666666672,
+          0.09166666666666667
+        ],
+        "valid_draws": 10000
+      },
+      "omitted_parser": {
+        "estimate": null,
+        "ci95": null,
+        "valid_draws": 0
+      },
+      "omitted_svm": {
+        "estimate": null,
+        "ci95": null,
+        "valid_draws": 0
+      },
+      "omitted_difference": {
+        "estimate": null,
+        "ci95": null,
+        "valid_draws": 0
+      }
+    }
+  },
+  "parsed_ink": {
+    "images": 120,
+    "true_pixels": 1559292,
+    "counts": {
+      "missing": 45096,
+      "different": 39838,
+      "exact": 1474358
+    },
+    "fractions": {
+      "missing": {
+        "estimate": 0.028920817909666694,
+        "ci95": [
+          0.02709718084723412,
+          0.030793121502238587
+        ],
+        "valid_draws": 10000
+      },
+      "different": {
+        "estimate": 0.025548774700312707,
+        "ci95": [
+          0.013710464056348402,
+          0.041015769268234414
+        ],
+        "valid_draws": 10000
+      },
+      "exact": {
+        "estimate": 0.9455304073900206,
+        "ci95": [
+          0.9297134260502026,
+          0.9577139305786585
+        ],
+        "valid_draws": 10000
+      }
+    }
+  }
+}
