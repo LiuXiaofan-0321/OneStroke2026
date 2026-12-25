@@ -153,3 +153,46 @@ def test_pooling_does_not_reduce_common_support_intersection():
     assert d["method_pixel"] <= d["method_cell"] <= 1
     with pytest.raises(ValueError, match="unit"):
         measure(p, {"invalid": q * 2}, labels)
+
+
+def test_staged_recount_requires_both_test_ids_and_checkpoint(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    from onestroke_model.revision import crossfit_eval as evaluation
+    from onestroke_model.revision.protocol import save_json
+
+    train = evaluation.train
+    paths = tmp_path / "fake.pt"
+    save_json(
+        paths.with_suffix(".json"), {"input_sha256": "match", "loss": [0.2], "checkpoint": "weight"}
+    )
+    monkeypatch.setattr(evaluation, "CACHE", tmp_path)
+    monkeypatch.setattr(train, "SIZE", 6)
+    monkeypatch.setattr(train, "model_path", lambda *a: paths)
+    monkeypatch.setattr(train, "load_model", lambda *a: None)
+    monkeypatch.setattr(train, "partition", lambda *a: ([0], [1], None, None))
+    ids = ["a/0", "b/0"]
+    inputs = np.zeros((2, 7, 6, 6), dtype=np.uint8)
+    inputs[1, 1, 1, 2] = 1
+    values = np.zeros((1, 6, 6, 6), dtype=bool)
+    values[0, 1, 2, 0] = True
+
+    def write(which, mask, checkpoint="weight"):
+        p = evaluation.prediction_file(which, 11, 0)
+        p.parent.mkdir(exist_ok=True)
+        np.savez_compressed(p, ids=["b/0"], masks=np.packbits(mask, axis=-1), checkpoint=checkpoint)
+
+    def run():
+        return evaluation.prediction_counts("overlap", 11, 0, ids, inputs, "match")
+
+    write("overlap", values)
+    write(evaluation.SINGLE, values)
+    rows, meta = run()
+    assert (
+        len(rows) == 2 and rows[0]["ink_tp"] == rows[1]["ink_tp"] == 1 and meta["last_loss"] == 0.2
+    )
+    write(evaluation.SINGLE, values, checkpoint="other")
+    with pytest.raises(ValueError, match="held-out fold"):
+        run()
+    write(evaluation.SINGLE, ~values)
+    with pytest.raises(ValueError, match="projection"):
+        run()

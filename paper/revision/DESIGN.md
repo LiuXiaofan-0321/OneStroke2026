@@ -331,3 +331,14 @@ ceiling for any independent one-label assignment as an analytic control
 at each resolution. This control uses true labels and is not an estimator.
 Compute it separately for every pair, without requiring the oracle choices
 for a reused image to agree across different comparisons.
+
+## Additional reports for the independent blocks
+
+Before receipt of any independent judgments, add paired changes on the
+150 common items in block B. For each fixed score subtract the original
+three-person correlation from its correlation with the new mean. Preserve
+the same character draws in both correlations. Summarize signed and
+absolute changes in ratings and within-character ordering. In block C
+count pairs of empty selections separately from agreement when at least
+one reader marks a cell. These analyses are secondary. The original
+block A primary endpoint and the issued forms are unchanged.

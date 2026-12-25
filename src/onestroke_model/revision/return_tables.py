@@ -18,10 +18,11 @@ def show(metric):
 
 def table(caption, header, rows):
     return [
-        r"\begin{center}",
+        r"\begin{center}\begin{minipage}{\linewidth}",
         r"\refstepcounter{table}",
         r"\noindent\textbf{Table \thetable.} " + caption + r"\par\smallskip",
         r"\footnotesize",
+        r"\setlength{\tabcolsep}{2.5pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}",
         r"\toprule",
         " & ".join(header) + r" \\",
@@ -29,7 +30,7 @@ def table(caption, header, rows):
         *[" & ".join(row) + r" \\" for row in rows],
         r"\bottomrule",
         r"\end{tabular*}",
-        r"\end{center}",
+        r"\end{minipage}\end{center}",
     ]
 
 
@@ -108,6 +109,19 @@ def fragment(report):
             ["Measure", r"Estimate [95\% CI]", "Valid draws"],
             rows,
         )
+        if b == "B":
+            names = dict(items)
+            rows = [
+                [names[k], show(stat), str(stat["valid_draws"])]
+                for k, stat in d["panel_change"].items()
+            ]
+            lines += table(
+                "Change in association when the original panel is replaced by the independent "
+                "readers on the same 150 pairs. Each difference subtracts the correlation "
+                "with the original three-person mean. These are paired, exploratory comparisons.",
+                ["Score", r"Change in $\rho$ [95\% CI]", "Valid draws"],
+                rows,
+            )
     locations = blocks["C"]
     if "status" not in locations:
         lines.extend(
@@ -120,9 +134,9 @@ def fragment(report):
             ]
         )
         rows = []
-        for i, (r, obs) in enumerate(sorted(locations.items()), 1):
-            if "/" in r:
-                continue
+        rank = {r: i for i, r in enumerate(sorted(k for k in locations if "/" not in k), 1)}
+        for r, i in rank.items():
+            obs = locations[r]
             m = obs["conditional_on_marked"] or {}
             rows.append(
                 [
@@ -136,4 +150,24 @@ def fragment(report):
             ["Marked", "Peak hit", "Extent IoU"],
             rows,
         )
+        joint = []
+        for code, obs in sorted(locations.items()):
+            if "/" not in code:
+                continue
+            i, j = code.split("/")
+            result = obs["jaccard_either_marked"]
+            joint.append(
+                [
+                    f"{rank[i]} and {rank[j]}",
+                    str(obs["both_empty"]),
+                    show(result["jaccard"] if result else None),
+                ]
+            )
+        if joint:
+            lines += table(
+                "Between-reader overlap of marked cells on 40 natural pairs. The mean IoU "
+                "uses pairs where at least one reader marked a cell.",
+                ["Readers", "Both unmarked", r"Mean IoU [95\% CI]"],
+                joint,
+            )
     return "\n".join(lines) + "\n"

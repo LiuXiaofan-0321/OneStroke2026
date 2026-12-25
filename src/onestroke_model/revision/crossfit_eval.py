@@ -81,19 +81,80 @@ def evaluate_one(variant, seed, fold, ids, inputs):
     return result, meta
 
 
-def segmentation(variants=train.VARIANTS):
+def prediction_counts(variant, seed, fold, ids, inputs, input_hash):
+    """Recount saved hard predictions without treating an incomplete fold as final."""
+    heads = (variant, SINGLE) if variant == "overlap" else (variant,)
+    if not all(prediction_file(head, seed, fold).exists() for head in heads):
+        return evaluate_one(variant, seed, fold, ids, inputs)
+    # Recheck all provenance, including the fitted state and withheld characters.
+    train.load_model(variant, seed, fold)
+    path = train.model_path(variant, seed, fold)
+    meta = json.loads(path.with_suffix(".json").read_text())
+    meta["last_loss"] = meta.pop("loss")[-1]
+    if meta["input_sha256"] != input_hash:
+        raise ValueError("Cached fit used different targets")
+    _, indices, _, _ = train.partition(ids, fold)
+    restored_predictions = {}
+    for head in heads:
+        with np.load(prediction_file(head, seed, fold), allow_pickle=False) as data:
+            if data["checkpoint"].item() != meta["checkpoint"] or list(data["ids"]) != [
+                ids[i] for i in indices
+            ]:
+                raise ValueError("Predictions do not match the held-out fold")
+            packed = data["masks"]
+            if packed.shape != (len(indices), train.SIZE, train.SIZE, 1) or (packed & 3).any():
+                raise ValueError("Expected six packed labels on the auxiliary canvas")
+            restored_predictions[head] = np.unpackbits(packed, axis=-1, count=6).astype(bool)
+    if variant == "overlap":
+        full = restored_predictions[variant]
+        single = restored_predictions[SINGLE]
+        if (
+            (single & ~full).any()
+            or not np.array_equal(full[..., :5].any(-1), single[..., :5].sum(-1))
+            or not np.array_equal(full[..., 5], single[..., 5])
+        ):
+            raise ValueError("Cached projection did not preserve ink and endpoint")
+    result = []
+    for start in range(0, len(indices), train.BATCH):
+        for head, predictions in restored_predictions.items():
+            for j in range(start, min(start + train.BATCH, len(indices))):
+                i = indices[j]
+                actual = inputs[i, 1:].transpose(1, 2, 0) > 0
+                result.append(
+                    {
+                        "seed": seed,
+                        "variant": head,
+                        "sample_id": ids[i],
+                        "cluster": ids[i].split("/")[0],
+                        **counts(predictions[j], actual),
+                    }
+                )
+    return result, meta
+
+
+def segmentation(variants=train.VARIANTS, *, ready_only=False, reuse=False):
     ids = [r["sample_id"] for r in samples()]
     inputs = np.load(train.INPUT_FILE, mmap_mode="r")
+    input_hash = digest(train.INPUT_FILE) if reuse else None
     rows = []
     manifest = []
     for variant in variants:
         for seed in SEEDS:
             for fold in FOLDS:
+                if ready_only:
+                    if not train.model_path(variant, seed, fold).with_suffix(".json").is_file():
+                        continue
+                    heads = (variant, SINGLE) if variant == "overlap" else (variant,)
+                    if all(prediction_file(h, seed, fold).is_file() for h in heads):
+                        continue
                 print(variant, seed, fold, flush=True)
-                data, info = evaluate_one(variant, seed, fold, ids, inputs)
+                if reuse:
+                    data, info = prediction_counts(variant, seed, fold, ids, inputs, input_hash)
+                else:
+                    data, info = evaluate_one(variant, seed, fold, ids, inputs)
                 rows.extend(data)
                 manifest.append(info)
-    if set(variants) == set(train.VARIANTS):
+    if not ready_only and set(variants) == set(train.VARIANTS):
         selected = one_per_group(ids)
         if len(selected) != 690:
             raise ValueError("Incorrect number of rendering groups")
@@ -319,10 +380,17 @@ def human():
 if __name__ == "__main__":
     torch.set_num_threads(1)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", choices=("segmentation", "overlap", "human"))
+    parser.add_argument("--only", choices=("segmentation", "overlap", "human", "ready"))
+    parser.add_argument(
+        "--reuse",
+        action="store_true",
+        help="Recount existing predictions for the full segmentation report",
+    )
     args = parser.parse_args()
     if args.only in ("segmentation", None):
-        segmentation()
+        segmentation(reuse=args.reuse)
+    elif args.only == "ready":
+        segmentation(ready_only=True)
     elif args.only == "overlap":
         segmentation(("overlap",))
     if args.only in ("human", None):

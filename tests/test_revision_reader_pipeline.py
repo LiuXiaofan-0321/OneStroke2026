@@ -105,9 +105,19 @@ def test_analyst_separates_complete_blocks_and_counts_repeats(tmp_path, monkeypa
     assert output["returns"][V3_RATERS[1]]["missing"]["B"] == 163
     assert "original_panel_mean" not in a["mean_rating_spearman"]
     assert b["mean_rating_spearman"]["original_panel_mean"]["estimate"] == pytest.approx(1)
+    assert "panel_change" not in a
+    assert a["within_character"]["informative_characters"] == 0
+    assert b["panel_change"]["asds"]["ci95"] == pytest.approx([0, 0])
+    assert b["rating_change"]["absolute"]["estimate"] == 0
     doc = fragment(output)
     assert "2 complete returns" in doc and "1 complete return" in doc
     assert "TEST-ONLY" not in doc and all(code not in doc for code in V3_RATERS)
     assert json.dumps(output, allow_nan=False)
+    assert "Change in association" in doc
+    c[V3_RATERS[1]] = c[V3_RATERS[0]]
+    c["/".join(V3_RATERS[:2])] = {"both_empty": 0, "jaccard_either_marked": None}
+    text = fragment(output)
+    assert "Reader 2, 40/40" in text and "Reader 3," not in text
+    assert "1 and 2" in text and "Between-reader overlap" in text
     with pytest.raises(ValueError, match="Two exports"):
         returns.analyse([paths[0], paths[0]], material, reps=16)

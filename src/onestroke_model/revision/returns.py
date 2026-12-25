@@ -30,7 +30,13 @@ from onestroke_model.revision.protocol import (
     save_json,
 )
 from onestroke_model.revision.return_tables import fragment
-from onestroke_model.revision.statistics import REPS, agreement, paired_means, paired_spearman
+from onestroke_model.revision.statistics import (
+    REPS,
+    agreement,
+    paired_means,
+    paired_spearman,
+    within_character,
+)
 
 
 def unique_keys(items):
@@ -135,6 +141,23 @@ def scalar_block(table, ids, scorebook, block, old, *, reps=REPS):
         },
         "repeats": {},
     }
+    # Keep the frozen primary mean-rating analysis above. These descriptive
+    # checks ask about ordering and changes with a different rating panel.
+    stats["within_character"] = within_character(scores, y.mean(1), group, contrasts, reps=reps)
+    if block == "B":
+        original = np.array(scores["original_panel_mean"])
+        ratings = {"independent": y.mean(1), "original": original}
+        stats["panel_change"] = {
+            k: paired_spearman(ratings, scores[k], group, [("independent", "original")], reps=reps)[
+                "independent - original"
+            ]
+            for k in ("asds", "direct", "xfit", "production", "coverage")
+        }
+        stats["rating_change"] = paired_means(
+            {"signed": y.mean(1) - original, "absolute": np.abs(y.mean(1) - original)},
+            group,
+            reps=reps,
+        )
     keep = np.array([int(scorebook[p]["group_disjoint"]) == 1 for p in pair_ids])
     if not keep.all():
         kept_groups = np.array(group)[keep]
@@ -303,6 +326,11 @@ def main():
             for metric, v in {
                 **part.get("mean_rating_spearman", {}),
                 **(part.get("icc") or {}),
+                **{
+                    "independent_minus_original_rho_" + k: s
+                    for k, s in part.get("panel_change", {}).items()
+                },
+                **{"rating_change_" + k: s for k, s in part.get("rating_change", {}).items()},
             }.items():
                 writer.writerow(
                     [

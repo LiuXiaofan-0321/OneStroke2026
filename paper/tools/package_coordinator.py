@@ -61,6 +61,7 @@ GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何
    python analyze.py
 3. 查看 analysis/independent_summary.csv 和 analysis/independent.json。
    CSV 给出 A、B 组完成者的 Spearman 相关、同题差值、可估计的 ICC 及字符聚类区间。
+   B 组另列同一批字对上独立复评与原三人均分的相关差值和评分差异。差值均按新减旧计算。
    JSON 另含各组缺答数、单人结果、隐藏重复题、评价者间的一致性与 C 组位置。
    另有 independent_tables.tex 供核对后插入补充材料。请据实补充招募、伦理和知情同意信息，切勿直接投稿。
    部分提交只纳入已完成的组。重复题不进入相关系数。少于两位完成者时不报告新组间 ICC。

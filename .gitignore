@@ -38,6 +38,7 @@ artifacts/paper_ijdar/revision/*
 !artifacts/paper_ijdar/revision/*.json
 !artifacts/paper_ijdar/revision/*.csv
 !artifacts/paper_ijdar/revision/mask_observations.csv.gz
+!artifacts/paper_ijdar/revision/external_head_counts.csv.gz
 data/legacy_gt_v1/
 paper/*.log
 paper/*.aux
