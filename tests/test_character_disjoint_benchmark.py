@@ -10,7 +10,7 @@ from onestroke_model.character_disjoint_benchmark import (
     run_character_disjoint_benchmark,
     summarize_character_disjoint_runs,
 )
-from onestroke_model.reproducibility import sha256_file
+from onestroke_model.reproducibility import canonical_csv_sha256, sha256_file
 
 
 def _fixture_project(tmp_path: Path) -> tuple[Path, Path, tuple[str, ...]]:
@@ -44,7 +44,7 @@ def _fixture_project(tmp_path: Path) -> tuple[Path, Path, tuple[str, ...]]:
     )
     report = {
         "split_csv": str(split),
-        "split_sha256": sha256_file(split),
+        "split_sha256": canonical_csv_sha256(split),
         "assertions": {
             "train_val_character_overlap_zero": True,
             "train_test_character_overlap_zero": True,
