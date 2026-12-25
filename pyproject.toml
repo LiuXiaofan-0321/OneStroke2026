@@ -43,3 +43,6 @@ where = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.setuptools.package-data]
+"onestroke_model.revision" = ["study.html"]
