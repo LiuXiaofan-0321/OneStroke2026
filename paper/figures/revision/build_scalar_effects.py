@@ -1,4 +1,4 @@
-"""Plot the direct-silhouette controls and paired ASDS contrasts from the audit."""
+"""Compare scalar controls and the effect of using genuinely held-out predictions."""
 
 from __future__ import annotations
 
@@ -23,6 +23,20 @@ def draw():
     data["aligned_patch"] = json.loads(SOURCE.with_name("visual_features.json").read_text())[
         "spearman"
     ]["aligned_patch"]
+
+    def load(name):
+        return json.loads(SOURCE.with_name(name + ".json").read_text())
+
+    fitted = load("crossfit_scores")
+    groups = load("group_sensitivity_predicted")
+    panel = load("original_panel")
+    data["xfit"] = fitted["spearman"]["xfit"]
+    by_reader = {role: items["xfit - direct"] for role, items in panel["association"].items()}
+    by_reader["no_reuse"] = fitted["disjoint_spearman"]["xfit - direct"]
+    by_reader["groups"] = groups["no_group_reuse"]["spearman"]["xfit - direct"]
+    by_reader["resized"] = fitted["spearman"]["xfit - direct_160"]
+    for k in ("direct", "asds", "xfit"):
+        assert abs(data[k]["estimate"] - panel["association"]["panel"][k]["estimate"]) < 1e-12
     mpl.rcParams.update(
         {
             "font.family": "DejaVu Sans",
@@ -34,11 +48,11 @@ def draw():
             "ytick.color": INK,
         }
     )
-    fig = plt.figure(figsize=(6.30, 2.90))
-    fig.text(0.006, 0.93, "a   Direct ink and human ratings", weight="bold", size=8.4)
-    fig.text(0.523, 0.93, "b   Paired change in association", weight="bold", size=8.4)
-    fig.text(0.006, 0.852, "Same images and registration, unless noted", size=6.6, color=MUTED)
-    fig.text(0.523, 0.852, "Recorded-union ASDS minus each control", size=6.6, color=MUTED)
+    fig = plt.figure(figsize=(6.30, 3.0))
+    fig.text(0.006, 0.93, "a   Association with panel mean", weight="bold", size=8.4)
+    fig.text(0.523, 0.93, "b   Effect of changing the silhouette", weight="bold", size=8.4)
+    fig.text(0.006, 0.852, "Last three rows use the same ASDS formula", size=6.6, color=MUTED)
+    fig.text(0.523, 0.852, "Predicted union minus direct ink", size=6.6, color=MUTED)
     sides = [
         (
             (0.16, 0.216, 0.267, 0.584),
@@ -49,8 +63,9 @@ def draw():
                 ("HOG cosine", "hog"),
                 ("−Chamfer", "chamfer"),
                 ("−HD95", "hausdorff95"),
-                ("ASDS", "direct"),
-                ("Unaligned¹", "direct_unaligned"),
+                ("Recorded", "asds"),
+                ("Direct ink", "direct"),
+                ("Predicted", "xfit"),
             ],
             (-0.12, 0.72),
             [0, 0.2, 0.4, 0.6],
@@ -60,17 +75,18 @@ def draw():
         (
             (0.726, 0.216, 0.190, 0.584),
             [
-                ("Equal weights", "equal"),
-                ("No polar", "omit_polar"),
-                ("No grid", "omit_grid"),
-                ("No projections", "omit_projection"),
-                ("Polar alone", "polar"),
-                ("Only translation", "centroid"),
-                ("No alignment", "no_registration"),
-                ("Direct ink", "direct"),
+                ("Author A", "author_1"),
+                ("Author B", "author_2"),
+                ("Collaborator", "collaborator"),
+                ("Author mean", "authors"),
+                ("Panel median", "median"),
+                ("No image reuse", "no_reuse"),
+                ("No group reuse", "groups"),
+                ("160 px control", "resized"),
+                ("Panel mean", "panel"),
             ],
-            (-0.10, 0.15),
-            [-0.1, 0, 0.1],
+            (-0.086, 0.056),
+            [-0.08, -0.04, 0, 0.04],
             "Difference in ρ",
             0.992,
         ),
@@ -83,6 +99,7 @@ def draw():
         ax.tick_params(length=0, pad=3, labelsize=6.8)
         ax.set_xticks(ticks)
         ax.set_xlabel(axis, labelpad=3, fontsize=7.2)
+        ax.axhline(3.5 if side else 2.5, color=GRID, linewidth=0.7, zorder=1)
         for tick in ticks:
             ax.axvline(
                 tick,
@@ -92,15 +109,25 @@ def draw():
                 zorder=1,
             )
         for idx, (_, key) in enumerate(items):
-            values = data[("asds - " if side else "") + key]
+            values = (by_reader if side else data)[key]
             x = values["estimate"]
             lo, hi = values["ci95"]
             y = len(items) - 1 - idx
-            color = RED if key == "direct" else BLUE
+            highlight = key in ("xfit", "panel")
+            color = RED if highlight else BLUE
             ax.plot([lo, hi], [y, y], lw=1.1, color=color, zorder=2)
             ax.plot([lo, hi], [y, y], lw=0, marker="|", ms=4, mew=0.9, color=color, zorder=3)
-            ax.scatter([x], [y], s=14, color=color, edgecolor="white", linewidth=0.4, zorder=4)
-            label = (f"{x:.4f}" if side and key == "direct" else f"{x:.3f}").replace("-", "−")
+            ax.scatter(
+                [x],
+                [y],
+                s=22 if highlight else 14,
+                marker="D" if highlight else "o",
+                color=color,
+                edgecolor="white",
+                linewidth=0.4,
+                zorder=4,
+            )
+            label = f"{x:.3f}".replace("-", "−")
             fig.text(
                 tx,
                 bbox[1] + bbox[3] * (y + 0.55) / (len(items) + 0.10),
@@ -109,14 +136,14 @@ def draw():
                 ha="right",
                 va="center",
                 color=color,
-                weight="bold" if key == "direct" else "normal",
+                weight="bold" if highlight else "normal",
             )
         for sp in ax.spines.values():
             sp.set_visible(False)
     fig.text(
         0.006,
         0.012,
-        "¹ ASDS without registration. Bars show 95% character-cluster bootstrap intervals.",
+        "Diamonds mark the predicted union and its paired contrast on all 150 pairs. Bars show 95% intervals.",
         size=6.6,
         color=MUTED,
     )

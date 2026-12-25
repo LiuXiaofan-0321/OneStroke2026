@@ -41,34 +41,36 @@ Scoring}
   \orgaddress{\city{Shanghai}, \country{China}}}
 
 \abstract{%
-\textbf{Purpose} When comparing a handwritten Chinese character with
-a reference, what does stroke parsing add to a direct comparison of
-the ink? We distinguish overall structural similarity, the location of
-a discrepancy and the stroke family that accounts for it.
+\textbf{Purpose} What does stroke parsing add to a direct comparison
+of handwritten Chinese characters with their references? We study
+structural similarity, discrepancy location and stroke family.
 \par
-\textbf{Methods} We register two silhouettes and divide each changed
+\textbf{Methods} We register silhouettes and divide each changed
 pixel among its predicted direction families, retaining unassigned
-ink. A second translation estimate reduces the influence of local
-deletions on registration. We study 769 digital glyphs, two external
-stroke datasets and historical manuscripts and rubbings. Three raters,
-including two authors, judged 150 same-character pairs.
+ink. We test an alternative translation estimate to limit drift
+after deletion. We use 769 digital glyphs, two external stroke
+datasets, manuscripts and rubbings. Two authors and one collaborator
+judged 150 same-character pairs.
 \par
-\textbf{Results} The highest mean family Dice was 0.963 for held-out
-instances and 0.887 for held-out characters. Aligned spatial-distribution
-similarity, developed on the rated pairs, correlated similarly with
-the judgments for recorded mask unions and direct ink (Spearman
-\(\rho=0.556\) for both). Repeating weight selection within character
-bootstrap draws gave an internal validation estimate of 0.540
-(95\% interval 0.393--0.640). On 4,000 controlled mask edits, mean
-cell-set intersection over union rose from 0.268 to 0.648 with the
-revised registration and region rule. On 120 raster deletions combined
-with placement changes, the parser identified the family in 88 cases
-versus 70 for a classifier using local ink geometry.
+\textbf{Results} The best mean family Dice was 0.963 on held-out
+instances and 0.887 on held-out characters. Aligned spatial-distribution
+similarity, developed on the rated pairs, correlated with judgments
+at Spearman \(\rho=0.556\) for both recorded mask unions and direct
+ink. Predictions for characters withheld from parser training gave
+0.541 (difference from direct ink \(-0.014\), 95\% interval
+\(-0.054\) to 0.027). Refitting the weights within character
+bootstrap draws gave an internal estimate of 0.540. On 4,000
+mask edits, revised registration and region selection raised mean
+cell-set intersection over union from 0.268 to 0.648. On 120 project
+deletions with geometric changes the parser identified the stroke
+family in 88 cases versus 70 for local ink moments. On external
+handwriting with translation alone it trailed a residual shape
+classifier (71.7\% versus 82.6\%).
 \par
-\textbf{Conclusion} Parsing helped attribute visible changes in these
-tests. The original human comparison gives little evidence of a
-benefit for scalar scoring. Independent judgments of the relevance
-of localized differences remain necessary.}
+\textbf{Conclusion} Parsing helped attribute changes under specific
+conditions. The human comparison gives little evidence of a scalar
+benefit. Independent judgments of the relevance of the proposed
+regions remain necessary.}
 
 \keywords{Chinese calligraphy, handwriting analysis, multi-label segmentation,
 image registration, structural similarity, localization}
@@ -107,7 +109,8 @@ retained no writer identities. No further human judgments enter this analysis.
 
 \bmhead{Informed Consent}
 The three contributors rated the pairs voluntarily and were informed
-that the study concerned the structure of the characters.
+that the study concerned the structure of the characters. Each
+confirmed consent in the rating interface.
 
 \bmhead{Consent for Publication}
 No identifying information about individual writers or evaluators is reported.

@@ -1,25 +1,21 @@
-\begin{center}
+\begin{center}\begin{minipage}{\linewidth}
 \refstepcounter{table}
-\noindent\textbf{Table \thetable.} Original repeat agreement. Each
-evaluator rated 15 pairs twice. Exact and within one point are
-fractions of repeats. MAD is mean absolute difference and QWK is
-quadratic weighted kappa. E01--E03 are evaluator codes.\par\smallskip
+\noindent\textbf{Table \thetable.} Between-reader agreement on canonical pairs (top) and same-reader agreement on hidden repeats (bottom). Exact and within one point give counts. MAD is mean absolute difference. Quadratic weighted kappa has a 95\% character interval.\par\smallskip
 \label{tab:rater-reliability}
-\footnotesize
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Rater & Exact & Within $\pm 1$ & MAD & QWK \\
+Readers & $n$ & Exact & Within $\pm1$ & MAD & Weighted $\kappa$ \\
 \midrule
-E01 & 0.600 & 1.000 & 0.400 & 0.559 \\
-E02 & 0.467 & 1.000 & 0.533 & 0.721 \\
-E03 & 0.400 & 0.800 & 0.800 & 0.591 \\
-Pooled & 0.489 & 0.933 & 0.578 & 0.634 \\
+Author A and Author B & 150 & 53 & 117 & 0.907 & $0.384\;[0.260, 0.493]$ \\
+Author A and Collaborator & 150 & 57 & 137 & 0.713 & $0.548\;[0.402, 0.662]$ \\
+Author B and Collaborator & 150 & 65 & 120 & 0.820 & $0.425\;[0.284, 0.556]$ \\
+\midrule
+Author A & 15 & 9 & 15 & 0.400 & $0.559\;[0.000, 0.836]$ \\
+Author B & 15 & 6 & 12 & 0.800 & $0.591\;[0.260, 0.810]$ \\
+Collaborator & 15 & 7 & 15 & 0.533 & $0.721\;[0.379, 0.876]$ \\
+Pooled & 45 & 22 & 42 & 0.578 & $0.634\;[0.317, 0.795]$ \\
 \bottomrule
 \end{tabular*}
-\end{center}
-
-On the 150 non-repeat presentations, the archived ICC(2,1) is
-0.448 and ICC(2,3) is 0.709. These reliability estimates are retained
-from the original analysis. The pair means alone do not identify the
-per-rater judgments or allow uncertainty intervals for the ICC to
-be recomputed.
+\end{minipage}\end{center}

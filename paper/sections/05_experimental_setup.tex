@@ -51,6 +51,10 @@ white canvas with 448-pixel long side inside 512 pixels to allow
 translation without cropping. We check sensitivity to ignoring
 an ambiguous category, restricting evaluation to four simple stroke
 types and isolating the 439 CCSE-Kai images with no empty masks.
+In a separate transfer check we apply each overlapping and exclusive
+U-Net to CCSE-HW and to the 433 completely annotated CCSE-Kai
+images whose characters are absent from the project. We compare
+these heads at their own training resolution.
 
 \subsection{Registration controls}
 \label{sec:setup-registration}
@@ -75,21 +79,22 @@ gives the levels and complete-case analyses.
 \subsection{Human association and scalar controls}
 \label{sec:setup-human}
 
-For each canonical pair we compare each score with the arithmetic mean
-of the three ordinal ratings by Spearman correlation using average ranks
-for ties. We separately measure within-character concordance. For each
-character, we count how often a score orders two pairs in the same way
-as their mean ratings, omit tied judgments and give half credit to a
-score tie. We then average over characters. We repeat the correlation analysis with
-maximum sets of disjoint pairs, first by raster and then by the
-conservative groups of Note~S1. Neither selection uses ratings.
+We correlate scores with the mean ordinal rating per canonical pair
+using Spearman's \(\rho\) with midranks. Within each character,
+concordance is the fraction of pair orderings consistent with
+untied human means, giving half credit to a score tie. We average
+concordance over characters. We repeat the correlations on maximum
+sets without reuse of rasters or of groups from Note~S1, selected
+without consulting ratings.
 
-The original inter-rater summary uses two-way absolute-agreement
+We verified the three original returns against their archived hashes
+and reproduced all 150 means. We calculate two-way absolute-agreement
 intraclass correlations, ICC(2,1) and ICC(2,3)
-\cite{mcgraw1996icc,koo2016icc}. Hidden repeats contribute only to
-within-rater agreement. The archived per-pair means allow us to repeat
-the association analyses. The individual returns required to recompute
-ICC or remove the authors from the panel are outside the public data.
+\cite{mcgraw1996icc,koo2016icc}, and quadratic weighted kappa
+\cite{cohen1968weighted}.
+Hidden repeats contribute only to within-rater agreement.
+We repeat the score comparison for each reader, the author mean
+and the three-reader median.
 
 For ASDS development we evaluated all 861 nonnegative weight triples
 summing to one in steps of 0.025. The best triple in polar, grid,
@@ -97,7 +102,10 @@ projection order was \((0.700,0.225,0.075)\). We retained the polar
 weight and split the remainder equally. In five-fold internal validation
 we reselect the full triple on the other characters and pool held-out
 predictions. We repeat this selection within each bootstrap draw.
-The feature design itself remains informed by the full set of judgments.
+As a separate sensitivity check, we use only the two authors' ratings
+on the training characters to select weights and evaluate the
+collaborator's ratings on the held-out characters. The feature design
+itself remains informed by the full set of judgments.
 
 For the direct-ink control we apply the same formula and registration
 to \(B(I)\). We also remove registration or individual components,
@@ -133,38 +141,29 @@ finding scores zero. We apply the new extent rule both with this original
 trigger and as a forced proposal when a change is known to exist.
 
 \paragraph{Edits before inference.}
-For each eligible project and CCSE test image, a deterministic
-score-independent choice selects one stroke. We whiten only pixels of
-that stroke exclusive to it, preserving shared ink. We translate the
-edited image by 12 pixels in one of four axial directions and run the
-frozen B2 model on each image separately. The visible deletion in the
-candidate frame supplies pixel ground truth. No tested method receives
-the true shift. We compare Eq.~\eqref{eq:allocation} with a support vector
-machine (SVM) \cite{cortes1995svm} using HOG and geometry of the same
-direct-ink residual, and with the family having the largest mask
-symmetric difference. The SVM uses 3,535 isolated stroke supports from
-the 530 QC training glyphs. We include two further controls, the
-principal axis of the residual and an estimate based on local ink
-moments as described below. This experiment has one known deletion per
-pair. It does not evaluate detection of whether a naturally written
-character contains an error. A further exploratory check on the
-120 project glyphs combines each deletion with scale and rotation
-halfway between search steps and includes a placement-only control.
+A deterministic hash selects one stroke per eligible project
+or CCSE test image. We whiten its exclusive ink, preserve shared ink,
+shift the edited image 12 pixels along a signed axis and run B2 on
+each raster independently. The visible deletion in the candidate frame
+defines pixel truth. No method receives the true shift. We compare
+Eq.~\eqref{eq:allocation} with the largest family-mask difference and
+a support vector machine (SVM) \cite{cortes1995svm} on HOG and shape
+features of the same ink residual, trained on 3,535 isolated supports
+from the 530 QC training glyphs. Other controls use the principal
+axis and local ink moments. An exploratory test on the 120 project
+images adds scale and rotation halfway between search steps and
+a matched placement-only control.
 
 \paragraph{Natural pairs.}
-The three standard-test records per identity yield 120 unordered
-pairs. Eighty compare distinct groups under the dependence screen.
-All methods use the original direct-ink transform.
-Allocation rules share the signed support in Eq.~\eqref{eq:support}.
-We substitute recorded family labels into
-Eq.~\eqref{eq:allocation} to define the target distribution. We compare
-a training-set spatial prior, extremely randomized trees
-\cite{geurts2006trees} on local ink moments and the B2 family maps.
-For a normalized prediction \(a\) and target \(b\), the histogram
-intersection \(\sum_i\min(a_i,b_i)\) measures agreement across sign,
-cell and family, including unassigned mass. A second target uses
-all signed family-mask differences, including changes hidden in common
-ink. Both targets measure agreement with the annotation convention.
+The three test glyphs per identity yield 120 unordered pairs,
+80 across distinct rendering groups. We fix the original ink
+transform and signed support, using recorded family labels in
+Eq.~\eqref{eq:allocation} as targets. For a training-set spatial
+prior, extremely randomized trees \cite{geurts2006trees} on local
+ink moments and B2, we measure agreement at both resolutions
+(Eq.~\ref{eq:aggregation}). A second target uses all signed family
+differences, including changes hidden in common ink. Both targets
+measure agreement with the annotation convention.
 We repeat this comparison with the auxiliary models trained without
 the character, including pixelwise agreement at crossings. Online
 Resource~1, Note~S6 specifies the controls.

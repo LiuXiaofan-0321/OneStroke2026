@@ -1,0 +1,24 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Scores on held-out characters in the 150-pair study. The first five rows apply the same ASDS formula. Resampled ink is the direct control after the parser's input resizing. The second block shows paired differences.\par\smallskip
+\label{tab:supplementary-prediction}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Comparison & Spearman $\rho$ & Concordance \\
+\midrule
+Majority union & 0.541 $[0.432, 0.644]$ & 0.738 $[0.664, 0.808]$ \\
+Resampled ink & 0.577 $[0.476, 0.676]$ & 0.768 $[0.706, 0.828]$ \\
+Seed 20260811 & 0.532 $[0.429, 0.629]$ & 0.733 $[0.662, 0.800]$ \\
+Seed 314159 & 0.546 $[0.440, 0.643]$ & 0.741 $[0.671, 0.807]$ \\
+Seed 271828 & 0.553 $[0.449, 0.651]$ & 0.746 $[0.680, 0.810]$ \\
+\midrule
+Majority minus ink & $-0.014$ $[-0.054, 0.027]$ & 0.005 $[-0.070, 0.081]$ \\
+Majority minus resampled ink & $-0.036$ $[-0.079, 0.006]$ & $-0.030$ $[-0.096, 0.019]$ \\
+Majority minus recorded & $-0.015$ $[-0.055, 0.027]$ & $-0.013$ $[-0.083, 0.047]$ \\
+Majority minus predicted coverage & 0.105 $[0.007, 0.208]$ & 0.029 $[-0.020, 0.079]$ \\
+Majority minus predicted production & 0.151 $[0.017, 0.292]$ & 0.041 $[-0.018, 0.101]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

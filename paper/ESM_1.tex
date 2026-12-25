@@ -297,6 +297,26 @@ characters, giving 30--33 or 120--132 unique training examples.
 The full auxiliary model uses more updates than either limited budget.
 
 \clearpage
+\sheading{Matched transfer at auxiliary resolution}
+We added this check after inspecting the frozen B2 findings on
+CCSE-HW. We retain all 729 handwritten test images. Of the 439
+CCSE-Kai test images with no empty masks, six share a character
+with the project. Removing these leaves 433 images. We have no
+equivalent identity screen for the handwritten source. Each image
+and its target use the padded canvas of Note~S2. We resize to
+\(160\times160\) using bilinear interpolation for grayscale and
+nearest neighbour for each binary target.
+
+For each training seed we use all five trained models per variant.
+Every model predicts every selected test image. We pool counts over
+test images for a given model, compute its scores and then average
+the 15 scores per variant. Within each bootstrap replicate the same
+resampled images enter every fit and head. The models share training
+data and provide neither independent observations nor additional
+test cases. The pixel resolution differs from that of the B2 test,
+so the paired comparison here is between auxiliary heads.
+
+\clearpage
 \pdfbookmark[1]{S4. Registration and mask interventions}{note-S4}
 \section*{Note S4. Registration and mask interventions}
 
@@ -450,8 +470,57 @@ differences) to 5 (close agreement throughout). Raters saw the candidate
 on the left and the reference on the right. The 45 repeat judgments
 are excluded from correlation and inter-rater calculations.
 
+The three original files matched their archived SHA-256 digests.
+We regenerated presentation identifiers from the recorded seed and
+pair order and matched all 495 responses to their characters and
+presentation roles. Each file contained all 165 expected identifiers.
+All canonical means agreed with the development table. The study lead
+identified the two authors and the collaborator. Training backgrounds
+come from the study team's qualification record because the short
+background fields in the survey export were incomplete.
+
 \input{tables/rater_reliability}
 
+The 15 repeated items cover 15 distinct characters. Each bootstrap
+draw retains all three readers' first and repeated answers together.
+Kappa for the pooled repeats uses a single set of margins over
+45 comparisons. For the 150 canonical items, the sums of squared
+ratings and of squared reader totals are 4,100 and 539,514,
+respectively. Along with the public pair means these determine all
+three mean squares in the absolute-agreement ICC. Its intervals
+resample the 40 characters with their ratings intact.
+
+\clearpage
+\sheading{Sensitivity to the choice of reader}
+We use the same 150 pairs for each reader. Author A and Author B
+are anonymous labels. The collaborator's ratings correlate 0.558
+with the two-author mean (95\% interval 0.423--0.680). The difference
+in recorded-union ASDS correlation between the collaborator and the
+author mean is 0.021 (\(-0.096\) to 0.141). This comparison cannot
+isolate authorship from differences between individual raters.
+
+\input{tables/supplementary_raters}
+\input{tables/supplementary_role_contrasts}
+
+Omitting one character at a time leaves the collaborator's
+recorded-minus-direct difference between 0.0090 and 0.0132 with
+the original weights. Of 210 within-character comparisons the
+collaborator tied 67. Over the 39 informative characters, recorded
+and direct ASDS respectively agree with 76.8\% and 76.3\% of
+strict orderings after averaging by character. The small gap in
+pooled correlation concerns the choice of silhouette.
+
+For the refitted row we select the weights on the training characters
+by maximizing the correlation with the two-author mean on recorded
+mask features. Ties favour the weight vector nearest to equal weights
+in Euclidean distance, then larger polar, grid and projection weights
+in that order. We use the same weights on the recorded and direct
+features of the held-out characters. The collaborator's judgments
+enter only the final comparison in this analysis. The full search
+is repeated for each resample. Both the features and the composition
+of the original panel remain retrospective choices.
+
+\clearpage
 \sheading{Weight search and precision}
 The full grid maximum was \(\rho=0.557\). We held the polar weight at
 0.70 and divided the rest equally for the retrospective ASDS. The
@@ -460,30 +529,23 @@ On ties the original algorithm prefers weights closest in absolute
 distance to the frozen vector, then larger polar, grid and projection
 weights in order. Thus the tie rule also reflects the development process.
 
-Within each of 10,000 bootstrap draws we sample 40 character clusters
-with replacement. All rows for a repeated character receive the same
-integer multiplicity. We recompute average ranks including ties, refit
-the weights in each training fold and apply them to the withheld rows.
-The pooled Spearman estimate is computed after restoring multiplicities.
-Intervals for other scores hold their definitions fixed. Concordance
-and the 130-pair sensitivity analysis use the stored out-of-fold
-predictions. The sensitivity subset is a maximum collection of disjoint
-pairs within each identity. A deterministic hash chooses among equally
-large collections without consulting ratings or scores. We also find
-a maximum set of pairs with no reuse of the groups in Note~S1, breaking
-ties in pair-ID order. This leaves 117 pairs covering all 40 characters.
+Each of 10,000 draws resamples 40 characters with replacement. We
+preserve multiplicities in midranks, training within each fold and
+pooled held-out correlation. Other score definitions stay fixed.
+Concordance and the 130-pair check use stored out-of-fold scores.
+Within each character we select the largest set of pairs with no
+reused image, breaking ties by a deterministic hash. The corresponding
+maximum set without reuse of the groups in Note~S1, with ties broken
+by pair ID, has 117 pairs and covers all 40 characters.
 
-\clearpage
 \input{tables/supplementary_scalar}
 
-For contour comparisons, we subtract the binary erosion of each mask
-and compute Euclidean distances to the opposite contour in both
-directions. Chamfer distance averages the two directed means. HD95
-takes the larger directed 95th percentile. We negate both distances.
-The HOG baseline uses nine bins, 25-pixel cells, \(2\times2\) blocks,
-L2-Hys normalization and cosine similarity. SSIM compares binary
-silhouettes using a unit data range and the default seven-pixel window.
-All use the direct-ink registration unless otherwise specified.
+Subtracting binary erosion gives the contours. We use Euclidean
+distances in both directions, negating the average of the two means
+(chamfer) or the larger 95th percentile (HD95). HOG uses nine bins,
+25-pixel cells, \(2\times2\) blocks, L2-Hys normalization and cosine
+similarity. SSIM uses binary masks, a unit range and a seven-pixel
+window. All four use direct-ink registration.
 
 \clearpage
 \input{tables/supplementary_contrasts}
@@ -530,6 +592,37 @@ The full set of 861 candidates contains many near-ties in the induced
 rank order. Across resamples, even the polar weight can move across
 most of its feasible range. The fitted weights should not be read as
 measures of the perceptual importance of each component.
+
+\clearpage
+\sheading{Prediction on characters excluded from parser training}
+For each of the 150 pairs, all images of the character are absent
+from training for all three seeds. We compute channel votes on the
+\(160\times160\) predictions before taking the union. The resulting
+masks are restored to the original canvas and aligned with the same
+search as the recorded masks. Each individual seed also yields a
+fixed-weight ASDS estimate. For the resolution control, we resize
+grayscale images bilinearly to 160 pixels, threshold below 240 and
+restore the binary silhouettes by nearest neighbour. This uses
+exactly the parser's input raster.
+
+\input{tables/supplementary_prediction}
+
+The predicted-union ranking correlates 0.969 with the direct ranking
+and 0.966 with the recorded-union ranking. When the two candidates
+being compared are the predicted union and direct ink, their difference
+in correlation with the panel is \(-0.011\) (\(-0.052\) to 0.033)
+on the 130 image-disjoint pairs and \(-0.022\) (\(-0.070\) to
+0.033) on the 117 group-disjoint pairs. The three independently
+initialized fits on each fold are repeated measurements of the
+same comparisons. No observation is repeated as a separate item.
+
+Changing the scoring function on the same predicted masks gives
+a different comparison. Relative to production and coverage,
+ASDS has higher pooled correlation on these development data.
+Neither corresponding within-character concordance contrast
+excludes zero. These analyses hold the retrospective weights fixed.
+The nested weight search uses the recorded features and addresses
+a different source of uncertainty.
 
 \clearpage
 \pdfbookmark[1]{S6. Location and attribution}{note-S6}
@@ -653,6 +746,73 @@ equally among its recorded families. The comparison includes an
 ablation that assigns full credit to every active family at an
 intersection. The alternate full target counts each changed family
 individually, including changes inside common ink.
+
+\clearpage
+\sheading{What one label per pixel can reproduce}
+Let \(q_x\) be the six target shares of pixel \(x\), including the
+unassigned bin. If a prediction puts its entire unit in one bin,
+its maximum intersection with \(q_x\) is \(\max_c q_{xc}\).
+This is one for unassigned ink and single labels, and \(1/k\)
+at a crossing of \(k\) families. The mean of these maxima over
+changed pixels is attainable by selecting a largest bin at each pixel.
+
+Pooling by sign and cell changes the bound. For one such group
+containing \(n\) pixels, let \(t=\sum_x q_x\). A single-label
+assignment gives a nonnegative integer histogram \(z\) of total
+\(n\). To maximize \(\sum_c\min(t_c,z_c)\), first give bin \(c\)
+its \(\lfloor t_c\rfloor\) units. Each returns one unit of
+intersection. The next unit in a bin earns its fractional remainder
+and all further units there earn zero. Allocate the remaining
+\(n-\sum_c\lfloor t_c\rfloor\) units to the largest remainders,
+one each. Any histogram so obtained can be realized by partitioning
+the group's pixels into sets of the requisite sizes. Sum the optimal
+intersections over groups and divide by the pair's total changed
+area. These are separate per-pair bounds with access to the target.
+They do not require assignments for reused images to agree across
+pairs and need not be achievable by a trained predictor.
+
+\input{tables/supplementary_granularity}
+
+We compute both resolutions per pair, retaining exactly the same
+signed pixels and aggregation weights. We average over the 120 pairs.
+Inequality~(8) of the article follows by applying the triangle
+inequality within each group, with equality if there is no cancellation
+of signed errors in any bin. It does not apply when the predicted
+and recorded supports themselves differ.
+
+Across the comparisons, 1,413,983 pixels change. Of these, 110,021
+have no recorded family, 1,279,203 have one, 24,528 have two and
+231 have three. Hence a one-label method with access to the target
+can recover at most half the mass at each crossing but can still
+reach 0.9923 when all pixels enter the pair averages. At cell level
+this ceiling is 0.99992. Neither global average alone can resolve
+the question of performance at crossings.
+
+\clearpage
+\sheading{Transfer errors and residual coverage}
+On each original raster we partition the annotated foreground by the
+predicted family set. Off-foreground false positives also affect
+Dice, so the partition alone cannot reproduce that metric. On the
+deletion pairs we keep each wrong family distinct from an absence
+of any predicted family on the residual.
+
+After seeing weaker attribution on CCSE-HW we checked whether
+discarding cases with little labelled support would remove the
+shortfall. We keep a case when a predicted family covers more than
+half of the residual in aggregate, counting each assigned pixel
+once. The same subset is used for the shape classifier. We resample
+entire images or project characters and recompute conditional ratios
+inside each draw. The threshold was chosen for interpretation as a
+majority. These comparisons describe coverage and selection effects.
+The original tests keep every eligible deletion.
+
+On CCSE-HW the screen retains 492 of 728 deletions. The parser is
+correct in 390 of these and the shape classifier in 424. The paired
+difference is \(-0.069\) (95\% interval \(-0.107\) to \(-0.031\)).
+Conditioning on labelled support raises both accuracies and does
+not explain away the advantage of the residual classifier. On all
+728 edits B2 outperforms the local moment method (0.661) and
+the orientation rule (0.647). The choice of baseline matters.
 
 \clearpage
 \sheading{Attribution on held-out characters}

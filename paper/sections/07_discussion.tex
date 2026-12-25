@@ -7,10 +7,20 @@ A user interested only in a scalar comparison of clean digital
 silhouettes can compute ASDS from ink. The normalized polar term
 already discounts translation and scale. That helps explain why
 optimizing pixel overlap made little difference to its association
-with ratings. A silhouette score has no access to a label change at
+with ratings. The held-out parser also gave no clear gain over
+direct ink, even after matching input resolution. A silhouette score
+has no access to a label change at
 fixed ink support. Questions about stroke family and crossings require
 a separate source of evidence and a criterion that can distinguish
 correct from incorrect attribution.
+
+The value of contextual prediction depends on the source. On
+CCSE-HW the residual shape alone often identifies the removed
+stroke. Many of the parser's errors persist even when registration
+recovers all deleted pixels. On the mixed project edits this same
+shape classifier is sensitive to small remnants of other strokes.
+The results give no basis for routinely preferring one method
+across sources.
 
 The same distinction applies to location. Assigning a family to a
 changed pixel cannot improve the raw difference mask in
@@ -40,8 +50,10 @@ have no family annotations. Recognizing a character across media is a
 weaker requirement than judging two copies of it.
 
 The human comparison is small, score-stratified and partly
-author-rated. Inspecting the ratings influenced the feature design,
-and repeating weight selection cannot undo those design choices.
+author-rated. The only non-author is a collaborator. Removing the
+author ratings leaves one reader who also contributed to the original
+panel. Inspecting the ratings influenced the feature design, and
+repeating weight selection cannot undo those design choices.
 Character resampling accounts for shared glyphs within an identity but
 does not draw new raters or recover writer identities. The observed
 agreement cannot establish independent teacher validity.

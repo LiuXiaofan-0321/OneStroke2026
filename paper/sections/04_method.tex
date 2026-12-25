@@ -148,3 +148,23 @@ The location rule can run on ink alone. An important limitation follows
 from Eq.~\eqref{eq:support}. An exchange of labels inside ink common to
 both images is invisible. We therefore also evaluate differences of the
 individual family masks directly.
+
+\paragraph{What pooling can hide.}
+Let \(p_x,q_x\) be the predicted and recorded six-bin shares at
+each of \(N>0\) changed pixels. Histogram intersection
+\cite{swain1991indexing} is \(H(p,q)=\sum_c\min(p_c,q_c)\).
+Write \(e_x=p_x-q_x\) and group pixels by sign and cell.
+Both share vectors have unit mass. The triangle inequality gives
+\begin{align}
+ H_{\rm pixel}
+ &=1-\frac{1}{2N}\sum_x\|e_x\|_1 \notag\\
+ &\leq 1-\frac{1}{2N}\sum_g\left\|\sum_{x\in g}e_x\right\|_1
+ =H_{\rm cell}.
+ \label{eq:aggregation}
+\end{align}
+For example, two pixels in the same group each shared by families
+1 and 2 can be assigned to family 1 at the first pixel and family
+2 at the second. Cell agreement is perfect, yet each pixel earns
+only half credit. We therefore test both resolutions and derive the
+best agreement attainable by a single label at each resolution
+(Online Resource~1, Note~S6).

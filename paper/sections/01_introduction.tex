@@ -41,14 +41,13 @@ attribute it to direction families (Fig.~\ref{fig:pipeline}).
   \label{fig:pipeline}
 \end{figure*}
 
-Our contribution is a comparison procedure that assigns each changed
-pixel one unit of evidence, even at a crossing, and retains a separate
-count for pixels the parser cannot explain. This makes spatial accuracy
-and directional attribution independently testable. We also examine
-a failure of centroid registration. Removing a stroke shifts the
-centroid, which can displace every intact stroke in the comparison.
-We test an additional translation estimate based on the intersection
-of the two ink masks.
+Our comparison assigns a unit of mass to each changed pixel, even
+at crossings, with a separate bin for unexplained ink. We show why
+pooling these assignments over a region can hide the loss of every
+crossing and quantify that effect at two resolutions. We also derive
+the shift in centroid caused by a local deletion and test an
+additional translation estimate based on the intersection of the
+ink masks.
 
 Four experiments connect these decisions to measurable outcomes.
 \textbf{RQ1} asks how well parsers recover overlapping labels on new

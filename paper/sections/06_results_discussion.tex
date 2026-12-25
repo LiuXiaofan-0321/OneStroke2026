@@ -36,78 +36,71 @@ intersection and errors on a held-out character.
   \label{fig:segmentation-qualitative}
 \end{figure*}
 
+\paragraph{Transfer without adaptation.}
+On the common padded canvas, family Dice for the frozen B2 falls
+from 0.958 on the project test images to 0.493 on CCSE-HW.
+Excluding ambiguous category 16 gives 0.491. Restricting the
+comparison to four simple stroke categories gives 0.524. On the
+handwritten images 44.7\% of annotated foreground pixels have
+no predicted family and 18.8\% have a nonempty but incorrect set.
+The predicted union has Dice 0.706 against the annotated silhouette,
+compared with 0.924 for direct thresholding. A difference in category
+definitions alone cannot account for the missing foreground.
+
 \subsection{RQ2. Registration controls}
 \label{sec:rq2}
 
-Of 8,400 perturbations, the original protocol retained 7,604. It
-excluded 80 rotations, 392 enlargements and 324 compound transforms
-for clipping risk. Translation alone produced no residual penalty under
-the original search. Mean losses for retained rotations, enlargements
-and reductions were 5.395, 13.653 and 16.356 points, respectively.
-The apparent tolerance of a large compound transform is particularly
-sensitive to selection. Only 29 of 200 references passed the original
-screen at the highest level.
+The original clipping screen retained 7,604 of 8,400 perturbations.
+No retained input lost foreground on replay with an enlarged canvas.
+Yet only 29 of 200 references passed the most severe compound
+transform and 28 passed every global transform. On the 504 global
+cases from those 28, registration reduced the mean loss from
+40.614 to 8.173. We cannot infer the response of excluded images.
 
-Creating the retained global transformations lost no foreground
-to cropping in the enlarged-canvas check. Only 28 references
-passed the screen at every level of every global transform. On their
-504 observations the original mean loss was 8.173, compared with
-40.614 without registration. This check addresses clipping on retained
-images. It cannot recover the response of the excluded images.
-
-Table~\ref{tab:matched-alignment} separates the registration policies.
-Relative to no registration, the constrained search reduced the
-mean nuisance penalty by 30.118 points (95\% interval 29.506--30.727)
-and raised the penalty for structural edits by 11.189 (10.094--12.322).
-The latter increase is consistent with centroid displacement
-(Eq.~\ref{eq:drift}). For example, terminal deletion cost 2.135 points
-without registration and 19.757 with it.
+On all retained cases (Table~\ref{tab:matched-alignment}), the
+constrained search reduced the global
+penalty by 30.118 points (95\% interval 29.506--30.727) and raised
+the structural penalty by 11.189 (10.094--12.322). Terminal deletion,
+for instance, cost 2.135 points without registration and 19.757
+with it.
 
 \input{tables/matched_alignment}
 
-The wider 63-point search raises the global penalty to 11.351.
-All four original family-level contrasts have Holm-adjusted
-\(p<0.001\), including the small structural contrast with the wider
-search (\(-0.284\) points).
-Holding step size constant gives a different result. None of the
-362 additional candidates in the wider 425-point search improves
-the chosen IoU on any of the 2,804 global transformations. Only
-53 of 4,800 structural cases select an additional candidate, reducing
-the mean loss by 0.012 (95\% interval 0.003--0.022). Thus the apparent
-global advantage of restricting the search range disappears when
-the grids have the same resolution.
+All four original family-level tests give Holm-adjusted
+\(p<0.001\). Widening the search at fixed grid size raises the
+global penalty to 11.351. Holding step size constant instead, none
+of the 362 additional candidates improves the chosen IoU on any
+of the 2,804 global cases. Only 53 structural cases select an
+additional candidate, lowering mean loss by 0.012 (0.003--0.022).
+The apparent global advantage of a narrower range thus disappears
+at matched resolution.
 
-Adding the translation candidate changes the interpretation. It lowers
-the global loss slightly from 8.455 to 8.416, while the mean structural
-loss falls from 14.865 to 3.677. All 4,800 structural scores then match
-their no-registration values individually. These edits involve no
-intended global displacement. The extra 11.189 points under the original
-search can therefore be removed by changing the fit alone, without
-restoring any deleted ink. We do not treat this difference as a gain
-in structural sensitivity. The fitted transform itself cropped reference
-pixels in 221 structural cases under the original search. Removing all
-cases with cropping under any policy leaves 4,540 edits and an increase
-of 9.940 points, which the added translation again eliminates.
+The extra translation lowers the global loss slightly, from 8.455 to
+8.416, and the structural loss from 14.865 to 3.677. All 4,800
+structural scores then match their no-registration values individually.
+These edits have no intended global displacement. Centroid drift
+(Eq.~\ref{eq:drift}) can therefore produce an apparent increase in
+structural sensitivity. Even after removing cases with cropping under
+any policy, the increase is 9.940 points on 4,540 edits and the added
+translation eliminates it.
 
-Forty-one of the 200 references have one or two inactive direction
-families. The coverage correction reduces the production score
-in 1,252 cases. The mean reduction across all 7,604 valid perturbations
-is 0.296 points (interval 0.208--0.394) and the maximum is 15.402.
-In a separate identity check, seven natural
-same-character pairs across styles score 20.239 on average and 50
-different-character pairs score 9.741 (Cliff's \(\delta=0.84\)
-\cite{cliff1993dominance}). The small positive set supports only a
-check for identity information (Online Resource~1, Note~S4).
+Forty-one references have inactive families. Coverage correction
+reduces the production score in 1,252 cases, by 0.296 points on
+average over all 7,604 interventions (0.208--0.394), with a maximum
+of 15.402. Online Resource~1, Note~S4 details clipping and a small
+identity check on seven natural cross-style pairs and 50 distractors
+(Cliff's \(\delta=0.84\) \cite{cliff1993dominance}).
 
 \subsection{RQ3. What predicts structural judgments?}
 \label{sec:rq3}
 
 \paragraph{Panel agreement.}
-The original single-rater ICC(2,1) is 0.448. ICC(2,3) for the mean
-is 0.709. Across 45 repeated presentations the same evaluator
-reproduced the exact rating 22 times (48.9\%) and stayed within one
-point 42 times (93.3\%). Pooled quadratic weighted kappa is 0.634.
-Averaging reduces disagreement but cannot remove a shared bias.
+Single-rater ICC(2,1) is 0.448 (95\% interval 0.351--0.535).
+ICC(2,3) for the mean is 0.709 (0.619--0.775). Across 45 repeated
+presentations the same reader reproduced the exact rating 22 times
+and stayed within one point 42 times. Pooled quadratic weighted
+kappa is 0.634 (0.317--0.795), compared with 0.384--0.548 between
+readers. Averaging cannot remove a shared bias.
 
 \paragraph{Association and uncertainty.}
 The production and coverage scores reach \(\rho=0.297\) and
@@ -147,8 +140,32 @@ conservative group. Excluding these gives correlations of 0.501 and
 of 0.513 and 0.514 (difference \(-0.0015\), interval \(-0.0169\) to
 0.0119). No equivalence margin was specified.
 
-Figure~\ref{fig:scalar} places this difference alongside simpler
-controls. On aligned direct ink, DINOv2 patch cosine reaches 0.440
+\paragraph{Predictions on held-out characters.}
+With the same ASDS weights, unions predicted by the auxiliary
+U-Nets give \(\rho=0.541\), a difference of \(-0.014\)
+from direct ink (95\% interval \(-0.054\) to 0.027).
+The difference is \(-0.022\) on the 117 pairs without group reuse
+and \(-0.036\) against ink resampled to the parser's input
+resolution (Fig.~\ref{fig:scalar}). Neither interval excludes zero.
+The 0.541 estimate tests a change in silhouette source. The 0.540
+estimate above tests weight selection with recorded masks.
+
+\paragraph{The collaborator's judgments.}
+For the collaborator alone, recorded and direct ASDS reach
+0.508 and 0.497. The paired difference is small and positive
+(0.0111, pointwise 95\% interval 0.0005--0.0215). Its interval
+includes zero on the 117 pairs without group reuse. When the weight
+search uses only the authors' ratings on other characters,
+the two correlations with the collaborator are 0.485 and 0.476
+(difference 0.0087, interval \(-0.0050\) to 0.0257).
+Substituting the actual predictions at fixed weights gives 0.474
+for this reader, a change of \(-0.023\) from direct ink
+(interval \(-0.061\) to 0.013). The small advantage for recorded
+masks does not carry over to learned masks.
+
+\paragraph{Other scalar comparisons.}
+Figure~\ref{fig:scalar} compares scores against the three-reader
+mean. On aligned direct ink, DINOv2 patch cosine reaches 0.440
 and HOG cosine 0.457. The paired interval for direct-ink ASDS minus
 HOG includes zero (Online Resource~1, Note~S5). Direct ink without registration gives 0.568, compared with
 0.556 after registration (paired change \(-0.012\), interval
@@ -161,13 +178,15 @@ improvement in human association for ASDS.
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/revision/scalar_effects.pdf}
-  \caption{Scalar controls on the same 150 rated pairs. (a) Direct-ink
-  scores. DINO patch averages corresponding DINOv2 token cosines.
+  \caption{Scalar controls on the rated pairs. (a) Six direct-ink
+  controls and ASDS on three silhouettes. DINO patch averages
+  corresponding DINOv2 token cosines.
   HD95 is the larger of the two directed 95th-percentile
   contour distances. Distances are negated to make higher values
-  indicate greater similarity. (b) Paired differences in correlation.
-  Omitted components leave the remaining weights in their original
-  ratio. The red points identify the direct-ink ASDS comparison.
+  indicate greater similarity. (b) Paired differences in ASDS
+  correlation by reader and control. The final four rows use the
+  original panel mean. The disjoint subsets contain 130 and 117
+  pairs. The 160-pixel control resizes the ink before thresholding.
   Intervals are pointwise.}
   \label{fig:scalar}
 \end{figure*}
@@ -234,6 +253,14 @@ same residual, the attributed family was correct in 119 cases and the
 descriptor SVM in 113 (paired difference 5.0 percentage points,
 95\% interval 1.7--9.2).
 
+On CCSE-HW the comparison reverses. Although the refined fit
+again recovers every visible deletion exactly, the parser is correct
+on 522 of 728 edits and the SVM on 601 (difference \(-10.9\)
+percentage points, 95\% interval \(-14.4\) to \(-7.3\)).
+Both are correct on 468 edits. In 59 of 200 deletions of horizontal
+strokes the parser chooses the compound family. Only six of the 728
+cases have no supported family anywhere in the residual.
+
 \paragraph{Combined geometric changes.}
 Adding a small rotation and scale change to the deletion sharply
 reduced localization accuracy. Mean pixel IoU rose from 0.078 under
@@ -293,6 +320,14 @@ gives 0.979 for the parser and 0.689 for the moment regressor
 (paired difference 0.290, interval 0.266--0.317).
 
 \input{tables/natural}
+
+At pixel resolution B2 and the moment regressor achieve 0.940 and 0.508
+(difference 0.432, interval 0.407--0.458). Pooling within cells
+thus adds 0.033 to B2 agreement and 0.189 to the local model's
+agreement. Only 24,759 of 1,413,983 changed pixels carry multiple
+families. Even a one-label assignment could reach 0.992 at pixel
+resolution given access to the targets. This motivates a separate
+test at crossings.
 
 Two controls narrow the interpretation. Counting each active family in
 full instead of dividing its pixel changes mean agreement by only
