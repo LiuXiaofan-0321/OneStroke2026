@@ -33,6 +33,7 @@ dev = [
   "httpx>=0.27",
 ]
 revision = [
+  "pyzipper>=0.4",
   "scikit-image>=0.22",
   "scikit-learn>=1.4",
   "pycocotools>=2.0.7",

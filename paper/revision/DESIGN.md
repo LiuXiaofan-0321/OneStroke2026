@@ -143,3 +143,36 @@ ink on the side with the change, without using a neural segmentation
 mask. Neither receives the true transform or the edited region. These
 are secondary comparisons. The original comparison against the
 descriptor SVM is retained regardless of the additional results.
+
+## External identity check with named calligraphers
+
+The historical cache includes only seven same-character pairs across two
+styles. As an additional check we use HCSU v1.1 (Tie and Bei only, not
+Wild) from Yao, Liu and Ye. This extension is specified after examining
+the metadata and before running scoring. The criterion is character
+identity across different calligraphers and media. Neither a teaching
+judgment nor perceived structural similarity is observed here.
+
+Keep the original written character and its normalized metadata label
+identical between query and gallery entry. Exclude the two historical
+cache calligraphers, project and cache character names in either field.
+For each remaining ink-manuscript author/script and different rubbing
+author/script, count shared identities. Process pairs in descending
+count order with ties resolved lexicographically. Greedily keep previously
+unused authors with at least two unused common identities. Neither
+calligrapher nor identity recurs in another group. Use all within-group
+query/reference combinations, with manuscript ink as query and rubbings
+as references. Keep small groups. Never inspect any scores to form them.
+
+Before inference this gives 22 dyads, 44 named calligraphers and 139
+queries with 2–10 gallery members each (979 comparisons). Apply the
+frozen B2 v1 model, project threshold and registration unchanged to
+grayscale images on the same evaluation canvas as in CCSE transfer.
+Compare direct aligned IoU, unaligned and aligned direct ASDS, predicted
+ASDS, and predicted production and coverage. Give a zero parser score
+for a blank parsing, and report it. Within a query, rank the correct
+match against each incorrect match, giving half credit to ties. Average
+over queries, then equally over dyads. Also count top-one retrieval,
+fractionally for ties. Resample intact dyads 10,000 times with fixed
+galleries. This is a restricted, small-gallery check of the identity
+signal. It does not validate assessment against independent teachers.
