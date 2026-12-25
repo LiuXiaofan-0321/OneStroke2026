@@ -273,3 +273,40 @@ one collaborator or a small gap for an annotated mask as evidence of
 benefit from a learned parser for independent evaluators. Release only
 aggregate statistics. Keep input files, free text, respondent metadata,
 pair-level responses and presentation codes out of the public project.
+
+## Transfer checks prompted by the handwritten result
+
+With CCSE-HW scored and before inspecting any CCSE-Kai result, we observed
+an important reversal. The frozen B2 allocation underperformed the
+residual SVM on the handwritten deletions. The primary results and
+thresholds are frozen. Add two descriptive analyses.
+
+1. Use existing counts on unmodified rasters. Partition all annotated
+   foreground pixels into those with no family predicted, those with
+   a nonempty but incorrect family set and those with the exact set.
+   At deletion level, tabulate correct decisions unique to either method,
+   complete abstentions and the largest confusion. Check whether more
+   than half the residual having a label is a useful support criterion.
+   Report coverage and paired B2 and SVM accuracies on exactly those
+   cases. Tabulate the omitted cases too. The 50% rule is exploratory,
+   not a trained confidence threshold or an alternative primary test.
+   Retain the original unfiltered comparisons.
+2. Test whether relative performance of the overlapping and exclusive
+   U-Nets transfers beyond the project. No fitting, model selection or
+   calibration on either CCSE source. Use every unedited CCSE-HW image
+   and all CCSE-Kai images with complete annotation and an identity
+   outside the project. Select the Kai subset only from the test
+   metadata and empty-mask audit. Apply the shared padded canvas, then
+   resize to the auxiliary 160-pixel input (bilinear for grayscale and
+   nearest neighbour for targets). Compare all 15 overlapping fits with
+   their 15 matched exclusive fits and the deterministic one-label
+   projection. First pool counts over test images within a fit. Then
+   average the 15 metrics with equal weights. There is no ensemble mask.
+   Retain all fits in each of 10,000 paired image draws. The image is the
+   resampling unit, not an image-by-model pair. Report family Dice,
+   silhouette Dice and overlap metrics. The lower-resolution targets
+   differ from the B2 targets, so compare heads only within this control.
+
+These checks use existing masks and the original training grid. They
+cannot identify an effect of a particular adaptation strategy, writer or
+style. CCSE-Kai inference with B2 had already begun before this amendment.
