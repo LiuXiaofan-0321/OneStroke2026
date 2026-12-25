@@ -207,3 +207,33 @@ as zero and joint family/peak success over all edited cases. Also compare
 the residual of each edit with all control values by AUROC. Refit each
 threshold inside each of 10,000 character-cluster resamples. This exploratory
 rule uses no judgments and cannot define a pedagogical threshold.
+
+## Amendment after screening for possible re-rendering
+
+Before looking at held-out annotation-budget results, we inspected all
+7,070 unordered within-character pairs in the QC sample. Many different
+rasters are strongly nested in a systematic pattern by sample index. This
+can arise when a similar trajectory is rendered at a different width.
+Neither writer identity nor stored pen paths are available to establish
+that interpretation. We treat these as potential dependencies.
+
+Use two conservative groups per applicable character. Link indices 19 and
+20 for each character. Also link indices 15 to 17 for identities 20 to 39.
+Treat all other records as singletons. This diagnostic is exploratory and
+does not change any original split, archived score or label. We will
+report within-group versus cross-group results for the 120 natural test
+pairs, a maximum set of development pairs that share no such group, and
+sensitivity of the main predictions to one representative per group.
+
+For the auxiliary budget experiment retain the first ranked training
+image, then take the next three from distinct groups, skipping subsequent
+members of the same group. This leaves the single-example condition
+unchanged. No four-example result or test outcome was available when
+this amendment was made.
+
+The original v2 forms and their key stay fixed. For any new study begun
+after this amendment, version v3 excludes entire groups represented in
+the original panel and uses at most one representative of a group in
+the new block. Use one version per study. Never combine versions or
+ask readers who began v2 to restart. Preserve any v2 returns and report
+the original v2 estimand together with a separate sensitivity analysis.
