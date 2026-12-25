@@ -146,14 +146,14 @@ def evaluate(heads):
                 print(variant, seed, fold, "complete", flush=True)
 
 
-def release():
+def release(*, projection=False):
     meta = json.loads((WORK / "inputs.json").read_text())
     fingerprint = meta.pop("input_sha256")
     if fingerprint != digest(SOURCE):
         raise ValueError("Changed input cache")
     rows = []
     fits = []
-    for variant in HEADS:
+    for variant in ("overlap",) if projection else HEADS:
         for seed in SEEDS:
             for fold in FOLDS:
                 p = record_path(variant, seed, fold)
@@ -172,27 +172,31 @@ def release():
                         "checkpoint": sig["checkpoint"],
                     }
                 )
-    stats = summarize(rows, meta)
-    write_counts(rows)
+    stats = summarize(rows, meta, projection=projection)
+    write_counts(rows, RESULTS / "external_projection_counts.csv.gz" if projection else None)
     save_json(
-        RESULTS / "external_heads.json", {"metadata": meta, "fits": fits, "statistics": stats}
+        RESULTS / ("external_projection.json" if projection else "external_heads.json"),
+        {"metadata": meta, "fits": fits, "statistics": stats},
     )
     for source, detail in stats.items():
-        print(source, detail["contrasts"]["overlap - exclusive"]["macro"])
+        print(
+            source,
+            detail["contrasts"]["overlap - " + (SINGLE if projection else "exclusive")]["macro"],
+        )
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--archives", type=Path, default=Path("incoming"))
-    p.add_argument("--only", choices=("prepare", "overlap", "exclusive", "report"))
+    p.add_argument("--only", choices=("prepare", "overlap", "exclusive", "report", "projection"))
     args = p.parse_args()
     torch.set_num_threads(1)
     if args.only in (None, "prepare"):
         prepare(args.archives)
     if args.only is None or args.only in HEADS:
         evaluate(HEADS if not args.only else (args.only,))
-    if args.only in (None, "report"):
-        release()
+    if args.only in (None, "report", "projection"):
+        release(projection=args.only == "projection")
 
 
 if __name__ == "__main__":

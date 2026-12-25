@@ -1,5 +1,16 @@
 # Additional experiments for the IJDAR revision
 
+**Implementation status.** This file preserves the sequence of plans, including
+planned experiments that have no result in the current paper. The completed
+comparison uses 15 overlapping fits with their deterministic single-label
+projection. Separate exclusive training, auxiliary-loss interventions, the
+matched label budgets and B2 transfer to the typeface test were not completed
+as a full grid and are omitted from the results. CCSE-Kai appears only in
+the annotation audit and the 433-image paired projection comparison.
+The original ratings were recovered and reanalysed. Independent follow-up
+instruments have no results yet. The [guide](README.md) lists the exact
+outputs for the current version.
+
 This is a dated analysis plan, 25 December 2026. The original outcomes were
 already known. This is neither a preregistration nor an independent replication
 of the old human study. The submitted source is the 17 September snapshot at

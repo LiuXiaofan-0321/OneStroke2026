@@ -229,8 +229,12 @@ def load_b2(checkpoint):
 @torch.inference_mode()
 def predict(model, thresholds, grayscale):
     x = normalize_rgb(Image.fromarray(grayscale).convert("RGB"), "imagenet")
-    logits = model(torch.from_numpy(x[None]).contiguous(memory_format=torch.channels_last))
-    prob = logits[0].sigmoid().permute(1, 2, 0).numpy()
+    logits = model(
+        torch.from_numpy(x[None]).to(
+            device=next(model.parameters()).device, memory_format=torch.channels_last
+        )
+    )
+    prob = logits[0].sigmoid().permute(1, 2, 0).cpu().numpy()
     return prob >= thresholds
 
 
@@ -264,9 +268,13 @@ def canvases(case, edited):
     return originals
 
 
-def cache_predictions(root, mapping, checkpoint, domains):
+def cache_predictions(root, mapping, checkpoint, domains, device="cpu"):
+    from onestroke_model.revision.crossfit import resolve_device
+
+    device = resolve_device(device)
     torch.set_num_threads(1)
     model, thresholds = load_b2(checkpoint)
+    model.to(device)
     WORK.mkdir(exist_ok=True, parents=True)
     for domain in domains:
         audited = []
@@ -314,5 +322,7 @@ def cli():
 
 
 if __name__ == "__main__":
-    args = cli().parse_args()
-    cache_predictions(args.archives, args.mapping, args.checkpoint, args.domains)
+    parser = cli()
+    parser.add_argument("--device", default="cpu")
+    args = parser.parse_args()
+    cache_predictions(args.archives, args.mapping, args.checkpoint, args.domains, args.device)

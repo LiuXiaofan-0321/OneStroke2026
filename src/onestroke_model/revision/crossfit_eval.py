@@ -154,25 +154,29 @@ def segmentation(variants=train.VARIANTS, *, ready_only=False, reuse=False):
                     data, info = evaluate_one(variant, seed, fold, ids, inputs)
                 rows.extend(data)
                 manifest.append(info)
-    if not ready_only and set(variants) == set(train.VARIANTS):
+    if not ready_only and set(variants) in (set(train.VARIANTS), {"overlap"}):
+        decode_only = set(variants) == {"overlap"}
+        stem = "projection" if decode_only else "crossfit"
+        counts_stem = "projection_counts" if decode_only else "character_counts"
         selected = one_per_group(ids)
         if len(selected) != 690:
             raise ValueError("Incorrect number of rendering groups")
-        save_json(RESULTS / "crossfit_training.json", manifest)
-        save_csv(train.WORK / "counts.csv", rows)
+        save_json(RESULTS / (stem + "_training.json"), manifest)
+        save_csv(train.WORK / (stem + "_counts.csv"), rows)
         for filtered, summary, table in [
-            (rows, "crossfit_segmentation", "character_counts"),
+            (rows, stem + "_segmentation", counts_stem),
             (
                 [r for r in rows if r["sample_id"] in selected],
-                "crossfit_grouped",
-                "character_counts_grouped",
+                stem + "_grouped",
+                counts_stem + "_grouped",
             ),
         ]:
             report = ablation(filtered)
             # A model with no endpoint supervision has no scored endpoint output.
-            for field in ("estimates", "per_seed"):
-                report["variants"]["no_endpoint"][field].pop("end")
-            report["contrasts"]["overlap - no_endpoint"].pop("end")
+            if not decode_only:
+                for field in ("estimates", "per_seed"):
+                    report["variants"]["no_endpoint"][field].pop("end")
+                report["contrasts"]["overlap - no_endpoint"].pop("end")
             save_json(RESULTS / (summary + ".json"), report)
             collapse_counts(filtered, RESULTS / (table + ".csv"))
 
@@ -392,6 +396,6 @@ if __name__ == "__main__":
     elif args.only == "ready":
         segmentation(ready_only=True)
     elif args.only == "overlap":
-        segmentation(("overlap",))
+        segmentation(("overlap",), reuse=args.reuse)
     if args.only in ("human", None):
         human()

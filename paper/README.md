@@ -2,6 +2,8 @@
 
 ## Current revision
 
+The [Chinese handoff](revision/HANDOFF_zh.md) lists the completed comparisons, GPU options and outstanding author checks.
+
 Build [the manuscript](manuscript.tex) and [Online Resource 1](ESM_1.tex)
 with the [reproduction guide](revision/README.md). The [revision checklist](revision/AUTHOR_CHECKLIST.md)
 lists scientific and administrative checks that remain with the authors.

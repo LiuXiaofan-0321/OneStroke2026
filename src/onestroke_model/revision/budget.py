@@ -33,7 +33,8 @@ def model(b, seed, fold, ids):
     return train.load_model("overlap", seed, fold, path(b)), held, meta
 
 
-def fit(budgets, folds, seeds):
+def fit(budgets, folds, seeds, device="cpu"):
+    device = train.resolve_device(device)
     ids = [r["sample_id"] for r in samples()]
     for seed in seeds:
         for fold in folds:
@@ -41,13 +42,15 @@ def fit(budgets, folds, seeds):
                 f = train.model_path("overlap", seed, fold, path(b))
                 if not f.with_suffix(".json").exists():
                     print("Starting", b, seed, fold, flush=True)
-                    train.fit("overlap", seed, fold, budget=b, work=path(b))
+                    train.fit("overlap", seed, fold, budget=b, work=path(b), device=device)
+                train.check_device(f, device)
                 model(b, seed, fold, ids)
                 print("Completed", b, seed, fold, flush=True)
 
 
 @torch.inference_mode()
-def evaluate():
+def evaluate(device="cpu"):
+    device = train.resolve_device(device)
     ids = [r["sample_id"] for r in samples()]
     inputs = np.load(train.INPUT_FILE, mmap_mode="r")
     rows = []
@@ -56,11 +59,17 @@ def evaluate():
         for seed in SEEDS:
             for fold in FOLDS:
                 parser, indices, meta = model(b, seed, fold, ids)
+                parser.to(device)
                 manifest.append(meta)
                 for start in range(0, len(indices), train.BATCH):
                     idx = indices[start : start + train.BATCH]
                     x = torch.from_numpy(inputs[idx, :1]) / 255.0
-                    pred = train.predict(parser(x), "overlap").permute(0, 2, 3, 1).numpy()
+                    pred = (
+                        train.predict(parser(x.to(device)), "overlap")
+                        .permute(0, 2, 3, 1)
+                        .cpu()
+                        .numpy()
+                    )
                     for i, m in zip(idx, pred, strict=True):
                         y = inputs[i, 1:].transpose(1, 2, 0) > 0
                         rows.append(
@@ -85,9 +94,10 @@ if __name__ == "__main__":
     p.add_argument("--budgets", type=int, nargs="+", choices=BUDGETS, default=BUDGETS)
     p.add_argument("--folds", type=int, nargs="+", choices=FOLDS, default=FOLDS)
     p.add_argument("--seeds", type=int, nargs="+", choices=SEEDS, default=SEEDS)
+    p.add_argument("--device", default="cpu")
     p.add_argument("--only", choices=("train", "evaluation"))
     args = p.parse_args()
     if args.only != "evaluation":
-        fit(args.budgets, args.folds, args.seeds)
+        fit(args.budgets, args.folds, args.seeds, args.device)
     if args.only != "train":
-        evaluate()
+        evaluate(args.device)

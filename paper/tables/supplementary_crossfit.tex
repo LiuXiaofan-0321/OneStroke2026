@@ -1,0 +1,20 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Per-seed metrics for the auxiliary ablations, pooled over five held-out folds. Multi is overlap detection F1 and Exact is exact recovery at overlap pixels.\par\smallskip
+\label{tab:supplementary-crossfit}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Variant & Seed & Dice & Multi & Exact & End \\
+\midrule
+Overlapping & 271828 & 0.785 & 0.430 & 0.354 & 0.660 \\
+ & 314159 & 0.768 & 0.412 & 0.331 & 0.662 \\
+ & 20260811 & 0.783 & 0.474 & 0.395 & 0.662 \\
+\midrule
+Single-label decoding & 271828 & 0.778 & 0.000 & 0.000 & 0.660 \\
+ & 314159 & 0.760 & 0.000 & 0.000 & 0.662 \\
+ & 20260811 & 0.775 & 0.000 & 0.000 & 0.662 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\caption{Deletions made before inference. Pixel and cell IoU use the common ink residual. SVM, Mask (largest family symmetric difference) and Share (Eq.~\ref{eq:allocation}) give family accuracy. The final column is paired Share minus SVM with a 95\% interval. Mixed adds off-grid scale and rotation.}
+\label{tab:removal}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrrrrrr@{}}
+\toprule
+Source & $N$ & Fit & Pixel & Cell & SVM & Mask & Share & Difference [95\% CI] \\
+\midrule
+Project & 120 & Original & 0.086 & 0.371 & 0.192 & 0.358 & 0.375 & 0.183 $[0.075, 0.292]$ \\
+ &  & Refined & 1.000 & 0.852 & 0.942 & 0.975 & 0.992 & 0.050 $[0.017, 0.092]$ \\
+\midrule
+CCSE-HW & 728 & Original & 0.169 & 0.368 & 0.168 & 0.262 & 0.396 & 0.228 $[0.188, 0.268]$ \\
+ &  & Refined & 1.000 & 0.823 & 0.826 & 0.518 & 0.717 & $-0.109$ $[-0.144, -0.073]$ \\
+\midrule
+Project, mixed & 120 & Original & 0.078 & 0.376 & 0.175 & 0.283 & 0.308 & 0.133 $[0.033, 0.233]$ \\
+ &  & Refined & 0.286 & 0.455 & 0.158 & 0.633 & 0.733 & 0.575 $[0.492, 0.658]$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

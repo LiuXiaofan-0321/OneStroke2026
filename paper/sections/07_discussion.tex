@@ -3,66 +3,44 @@
 
 \subsection{Which comparison needs a parser?}
 
-A user interested only in a scalar comparison of clean digital
-silhouettes can compute ASDS from ink. The normalized polar term
-already discounts translation and scale. That helps explain why
-optimizing pixel overlap made little difference to its association
-with ratings. The held-out parser also gave no clear gain over
-direct ink, even after matching input resolution. A silhouette score
-has no access to a label change at
-fixed ink support. Questions about stroke family and crossings require
-a separate source of evidence and a criterion that can distinguish
-correct from incorrect attribution.
+For a scalar comparison of clean digital silhouettes, direct ink
+suffices. The dominant polar term already discounts translation and
+scale. This helps explain why optimizing pixel overlap made little
+difference to the association with ratings. Holding out the character
+and matching input resolution also revealed no clear scalar benefit
+from parsing.
 
-The value of contextual prediction depends on the source. On
-CCSE-HW the residual shape alone often identifies the removed
-stroke. Many of the parser's errors persist even when registration
-recovers all deleted pixels. On the mixed project edits this same
-shape classifier is sensitive to small remnants of other strokes.
-The results give no basis for routinely preferring one method
-across sources.
-
-The same distinction applies to location. Assigning a family to a
-changed pixel cannot improve the raw difference mask in
-Eq.~\eqref{eq:support}. Registration can. A method can identify the
-right region while naming the wrong stroke, or assign the right family
-to a displaced region. On the mixed project edits, a cell hit rate
-of 95\% coexists with 2.5\% exact set recovery. Counting only hits would hide the extent
-of the misregistration. The additional translation is most useful
-when unchanged strokes can coincide. It has no way to undo residual
-rotation, scale error or a local deformation.
+The strongest evidence for overlapping labels comes from attributing
+individual changed pixels at crossings. A cell histogram can hide
+these gains through cancellation. Context also matters. A classifier
+on residual shape outperforms B2 on CCSE-HW but is sensitive to
+remnants of other strokes on the mixed project edits. On those edits
+a cell hit rate of 95\% coexists with 2.5\% exact set recovery.
+The added translation works best when intact strokes can coincide.
+It cannot undo residual rotation, scale error or local deformation.
 
 \subsection{Sources of uncertainty}
 
-The 40-character project corpus has unknown writer overlap. Neither
-the sample-index split nor the character folds isolate unseen writers.
-The containment screen identifies possible repeated renderings. It
+Neither project split isolates unseen writers. The containment screen
 cannot establish the number of independent writing events.
-The endpoint proxy measures marker recovery. The original models
-differ in initialization and calibration. The delivery B2 used 600
-pre-QC training images. The SVM and moment regressor used labelled
-supports and pixels from 530 QC training images. They test how far
-local geometry can take a supervised method, without matching the
-parser's pretraining or capacity. Even the external data provide
-only partial coverage of the intended domain. CCSE-HW favours
-separable strokes, CCSE-Kai is a typeface, and the historical references
-have no family annotations. Recognizing a character across media is a
-weaker requirement than judging two copies of it.
+The endpoint proxy measures marker recovery. The ablation changes
+decoding only and cannot isolate the effects of supervision or label
+budget. The original models differ in initialization and calibration.
+The delivery B2 used 600 pre-QC training images. The SVM and moment
+regressor used 530 QC training images and differ from B2 in capacity
+and pretraining. CCSE-HW favours separable strokes, CCSE-Kai is a
+typeface and the historical references lack family annotations.
+Identifying a character across media is a weaker requirement than
+judging two copies of it.
 
-The human comparison is small, score-stratified and partly
-author-rated. The only non-author is a collaborator. Removing the
-author ratings leaves one reader who also contributed to the original
-panel. Inspecting the ratings influenced the feature design, and
-repeating weight selection cannot undo those design choices.
-Character resampling accounts for shared glyphs within an identity but
-does not draw new raters or recover writer identities. The observed
-agreement cannot establish independent teacher validity.
+The small, score-stratified human study includes two authors and
+a collaborator. Excluding authors leaves one reader whose judgments
+also informed feature design. Refitting weights cannot undo that
+choice. Resampling characters preserves shared glyphs but cannot
+quantify variation across other readers or writers.
 
-A known alteration of one glyph yields a precise target at the price of
-an artificial problem. The rest of the image can be identical after
-registration. Two natural copies rarely have that property, and
-annotation-derived changes need not match what a teacher would discuss.
-A useful next test would ask independent evaluators to mark salient
-regions on unedited pairs before seeing any proposed feedback.
-We have not evaluated camera capture, perceptual effects of ink
-texture or student learning.
+A known deletion gives precise ground truth at the cost of an
+artificial problem. Two natural copies rarely align as closely.
+Independent readers should mark salient regions on unedited pairs
+before seeing any proposed feedback. Effects of camera capture,
+ink texture and feedback on student learning remain untested.

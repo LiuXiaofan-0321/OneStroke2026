@@ -1,6 +1,6 @@
 """Character-held-out auxiliary parser. The 18 archival runs stay unchanged.
 
-Run one worker per fold or sequentially on CPU. No pretrained features, human
+Run sequentially on one device or one worker per fold. No pretrained features, human
 scores, test-set calibration, early stopping, or checkpoint selection.
 """
 
@@ -158,7 +158,31 @@ def load_model(variant, seed, fold, work=WORK):
     return model.eval().to(memory_format=torch.channels_last)
 
 
-def fit(variant, seed, fold, *, budget=None, work=WORK):
+def resolve_device(request):
+    """Respect an explicit GPU request. Never start a CPU job in its place."""
+    device = torch.device(request)
+    if device.type not in ("cuda", "cpu"):
+        raise ValueError("Choose cpu, cuda, or cuda:N")
+    if device.type == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError(
+                "CUDA requested but unavailable. Check the PyTorch CUDA build and driver."
+            )
+        if device.index is not None and device.index >= torch.cuda.device_count():
+            raise ValueError("CUDA index is not visible to this process")
+    return device
+
+
+def check_device(path, device):
+    info = json.loads(path.with_suffix(".json").read_text())
+    if torch.device(info.get("device", "cpu")).type != torch.device(device).type:
+        raise ValueError(
+            "Different training backend in this work directory. Use a separate checkout."
+        )
+
+
+def fit(variant, seed, fold, *, budget=None, work=WORK, device="cpu"):
+    device = resolve_device(device)
     if (work == WORK) != (budget is None):
         raise ValueError("Keep limited-budget fits outside the main grid")
     path = model_path(variant, seed, fold, work)
@@ -185,7 +209,7 @@ def fit(variant, seed, fold, *, budget=None, work=WORK):
     data = torch.from_numpy(np.load(INPUT_FILE, mmap_mode="c"))
     train_idx = torch.tensor(train)
     torch.manual_seed(seed)
-    model = UNet(1, 6, WIDTH).to(memory_format=torch.channels_last)
+    model = UNet(1, 6, WIDTH).to(device=device, memory_format=torch.channels_last)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.002, weight_decay=0.01)
     history = []
     for epoch in range(EPOCHS):
@@ -194,7 +218,9 @@ def fit(variant, seed, fold, *, budget=None, work=WORK):
         order = train_idx[torch.randperm(len(train_idx))]
         total = 0.0
         for index in order.split(BATCH):
+            # Use identical CPU augmentation draws at the input to each model.
             x, y = augmented(data[index])
+            x, y = x.to(device), y.to(device)
             optimizer.zero_grad(set_to_none=True)
             loss = objective(model(x), y, variant)
             loss.backward()
@@ -222,12 +248,15 @@ def fit(variant, seed, fold, *, budget=None, work=WORK):
             "checkpoint": digest(path),
             "torch": str(torch.__version__),
             "threads": torch.get_num_threads(),
+            "device": str(device),
+            "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
         },
     )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--device", default="cpu", help="cpu, cuda, or cuda:N")
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--folds", type=int, choices=FOLDS, nargs="+", default=FOLDS)
     parser.add_argument("--seeds", type=int, choices=SEEDS, nargs="+", default=SEEDS)
@@ -237,14 +266,16 @@ def main():
     if args.prepare:
         pack_inputs()
         return
+    device = resolve_device(args.device)
     for variant in args.variants:
         for seed in args.seeds:
             for fold in args.folds:
                 info = model_path(variant, seed, fold).with_suffix(".json")
                 if info.exists():
+                    check_device(info, device)
                     load_model(variant, seed, fold)
                     continue
-                fit(variant, seed, fold)
+                fit(variant, seed, fold, device=device)
 
 
 if __name__ == "__main__":

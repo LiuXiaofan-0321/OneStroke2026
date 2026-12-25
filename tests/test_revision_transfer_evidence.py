@@ -196,3 +196,31 @@ def test_staged_recount_requires_both_test_ids_and_checkpoint(tmp_path, monkeypa
     write(evaluation.SINGLE, ~values)
     with pytest.raises(ValueError, match="projection"):
         run()
+
+
+def test_published_projection_needs_only_the_two_decodings():
+    subset = [r for r in _paired_counts() if r["variant"] != "exclusive"]
+    d = heads.source_summary(subset, fits=[(11, 0), (11, 1)], reps=13, projection=True)
+    assert set(d["variants"]) == {"overlap", heads.SINGLE}
+    assert d["contrasts"]["overlap - " + heads.SINGLE]["ink"]["ci95"] == [0.0, 0.0]
+    with pytest.raises(ValueError, match="Incomplete"):
+        heads.source_summary(subset, fits=[(11, 0), (11, 1)], reps=13)
+
+
+def test_explicit_cuda_request_cannot_fall_back_or_reuse_cpu_training(monkeypatch, tmp_path):
+    torch = pytest.importorskip("torch")
+    from onestroke_model.revision import crossfit
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(RuntimeError, match="CUDA requested"):
+        crossfit.resolve_device("cuda")
+    assert crossfit.resolve_device("cpu").type == "cpu"
+    path = tmp_path / "test.json"
+    path.write_text("{}")
+    with pytest.raises(ValueError, match="backend"):
+        crossfit.check_device(path, torch.device("cuda"))
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: 1)
+    assert str(crossfit.resolve_device("cuda:0")) == "cuda:0"
+    with pytest.raises(ValueError, match="index"):
+        crossfit.resolve_device("cuda:1")

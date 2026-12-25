@@ -20,9 +20,9 @@ KEYS = ("sample_id", "seed", "fold", "variant")
 MEASURES = ("macro", "ink", "overlap", "exact_overlap", "exact_singleton", "missing")
 
 
-def write_counts(rows):
+def write_counts(rows, path=None):
     with (
-        EVIDENCE.open("wb") as out,
+        (path or EVIDENCE).open("wb") as out,
         gzip.GzipFile(fileobj=out, filename="", mode="wb", mtime=0) as z,
         io.TextIOWrapper(z, encoding="utf8", newline="") as text,
     ):
@@ -31,25 +31,26 @@ def write_counts(rows):
         writer.writerows(rows)
 
 
-def read_counts():
-    with gzip.open(EVIDENCE, "rt", encoding="utf-8", newline="") as f:
+def read_counts(path=None):
+    with gzip.open(path or EVIDENCE, "rt", encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
-def source_summary(rows, *, reps=REPS, fits=None):
+def source_summary(rows, *, reps=REPS, fits=None, projection=False):
+    heads = HEADS[:2] if projection else HEADS
     fit_ids = list(product(SEEDS, FOLDS)) if fits is None else list(fits)
     lookup = {f: i for i, f in enumerate(fit_ids)}
     names = sorted({r["sample_id"] for r in rows})
     index = {sid: i for i, sid in enumerate(names)}
     fields = [k for k in rows[0] if k not in KEYS]
-    shape = (len(names), len(HEADS), len(fit_ids))
+    shape = (len(names), len(heads), len(fit_ids))
     if len(rows) != int(np.prod(shape)):
         raise ValueError("Incomplete external comparison")
     values = np.full((*shape, len(fields)), -1.0)
     for r in rows:
         point = (
             index[r["sample_id"]],
-            HEADS.index(r["variant"]),
+            heads.index(r["variant"]),
             lookup[int(r["seed"]), int(r["fold"])],
         )
         values[point] = [int(r[k]) for k in fields]
@@ -79,7 +80,7 @@ def source_summary(rows, *, reps=REPS, fits=None):
         raise ValueError("Undefined held-out metric")
     stats = point.mean(1)
     summary = {"n": len(names), "fits_per_variant": len(fit_ids), "variants": {}, "contrasts": {}}
-    for i, head in enumerate(HEADS):
+    for i, head in enumerate(heads):
         summary["variants"][head] = {
             k: interval(stats[i, j], draws[:, i, j]) for j, k in enumerate(MEASURES)
         }
@@ -96,14 +97,15 @@ def source_summary(rows, *, reps=REPS, fits=None):
     return summary
 
 
-def summarize(rows, meta, *, reps=REPS):
+def summarize(rows, meta, *, reps=REPS, projection=False):
+    heads = HEADS[:2] if projection else HEADS
     result = {}
     for source in ("w", "k"):
         take = [r for r in rows if r["sample_id"].startswith(source + "-")]
         ids = {r["sample_id"] for r in take}
         if len(ids) != meta["images"][source] or ids.intersection(meta["kai_shared_with_project"]):
             raise ValueError("Source selection or exposure mismatch")
-        result[source] = source_summary(take, reps=reps)
-    if sum(v["n"] for v in result.values()) * len(HEADS) * len(FOLDS) * len(SEEDS) != len(rows):
+        result[source] = source_summary(take, reps=reps, projection=projection)
+    if sum(v["n"] for v in result.values()) * len(heads) * len(FOLDS) * len(SEEDS) != len(rows):
         raise ValueError("Unexpected extra external image")
     return result

@@ -22,39 +22,25 @@ uses exact pixel matches unless a tolerance is indicated. We summarize
 the seed mean and sample standard deviation. Three runs describe training
 variation poorly and cannot establish a reliable architecture ranking.
 
-\paragraph{Matched ablations.}
-A separate, smaller U-Net experiment isolates the output representation
-and covers every identity with a held-out prediction. We use five
-character folds, three seeds and four variants with the same input
-resolution, initialization within seed, batches and augmentation.
-We compare the overlapping head with a mutually exclusive softmax, and
-remove endpoint supervision or the boundary term separately. All use the
-same fixed 40-epoch schedule. The exclusive model divides target mass
-among valid labels at a crossing and returns one class, including a
-background option. As a decoding control we retain just the largest
-active family logit of the overlapping model. This preserves the ink
-union exactly. In addition to overall Dice we report F1 for detecting
-pixels with two or more families and the fraction of such true pixels
-whose entire five-bit label set is correct.
-
-A second control gives the same overlapping U-Net either one or four
-examples per training character. Repeating the single example with
-independent augmentation keeps the character order and update count
-identical between the two conditions.
+\paragraph{Paired decoding ablation.}
+We train a smaller U-Net for 40 epochs in each of five character
+folds with three seeds. We compare two readings of the same logits.
+The first retains all active families. As a decoding control we keep
+only the largest active family logit at each pixel. This fixes the
+ink union, end markers and training history. We measure mean family
+Dice, F1 for detecting pixels with several families and exact set
+recovery on those pixels. The comparison isolates a decoding decision.
+It cannot show whether exclusive training would learn better features.
 
 \paragraph{Frozen transfer.}
-We apply the released B2 v1 checkpoint and its original thresholds to
-the project standard test images and both CCSE test sets without
-adaptation. This model was trained on the pre-QC standard assignment.
-It is distinct from the three QC-trained B2 models. We use a common
-white canvas with 448-pixel long side inside 512 pixels to allow
-translation without cropping. We check sensitivity to ignoring
-an ambiguous category, restricting evaluation to four simple stroke
-types and isolating the 439 CCSE-Kai images with no empty masks.
-In a separate transfer check we apply each overlapping and exclusive
-U-Net to CCSE-HW and to the 433 completely annotated CCSE-Kai
-images whose characters are absent from the project. We compare
-these heads at their own training resolution.
+The released B2 v1 model uses the pre-QC standard assignment and
+differs from the three QC-trained models. We use its original
+thresholds on the project test images and CCSE-HW. The long side
+occupies 448 pixels on a white 512-pixel canvas. We check sensitivity
+to removing an ambiguous category and to scoring only four simple
+stroke types. For the two auxiliary decodings we resize the same
+canvas to 160 pixels on CCSE-HW and the CCSE-Kai subset. No external
+image enters training or calibration.
 
 \subsection{Registration controls}
 \label{sec:setup-registration}
@@ -142,7 +128,7 @@ trigger and as a forced proposal when a change is known to exist.
 
 \paragraph{Edits before inference.}
 A deterministic hash selects one stroke per eligible project
-or CCSE test image. We whiten its exclusive ink, preserve shared ink,
+or CCSE-HW test image. We whiten its exclusive ink, preserve shared ink,
 shift the edited image 12 pixels along a signed axis and run B2 on
 each raster independently. The visible deletion in the candidate frame
 defines pixel truth. No method receives the true shift. We compare

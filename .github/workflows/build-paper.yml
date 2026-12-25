@@ -6,10 +6,12 @@ on:
       - main
     paths:
       - "paper/**"
+      - "artifacts/paper_ijdar/revision/**"
       - ".github/workflows/build-paper.yml"
   pull_request:
     paths:
       - "paper/**"
+      - "artifacts/paper_ijdar/revision/**"
       - ".github/workflows/build-paper.yml"
   workflow_dispatch:
 
@@ -29,6 +31,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+
+      - name: Check revision tables against archived measurements
+        run: python paper/tools/revision_tables.py --check
 
       - name: Compile main manuscript
         uses: xu-cheng/latex-action@v4

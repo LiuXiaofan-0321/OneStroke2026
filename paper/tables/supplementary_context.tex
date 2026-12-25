@@ -1,0 +1,21 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Accuracy in identifying the removed family. Axis is the geometric rule. Local aggregates predictions from neighbourhood moments. Share is the B2 allocation. The paired difference subtracts Local from Share.\par\smallskip
+\label{tab:supplementary-context}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Source & Fit & Axis & SVM & Local & Share & Difference [95\% CI] \\
+\midrule
+Project & Original & 0.158 & 0.192 & 0.317 & 0.375 & 0.058 $[-0.042, 0.158]$ \\
+ & Refined & 0.692 & 0.942 & 0.817 & 0.992 & 0.175 $[0.100, 0.250]$ \\
+\midrule
+CCSE-HW & Original & 0.180 & 0.168 & 0.312 & 0.396 & 0.084 $[0.043, 0.125]$ \\
+ & Refined & 0.647 & 0.826 & 0.661 & 0.717 & 0.056 $[0.016, 0.096]$ \\
+\midrule
+Project, mixed & Original & 0.142 & 0.175 & 0.292 & 0.308 & 0.017 $[-0.075, 0.108]$ \\
+ & Refined & 0.183 & 0.158 & 0.583 & 0.733 & 0.150 $[0.058, 0.250]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

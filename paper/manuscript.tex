@@ -61,11 +61,11 @@ ink. Predictions for characters withheld from parser training gave
 \(-0.054\) to 0.027). Refitting the weights within character
 bootstrap draws gave an internal estimate of 0.540. On 4,000
 mask edits, revised registration and region selection raised mean
-cell-set intersection over union from 0.268 to 0.648. On 120 project
-deletions with geometric changes the parser identified the stroke
-family in 88 cases versus 70 for local ink moments. On external
-handwriting with translation alone it trailed a residual shape
-classifier (71.7\% versus 82.6\%).
+cell-set intersection over union from 0.268 to 0.648. At crossings
+in 120 natural pairs, overlapping predictions recovered 58.1\% of
+target mass versus 40.6\% with single-label decoding. On external
+handwriting with controlled deletions, the parser trailed a residual
+shape classifier (71.7\% versus 82.6\%).
 \par
 \textbf{Conclusion} Parsing helped attribute changes under specific
 conditions. The human comparison gives little evidence of a scalar

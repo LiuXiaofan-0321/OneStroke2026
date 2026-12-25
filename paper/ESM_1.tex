@@ -190,7 +190,7 @@ No image or six-channel mask digest is shared between the pre-QC
 training and test partitions. The training partition contains 70 images
 that QC later excluded. Its family thresholds, in channel order, are approximately
 0.911, 0.871, 0.911, 0.931 and 0.931. The endpoint threshold is 0.258.
-All transfers use the unchanged full-precision thresholds in
+B2 transfers use the unchanged full-precision thresholds in
 \path{configs/segformer_b2_v1_delivery.yaml}. Neither CCSE dataset
 enters training, model selection or threshold calibration.
 
@@ -199,11 +199,14 @@ flagged as crowds contain only background. A further 42 polygons
 rasterize to zero area (28 horizontal and 14 vertical). These affect
 498 images in total. We neither draw replacement labels nor count
 these records as removable strokes. Missing polygons can penalize
-a correct prediction. We repeat the analysis on the 439 images
-without an empty record. Six of the 937 CCSE-Kai identities are
+a correct prediction. The typeface comparison uses only complete
+records outside the project. Six of the 937 CCSE-Kai identities are
 present in the project corpus. CCSE-HW does not supply character
 names in the test metadata. No test image from either source has
 an identical padded grayscale raster in the project corpus.
+The B2 and image-level deletion comparisons use CCSE-HW only.
+
+\input{tables/supplementary_transfer}
 
 \clearpage
 \pdfbookmark[1]{S3. Parser training and audit}{note-S3}
@@ -267,12 +270,7 @@ four input pixels per axis. AdamW uses batch size eight, weight decay
 0.01, clipping at 1.0 and cosine decay from 0.002 to 0.00002 over
 40 epochs. There is no early stopping or test calibration. All sigmoid
 thresholds are 0.5. The overlapping head uses the main-text loss with
-unit BCE weights. The exclusive variant adds a fixed zero background
-logit and uses categorical cross entropy against the normalized positive
-labels or background. It retains Dice and boundary supervision and a
-separate endpoint output. The no-endpoint variant removes all loss terms
-on that channel, including its boundary term. The no-boundary variant
-removes only the last term of Eq.~(1) of the article.
+unit BCE weights. We use the same decoder thresholds for all folds and seeds.
 
 We compute pixel-pooled ratios for each seed across its five held-out
 folds, then average over seeds. Character resampling retains all five-bit
@@ -282,19 +280,8 @@ It shares the overlapping model's union by construction. For the human
 comparison we use a two-of-three vote per channel and restore the binary
 prediction by nearest neighbour to the original 500-pixel canvas.
 
-\sheading{Matching the annotation budgets}
-For each seed, we sort the training samples of a character by SHA-256
-of the string \path{budget-v1|seed|sample_id}, substituting the decimal
-seed and the original slash-separated identifier. We keep the first
-one or the first four from distinct groups defined in Note~S1. We
-added this grouping after the image audit, before evaluating either
-training budget. The sets are nested. In each epoch the one-image
-condition supplies the same example four times, with separate random
-augmentation draws. The four-image condition supplies each once.
-The position of each character within every shuffled batch and the
-draws applied there are identical. Each fold has 30--33 training
-characters, giving 30--33 or 120--132 unique training examples.
-The full auxiliary model uses more updates than either limited budget.
+\input{tables/supplementary_crossfit}
+\input{tables/supplementary_model_contrasts}
 
 \clearpage
 \sheading{Matched transfer at auxiliary resolution}
@@ -307,14 +294,24 @@ and its target use the padded canvas of Note~S2. We resize to
 \(160\times160\) using bilinear interpolation for grayscale and
 nearest neighbour for each binary target.
 
-For each training seed we use all five trained models per variant.
+For each seed we use all five fitted models with both decodings.
 Every model predicts every selected test image. We pool counts over
 test images for a given model, compute its scores and then average
-the 15 scores per variant. Within each bootstrap replicate the same
-resampled images enter every fit and head. The models share training
+the 15 scores per decoding. Within each bootstrap replicate the same
+resampled images enter every fit and decoding. The models share training
 data and provide neither independent observations nor additional
 test cases. The pixel resolution differs from that of the B2 test,
-so the paired comparison here is between auxiliary heads.
+so we compare the two decodings only within this test.
+
+\input{tables/supplementary_external_heads}
+\input{tables/supplementary_external_contrasts}
+
+The largest active logit is always retained. Thus the change in
+directional accuracy does not change which pixels belong to the union.
+Single-label decoding cannot recover two simultaneous targets. Its
+higher exact agreement on single-family pixels illustrates a cost of
+spurious overlap predictions. Neither decoding has been tuned on
+these external images.
 
 \clearpage
 \pdfbookmark[1]{S4. Registration and mask interventions}{note-S4}
@@ -748,6 +745,19 @@ intersection. The alternate full target counts each changed family
 individually, including changes inside common ink.
 
 \clearpage
+\sheading{Paired deletion controls}
+\input{tables/supplementary_removal}
+\input{tables/supplementary_context}
+\input{tables/supplementary_support}
+
+The original fit can displace otherwise unchanged ink. In that
+condition a classifier trained on isolated strokes receives a
+residual with a different shape. With refined alignment, the shape
+classifier outperforms the parser on CCSE-HW, including when the five
+families are weighted equally. The mixed condition on project
+glyphs combines deletion with rotation and scale changes.
+
+\clearpage
 \sheading{What one label per pixel can reproduce}
 Let \(q_x\) be the six target shares of pixel \(x\), including the
 unassigned bin. If a prediction puts its entire unit in one bin,
@@ -796,6 +806,9 @@ Dice, so the partition alone cannot reproduce that metric. On the
 deletion pairs we keep each wrong family distinct from an absence
 of any predicted family on the residual.
 
+\input{tables/supplementary_missing}
+\input{tables/supplementary_discordance}
+
 After seeing weaker attribution on CCSE-HW we checked whether
 discarding cases with little labelled support would remove the
 shortfall. We keep a case when a predicted family covers more than
@@ -805,6 +818,8 @@ entire images or project characters and recompute conditional ratios
 inside each draw. The threshold was chosen for interpretation as a
 majority. These comparisons describe coverage and selection effects.
 The original tests keep every eligible deletion.
+
+\input{tables/supplementary_retained}
 
 On CCSE-HW the screen retains 492 of 728 deletions. The parser is
 correct in 390 of these and the shape classifier in 424. The paired
@@ -827,6 +842,16 @@ pixels with two or more recorded families. We pool pixel counts before
 division. At a true crossing with \(k\) families a single-label
 estimate cannot receive more than \(1/k\) credit. The all-pixel average
 describes how much this constraint matters beyond the crossings.
+
+\input{tables/supplementary_heldout}
+\input{tables/supplementary_heldout_differences}
+
+There are 113 pairs with at least one labelled crossing in the
+visible change. The crossing estimate pools those pixels directly.
+The all-pixel estimate also includes the remaining seven pairs.
+The cell statistic averages equally over pairs, so its comparison
+with the pooled pixel statistic also changes the weighting.
+The earlier analysis of resolution holds pair weights fixed.
 
 \clearpage
 \pdfbookmark[1]{S7. Input versions and traceability}{note-S7}

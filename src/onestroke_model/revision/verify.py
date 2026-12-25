@@ -377,23 +377,26 @@ def check_masks():
         raise ValueError("Raster-loss audit mismatch")
 
 
-def check_crossfit():
-    rows = read_csv(RESULTS / "character_counts.csv")
-    d = data("crossfit_segmentation")
-    log = data("crossfit_training")
-    expected = {
-        (v, s, f)
-        for v in ("overlap", "no_boundary", "no_endpoint", "exclusive")
-        for s in SEEDS
-        for f in range(5)
-    }
-    if len(log) != 60 or {(r["variant"], r["seed"], r["fold"]) for r in log} != expected:
+def check_crossfit(*, expanded=False):
+    training = ("overlap", "no_boundary", "no_endpoint", "exclusive") if expanded else ("overlap",)
+    stem = "crossfit" if expanded else "projection"
+    base = "character_counts" if expanded else "projection_counts"
+    rows = read_csv(RESULTS / (base + ".csv"))
+    d = data(stem + "_segmentation")
+    log = data(stem + "_training")
+    expected = {(v, s, f) for v in training for s in SEEDS for f in range(5)}
+    if len(log) != len(expected) or {(r["variant"], r["seed"], r["fold"]) for r in log} != expected:
         raise ValueError("Missing auxiliary fit")
-    if len({r["checkpoint"] for r in log}) != 60 or len({r["input_sha256"] for r in log}) != 1:
+    if (
+        len({r["checkpoint"] for r in log}) != len(expected)
+        or len({r["input_sha256"] for r in log}) != 1
+    ):
         raise ValueError("Unexpected checkpoint or input reuse")
     ids = [r["sample_id"] for r in samples()]
-    if len(rows) != 600:
-        raise ValueError("Expected 5 heads, 3 seeds and 40 identities")
+    if len(rows) != (len(training) + 1) * len(SEEDS) * 40 or set(d["variants"]) != set(training) | {
+        "single_label_decode"
+    }:
+        raise ValueError("Unexpected decoder, seed or character counts")
     for fit in log:
         nt = sum(fold_of(sid) == fit["fold"] for sid in ids)
         if (fit["epochs"], fit["test_n"], fit["train_n"]) != (40, nt, len(ids) - nt):
@@ -404,7 +407,20 @@ def check_crossfit():
         if held != {i for i in range(40) if fold_of(str(i)) == fit["fold"]}:
             raise ValueError("Inconsistent fold")
     check_per_seed(rows, d)
-    check_per_seed(read_csv(RESULTS / "character_counts_grouped.csv"), data("crossfit_grouped"))
+    grouped_rows = read_csv(RESULTS / (base + "_grouped.csv"))
+    check_per_seed(grouped_rows, data(stem + "_grouped"))
+    for records, saved in [(rows, d), (grouped_rows, data(stem + "_grouped"))]:
+        for r in records:
+            if r["variant"] == "single_label_decode" and int(r["overlap_pred"]) != 0:
+                raise ValueError("Projection emitted overlapping labels")
+        label = "overlap - single_label_decode"
+        eq(saved["contrasts"][label]["ink"]["estimate"], 0)
+        for k in ("macro", "overlap", "ink", "exact_overlap", "exact_singleton"):
+            eq(
+                saved["variants"]["overlap"]["estimates"][k]["estimate"]
+                - saved["variants"]["single_label_decode"]["estimates"][k]["estimate"],
+                saved["contrasts"][label][k]["estimate"],
+            )
     compare_nested(group_sensitivity.panel(crossfit=True), data("group_sensitivity_predicted"))
 
 
@@ -463,15 +479,19 @@ def check_per_seed(rows, d):
                     raise ValueError("A valid seed metric was omitted")
 
 
-def check_attribution():
-    rows = read_csv(RESULTS / "heldout_allocations.csv")
+def check_attribution(*, expanded=False):
+    prefix = "heldout" if expanded else "projection"
+    variants = 5 if expanded else 2
+    rows = read_csv(RESULTS / (prefix + "_allocations.csv"))
     expected = {
         (r["candidate"], r["reference"], r["char"])
         for r in read_csv(RESULTS / "natural_allocations.csv")
     }
-    if len(rows) != 1800 or expected != {(r["candidate"], r["reference"], r["char"]) for r in rows}:
+    if len(rows) != 360 * variants or expected != {
+        (r["candidate"], r["reference"], r["char"]) for r in rows
+    }:
         raise ValueError("Cross-fitted comparisons on different pairs")
-    d = data("heldout_allocations")
+    d = data(prefix + "_allocations")
     report = summarize(rows)
     reduced = [
         r
@@ -479,9 +499,9 @@ def check_attribution():
         if group(group_sensitivity.sid(r["candidate"]))
         != group(group_sensitivity.sid(r["reference"]))
     ]
-    if len(reduced) != 1200:
+    if len(reduced) != 240 * variants:
         raise ValueError("Unexpected filtered allocation count")
-    compare_nested(summarize(reduced), data("heldout_between_groups"))
+    compare_nested(summarize(reduced), data(prefix + "_between_groups"))
     for k in ("pairs", "pixels", "crossings", "pairs_with_crossings"):
         eq(d[k], report[k])
     for kind in ("variants", "contrasts"):
@@ -489,7 +509,7 @@ def check_attribution():
             for k, stat in values.items():
                 eq(d[kind][key][k]["estimate"], stat["estimate"])
                 eq(d[kind][key][k]["ci95"], stat["ci95"])
-    for variant in ("exclusive", "single_label_decode"):
+    for variant in ("exclusive", "single_label_decode") if expanded else ("single_label_decode",):
         if d["variants"][variant]["crossing_agreement"]["estimate"] > 0.5 + 1e-10:
             raise ValueError("Infeasible single-label result")
 
@@ -622,8 +642,11 @@ def check_transfer(domains):
             eq(r["ci95"], stored[k]["ci95"])
 
 
-def check_external_heads():
-    d = data("external_heads")
+def check_external_heads(*, expanded=False):
+    d = data("external_heads" if expanded else "external_projection")
+    rows = external_head_summary.read_counts(
+        None if expanded else RESULTS / "external_projection_counts.csv.gz"
+    )
     info = d["metadata"]
     if (info["size"], info["canvas"], info["content"]) != (160, 512, 448):
         raise ValueError("Unexpected head transfer framing")
@@ -635,11 +658,17 @@ def check_external_heads():
     for source in ("w", "k"):
         if info["sources"][source] != audit[source]["archive_sha256"]:
             raise ValueError("Different transfer data")
-        eligible = {
-            r["sample_id"]
-            for r in read_csv(RESULTS / f"pixels_{source}.csv")
-            if int(r["empty_records"]) == 0
-        }
+        if source == "w" or expanded:
+            eligible = {
+                r["sample_id"]
+                for r in read_csv(RESULTS / f"pixels_{source}.csv")
+                if int(r["empty_records"]) == 0
+            }
+        else:
+            eligible = set(info["kai_shared_without_empty_masks"]) | {
+                r["sample_id"] for r in rows if r["sample_id"].startswith("k-")
+            }
+        eq(len(eligible), audit[source]["images_without_empty"])
         expected.update(eligible - shared)
         eq(len(eligible - shared), info["images"][source])
         if source == "k" and set(info["kai_shared_without_empty_masks"]) != eligible & shared:
@@ -647,16 +676,18 @@ def check_external_heads():
     eq(len(expected), 729 + 433)
     expected_fits = {
         (r["variant"], r["seed"], r["fold"], r["checkpoint"])
-        for r in data("crossfit_training")
+        for r in data("crossfit_training" if expanded else "projection_training")
         if r["variant"] in ("overlap", "exclusive")
     }
     observed_fits = {(r["variant"], r["seed"], r["fold"], r["checkpoint"]) for r in d["fits"]}
-    if expected_fits != observed_fits or len(expected_fits) != 30 or len(d["fits"]) != 30:
+    nfits = 30 if expanded else 15
+    if expected_fits != observed_fits or len(expected_fits) != nfits or len(d["fits"]) != nfits:
         raise ValueError("External fits do not match the project ablations")
-    rows = external_head_summary.read_counts()
     if {r["sample_id"] for r in rows} != expected:
         raise ValueError("Incomplete external head sample")
-    compare_nested(external_head_summary.summarize(rows, info), d["statistics"])
+    compare_nested(
+        external_head_summary.summarize(rows, info, projection=not expanded), d["statistics"]
+    )
 
 
 def check_galleries():
@@ -678,7 +709,6 @@ def main():
         "panel",
         "tiles",
         "groups",
-        "budget",
         "features",
         "masks",
         "project",
@@ -688,7 +718,9 @@ def main():
         "crossfit",
     )
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--only", nargs="+", choices=choices, default=choices)
+    p.add_argument(
+        "--only", nargs="+", choices=(*choices, "budget", "expanded", "b2-kai"), default=choices
+    )
     args = p.parse_args()
     for name in args.only:
         if name == "panel":
@@ -709,7 +741,13 @@ def main():
         if name == "project":
             check_transfer({"project": 120})
         if name == "external":
-            check_transfer({"w": 729, "k": 937})
+            check_transfer({"w": 729})
+        if name == "b2-kai":
+            check_transfer({"k": 937})
+        if name == "expanded":
+            check_crossfit(expanded=True)
+            check_attribution(expanded=True)
+            check_external_heads(expanded=True)
         if name == "heads":
             check_external_heads()
         if name == "identity":

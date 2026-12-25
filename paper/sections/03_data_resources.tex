@@ -82,17 +82,15 @@ Wang Xizhi running-script categories. A frozen SegFormer-B2 model
 They allow repeated tests of the scoring rules with the perception stage
 held fixed. Only seven characters appear in both categories.
 
-For transfer with independent segmentation targets we use the full
-official CCSE-HW and CCSE-Kai test sets \cite{liu2022ccse}. The first
-contains manually annotated, stroke-separable handwriting selected
-from CASIA. The second uses a standard typeface and automatically
-derived annotations. We map the 25 stroke categories to five families
-before inference (Online Resource~1, Note~S2). Neither source provides
-the project's endpoint proxy. For CCSE-Kai, 777 of 10,961 annotation
-records yield no pixels under native COCO rasterization. We use the
-available masks and report sensitivity to excluding every affected
-image. Results on these sets assess parsing and
-controlled attribution. No human similarity ratings accompany them.
+We audit the official CCSE-HW and CCSE-Kai test annotations
+\cite{liu2022ccse}. CCSE-HW contains stroke-separable handwriting
+selected from CASIA and annotated manually. We use all 729 images.
+CCSE-Kai uses a standard typeface with automatic annotations. In 498
+of 937 images at least one record is empty under COCO rasterization.
+Of the remaining 439 images, six share a character with the project.
+We use the other 433 for the auxiliary transfer comparison.
+We map 25 categories to five families (Online Resource~1, Note~S2).
+Neither dataset supplies endpoint targets or similarity ratings.
 
 Finally, we construct galleries from the HCSU Tie (ink manuscript)
 and Bei (stone rubbing) collections \cite{yao2026hcsu}. We select

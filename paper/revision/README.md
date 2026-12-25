@@ -4,6 +4,8 @@ The original manuscript is preserved in [the September submission](../releases/2
 
 All shell commands below start from the repository root. Use a Python 3.12 environment. The primary experiment files are in [the revision results](../../artifacts/paper_ijdar/revision/). The code treats the old field called “parsed ASDS” as the union of recorded masks.
 
+The paper uses the **completed 15 overlapping U-Nets**, paired with a one-label projection of each prediction. The tests of separately trained heads and smaller annotation budgets are deferred. No partial run or incomplete transfer subset contributes an estimate. See the [Chinese handoff](HANDOFF_zh.md) for the status of each component and the separate CUDA options.
+
 ## Quick checks without raw images or weights
 
 ```bash
@@ -33,26 +35,25 @@ The manuscript archive has one root, a generated bibliography and only the refer
 | `restoration.json`, `source_tiles.*` | Archive and split replay, stroke-level colour rules, component counts and correspondence with saved masks |
 | `score_range.json`, `withholding.json` | Within-character score strata and held-out placement threshold controls |
 | `within_character_screen.csv`, `near_duplicates.json` | All 7,070 distinct within-identity comparisons, including raw areas, intersection and a possible rendering-group link |
-| `group_sensitivity*.json`, `character_counts_grouped.csv`, `crossfit_grouped.json`, `heldout_between_groups.json` | Sensitivity to grouping strongly nested renderings within the same identity |
+| `group_sensitivity*.json`, `projection_counts_grouped.csv`, `projection_grouped.json`, `projection_between_groups.json` | Sensitivity to grouping strongly nested renderings within the same identity |
 | `audit.json`, `sampling.json` | Archived runs, cohort reuse, sampling frame and overlap prevalence |
 | `development_ablations.csv`, `development.json`, `refit.json` | One row per rated pair, fixed-score analyses and refitted intervals |
 | `original_panel.json` | Aggregate agreement, author involvement, weighting and ordinal sensitivity on the three original returns |
 | `visual_features.*` | Fixed generic visual features on the same pairs |
-| `crossfit_training.json`, `character_counts.csv`, `crossfit_segmentation.json` | One training record per fit and sufficient pixel counts by character, seed and head |
-| `budget_*.json`, `budget_counts.csv` | Same number of updates with one or four distinct examples per training character |
-| `heldout_allocations.*` | Natural-pair allocation by variant and seed on characters outside training |
+| `projection_training.json`, `projection_counts.csv`, `projection_segmentation.json` | One training record per fit and sufficient pixel counts by character, seed and head |
+| `projection_allocations.*` | Natural-pair allocation by variant and seed on characters outside training |
 | `allocation_resolution.*` | Pixel and signed-cell comparisons with identical pair weights, conditional one-label bounds and assignment multiplicities |
 | `historical_galleries.*` | HCSU identity matrices, rankings and paired differences by disjoint calligrapher group |
 | `context_*.csv`, `context_*.json` | Orientation and supervised neighbourhood estimates on the same deletion cases |
 | `crossfit_pairs.csv`, `crossfit_scores.json` | Unseen-character predictions scored on the original rated pairs |
 | `mask_observations.csv.gz` | 8,400 attempts keyed by reference, intervention and level, with blank fields for ineligible measures |
 | `alignment_*.csv`, `controlled_by_edit.csv`, `historical.json`, `diagnostics.json`, `failure_categories.csv`, `registration.json`, `postfit.json`, `extent.json` | Repeated comparisons on the 200 cached references |
-| `external_heads.json`, `external_head_counts.csv.gz` | Paired 160-pixel transfer on 729 handwritten and 433 complete non-project typeface records. Keep all 15 fits in each image resample. |
+| `external_projection.json`, `external_projection_counts.csv.gz` | Paired 160-pixel transfer on 729 handwritten and 433 complete non-project typeface records. Keep all 15 fits in each image resample. |
 | `errors_*.json` | Disjoint pixel error categories, paired family errors and the exploratory assigned-majority screen |
-| `external_audit.json`, `pixels_*.csv`, `removal_*.csv`, `transfer_*.json` | Per-image counts and controlled deletion results. Suffixes project, w and k refer to the project test, CCSE-HW and CCSE-Kai. |
+| `external_audit.json`, `pixels_*.csv`, `removal_*.csv`, `transfer_*.json` | Per-image counts and controlled deletion results. B2 and its deletions use the project test and CCSE-HW (w) only. The auxiliary comparison also includes CCSE-Kai (k). |
 | `natural_allocations.csv`, `natural.json`, `stress.csv`, `stress.json` | All natural standard-test pairs, and an exploratory off-grid test with matched no-deletion controls |
 
-A difference key `a - b` always subtracts the second value from the first. The old alignment comparison uses the separately labelled benefit direction. `overlap` in the pixel tables means membership in two or more direction families. `exact_overlap` counts full family-set equality on these pixels. Empty values for the endpoint ablation denote an unavailable output. In the deletion tables `standard` uses centroid registration and `extra` adds the translation candidate. `svm`, `ungated`, `duplicated` and `attributed` are indicators for family correctness, not the predicted class ID. `primary` in the natural test refers to the dominant family. Unassigned mass is counted separately from the five families. All public tables omit raw raster and individual evaluator data.
+A difference key `a - b` always subtracts the second value from the first. The old alignment comparison uses the separately labelled benefit direction. `overlap` in the pixel tables means membership in two or more direction families. `exact_overlap` counts full family-set equality on these pixels. In the deletion tables `standard` uses centroid registration and `extra` adds the translation candidate. `svm`, `ungated`, `duplicated` and `attributed` are indicators for family correctness, not the predicted class ID. `primary` in the natural test refers to the dominant family. Unassigned mass is counted separately from the five families. All public tables omit raw raster and individual evaluator data.
 
 ## Full rerun
 
@@ -116,14 +117,14 @@ python -m onestroke_model.revision.study --package --legacy-v2
 python -m onestroke_model.revision.scalar
 python -m onestroke_model.revision.visual_features --model incoming/dinov2-small
 python -m onestroke_model.revision.crossfit --prepare
-python -m onestroke_model.revision.crossfit
-python -m onestroke_model.revision.crossfit_eval
-python -m onestroke_model.revision.budget
+python -m onestroke_model.revision.crossfit --variants overlap --device cuda
+python -m onestroke_model.revision.crossfit_eval --only overlap
+python -m onestroke_model.revision.crossfit_eval --only human
 python paper/tools/package_coordinator.py
 python paper/tools/package_coordinator.py --legacy-v2 --out artifacts/revision_work/legacy-analysis.zip
 ```
 
-Run `--prepare` once. Five separate workers with `--folds 0` through `--folds 4` can replace the sequential training command. All use the same per-seed schedule. The summary checks that no character occurs on both sides of a fold. The optional early `crossfit_eval --only overlap` followed by `--only human` is available when all 15 overlapping fits are complete. Run `crossfit_eval --only segmentation` after the remaining variants finish. For staged evaluation during training, `--only ready` prepares pending predictions from finished checkpoints only and produces no study summaries. The full `--only segmentation --reuse` can then recheck the input, checkpoint, prediction shape, IDs and decoding invariants and recount from those predictions, inferring any remaining folds. Omit `--reuse` for a clean evaluation. Its 690-group table is a sensitivity check on the evaluation records. `heldout_allocation` needs all four sets of trained weights and uses the predictions written by this command. The two smaller annotation budgets use a separate working directory and can be run after `--prepare`. Each epoch contains the same four positions per training character. For the one-instance condition they are independently augmented repetitions.
+The commands above are for a new CUDA experiment in a separate working copy. The archived results here were obtained on CPU before the CUDA handoff. Outputs can differ across hardware. Use the supplied aggregates to check the reported values. If restoring the complete archived overlap weights in a clean checkout, prepare the input array, skip training and run the two evaluation commands. The 690-group table is an evaluation sensitivity. No identity crosses the fit and test sides of a fold. Run the original panel audit only with authorized returns.
 
 R07–R09 (v3) are the current forms. R04–R06 (v2) are only for studies that already started. The analysis rejects mixing versions. Build both keys for exact reproduction of the archived study designs. See the design amendment for the rendering-group screen. Generating the study package never supplies consent, authorization or human observations. Only after receiving voluntary independent returns run `python -m onestroke_model.revision.returns incoming/R07_results_*.json incoming/R08_results_*.json` with one file per respondent. The independent panel and the original returns have separate protocols. For the repeated development block, the supplementary change in correlation subtracts the three-person panel correlation from that with independent readers, resampling the same characters. Block C reports reader-pair agreement conditional on at least one mark and counts separately the pairs for which neither reader marked a cell.
 
@@ -139,18 +140,20 @@ The optional `legacy_returns` command takes the three original CSVs or complete 
 
 ```bash
 python -m onestroke_model.revision.external_audit --archives incoming
-python -m onestroke_model.revision.transfer --archives incoming --mapping incoming/stroke_vector_mapping.py
-python -m onestroke_model.revision.removal --archives incoming --mapping incoming/stroke_vector_mapping.py
+python -m onestroke_model.revision.transfer --archives incoming --mapping incoming/stroke_vector_mapping.py --domains project w
+python -m onestroke_model.revision.removal --archives incoming --mapping incoming/stroke_vector_mapping.py --domains project w
 python -m onestroke_model.revision.natural --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.resolution_eval --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.tile_sensitivity --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.stress --archives incoming --mapping incoming/stroke_vector_mapping.py
 python -m onestroke_model.revision.withholding
-python -m onestroke_model.revision.context_controls --archives incoming --mapping incoming/stroke_vector_mapping.py
-python -m onestroke_model.revision.transfer_errors
-python -m onestroke_model.revision.external_heads --archives incoming
+python -m onestroke_model.revision.context_controls --archives incoming --mapping incoming/stroke_vector_mapping.py --domains project w stress
+python -m onestroke_model.revision.transfer_errors --domains project w stress
+python -m onestroke_model.revision.external_heads --archives incoming --only prepare
+python -m onestroke_model.revision.external_heads --only overlap
+python -m onestroke_model.revision.external_heads --only projection
 python -m onestroke_model.revision.historical_galleries --hcsu incoming/hcsu
-python -m onestroke_model.revision.heldout_allocation
+python -m onestroke_model.revision.heldout_allocation --projection
 python -m onestroke_model.revision.group_sensitivity
 python -m onestroke_model.revision.group_sensitivity --predicted
 python paper/figures/revision/build_nesting.py
@@ -164,11 +167,6 @@ python paper/tools/revision_tables.py
 The code validates each incoming checkpoint, test archive and assignment mapping. Images and caches are not required to inspect the published counts or rebuild the tables. The artwork in the original September release remains frozen.
 
 
-The auxiliary head comparison needs the 15 overlap and 15 exclusive fits. The four stages can be run individually with `--only prepare`, `--only overlap`, `--only exclusive` and `--only report`. The comparison retains each test image across all fits and uses a separate 160-pixel evaluation. The transfer error tables use only the pixel counts and paired deletion outputs. The natural test needs the saved B2 predictions. The held-out allocation check needs that test and all auxiliary predictions. HCSU comparisons use the manuscript image as query and compare it to all rubbing images within a dyad. The query and gallery positions start at zero. Equal positions denote the same character. The stored grid IDs for the private reader study are one-based. Figure provenance uses zero-based cells.
+The external counts hold the 15 fitted models fixed and resample entire images. For each fit the one-label projection retains the largest active family only. The auxiliary results use a separate 160-pixel evaluation, while B2 uses 512 pixels. The transfer error tables use only the pixel counts and paired deletion outputs. The natural test needs the saved B2 predictions. The held-out allocation check needs that test and the overlap predictions. The stored grid IDs for the private reader study are one-based. Figure provenance uses zero-based cells.
 
-Use `python -m onestroke_model.revision.verify --only basic features` for selected checks. `python paper/tools/revision_tables.py --part development visual` rebuilds the scalar and frozen-feature tables. Rerun the full commands for the complete paper. Do not report results from any synthetic test fixtures or interrupted runs.
-
-
-## Optional private weight archives
-
-After evaluation, `python paper/tools/package_auxiliary_models.py --out artifacts/revision_work/weights` verifies each trained checkpoint against the saved training metadata and writes one ZIP per seed. The three ZIPs restore 60 primary and 30 budget fits under `artifacts/revision_work/crossfit/` when extracted at the repository root. Use a fresh work area. Prepare the source inputs independently. Check `models.json` and the per-seed checksum files. These private author archives contain weights and training logs only. No raw images, other model weights, study keys or ratings are included.
+Use `python -m onestroke_model.revision.verify --only basic features` for selected checks. `python paper/tools/revision_tables.py --part development visual` rebuilds the scalar and frozen-feature tables. The default checks cover all published revision evidence. The optional checks `budget`, `expanded` and `b2-kai` cover future experiments listed in the handoff. Their files are not required for the present paper. Do not report results from synthetic fixtures or interrupted runs.

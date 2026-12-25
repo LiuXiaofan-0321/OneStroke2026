@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import argparse
+
 import numpy as np
 
 from onestroke_model.controlled_perturbations import PreparedReferenceScorer
@@ -58,6 +60,19 @@ def test_glyphs():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--projection",
+        action="store_true",
+        help="Limit comparison to two decodings of the same fitted models",
+    )
+    args = parser.parse_args()
+    heads = (
+        ("overlap", crossfit_eval.SINGLE)
+        if args.projection
+        else (*crossfit.VARIANTS, crossfit_eval.SINGLE)
+    )
+    prefix = "projection" if args.projection else "heldout"
     ids = test_glyphs()
     pairs = read_csv(RESULTS / "natural_allocations.csv")
     if len(ids) != 120 or len(pairs) != 120:
@@ -76,7 +91,7 @@ def main():
         )
         warps[a, b] = w
     result = []
-    for head in (*crossfit.VARIANTS, crossfit_eval.SINGLE):
+    for head in heads:
         bank, _ = crossfit_eval.panels(head)
         for seed in SEEDS:
             print(head, seed, flush=True)
@@ -110,10 +125,10 @@ def main():
                         **numbers,
                     }
                 )
-    save_csv(RESULTS / "heldout_allocations.csv", result)
-    save_json(RESULTS / "heldout_allocations.json", summarize(result))
+    save_csv(RESULTS / f"{prefix}_allocations.csv", result)
+    save_json(RESULTS / f"{prefix}_allocations.json", summarize(result))
     reduced = [r for r in result if group(ids[r["candidate"]]) != group(ids[r["reference"]])]
-    save_json(RESULTS / "heldout_between_groups.json", summarize(reduced))
+    save_json(RESULTS / f"{prefix}_between_groups.json", summarize(reduced))
 
 
 if __name__ == "__main__":

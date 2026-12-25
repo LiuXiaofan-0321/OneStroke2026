@@ -16,9 +16,6 @@ MODELS = {"unet": "U-Net", "deeplabv3plus": "DeepLabV3+", "segformer": "SegForme
 TASKS = {
     "overlap": "Overlapping",
     "single_label_decode": "Single-label decoding",
-    "exclusive": "Exclusive softmax",
-    "no_endpoint": "No endpoint loss",
-    "no_boundary": "No boundary loss",
 }
 
 
@@ -46,6 +43,11 @@ def with_ci(d):
     if value.startswith("-"):
         value = "$" + value + "$"
     return value + " " + ci(d)
+
+
+def precise_ci(d):
+    lo, hi = d["ci95"]
+    return f"${d['estimate']:.5f}\\;[{lo:.5f}, {hi:.5f}]$"
 
 
 def table(name, caption, headers, rows, *, esm=False, compact=False, colspec=None):
@@ -414,26 +416,36 @@ def visual():
 
 
 def crossfit():
-    d = load("crossfit_segmentation")
-    unique = load("crossfit_grouped")
+    d = load("projection_segmentation")
+    unique = load("projection_grouped")
+    extra = load("external_projection")["statistics"]
     rows = []
-    for k, name in TASKS.items():
-        values = d["variants"][k]["estimates"]
+    for name, count, model in [
+        ("Project", 769, d),
+        ("CCSE-HW", 729, extra["w"]),
+        ("CCSE-Kai", 433, extra["k"]),
+    ]:
+        a, b = (model["variants"][k] for k in TASKS)
+        if name == "Project":
+            a, b = a["estimates"], b["estimates"]
+        dx = model["contrasts"]["overlap - single_label_decode"]["macro"]
+        lo, hi = dx["ci95"]
         rows.append(
             [
                 name,
-                with_ci(values["macro"]),
-                estimate(values["ink"]),
-                estimate(values["overlap"]),
-                estimate(values["exact_overlap"]),
-                estimate(values["exact_singleton"]),
-                estimate(values["end"]) if "end" in values else "--",
+                str(count),
+                number(a["macro"]["estimate"], 4),
+                number(b["macro"]["estimate"], 4),
+                f"{dx['estimate']:.4f} $[{lo:.4f}, {hi:.4f}]$",
+                estimate(a["ink"]),
+                estimate(a["overlap"]),
+                estimate(a["exact_overlap"]),
             ]
         )
     table(
         "ablation",
-        r"Auxiliary U-Net ablations on all 769 held-out predictions per seed. Dice is averaged over families. Ink denotes union Dice. Multi is F1 for detecting family overlap. Exact and Single are exact label-set recovery on true multi-family and single-family pixels, respectively. End is endpoint-proxy F1 at 160 pixels. Intervals resample identities with the same seeds retained.",
-        ["Output", "Dice [95\\% CI]", "Ink", "Multi", "Exact", "Single", "End"],
+        r"Decoding the same auxiliary U-Net logits at 160 pixels. Family Dice allows all active labels (Multi) or only the strongest (One). The paired difference is Multi minus One. Ink is union Dice, identical for both. F1 detects crossings and Exact requires every family there. Both crossing measures are zero by construction for One. The Kai subset excludes incomplete annotations and project identities.",
+        ["Source", "Images", "Multi", "One", r"Difference [95\% CI]", "Ink", "F1", "Exact"],
         rows,
     )
     rows = []
@@ -500,10 +512,10 @@ def granularity():
 
 
 def external_heads():
-    d = load("external_heads")
+    d = load("external_projection")
     inferences = []
     paired = []
-    label = {"overlap": "Overlapping", "single_label_decode": "One label", "exclusive": "Exclusive"}
+    label = {"overlap": "Overlapping", "single_label_decode": "One label"}
     for source, name in [("w", "HW"), ("k", "Kai")]:
         s = d["statistics"][source]
         for head, title in label.items():
@@ -558,13 +570,9 @@ def transfer_errors():
     for source, name in [
         ("project", "Project"),
         ("w", "CCSE-HW"),
-        ("k", "CCSE-Kai"),
-        ("k", "Kai subset"),
         ("stress", "Project, mixed"),
     ]:
         d = load("errors_" + source)
-        if name == "Kai subset":
-            d = d["without_empty"]
         if "parsed_ink" in d:
             x = d["parsed_ink"]["fractions"]
             ink.append([name, *[with_ci(x[k]) for k in ("missing", "different", "exact")]])
@@ -621,12 +629,8 @@ def transfer():
     for name, domain in [
         ("Project test", "project"),
         ("CCSE-HW", "w"),
-        ("CCSE-Kai", "k"),
-        ("Kai subset", "k"),
     ]:
         d = load("transfer_" + domain)
-        if name == "Kai subset":
-            d = d["without_empty"]
         v = d["main"]
         rows.append(
             [
@@ -650,7 +654,7 @@ def transfer():
             )
     table(
         "transfer",
-        r"Transfer of the same frozen pre-QC B2 model. All inputs share the padded evaluation canvas. Exact is conditional on true overlap. The last two columns compare predicted union and thresholded ink against the annotated union by Dice. The Kai subset excludes images with any empty record. Intervals resample characters for the project and images for CCSE.",
+        r"Frozen pre-QC B2 on the project and handwritten test sets. All inputs share the padded evaluation canvas. Exact is conditional on true overlap. The last two columns compare predicted union and thresholded ink against the annotated union by Dice. Intervals resample characters for the project and images for CCSE.",
         [
             "Source",
             "Images",
@@ -664,7 +668,7 @@ def transfer():
     )
     table(
         "supplementary_transfer",
-        r"CCSE family Dice by category and mapping sensitivity. Excl.\ 16 recomputes five-family Dice without pixels touched by category 16. Basic averages four families on the restricted evaluation support.",
+        r"Frozen B2 family Dice and mapping sensitivity on CCSE-HW. Excl.\ 16 recomputes five-family Dice without pixels touched by category 16. Basic averages four families on the restricted evaluation support.",
         ["Source", "1", "2", "3", "4", "5", r"Excl.\ 16", "Basic"],
         extra,
         esm=True,
@@ -829,13 +833,9 @@ def removal():
     for domain, name in [
         ("project", "Project"),
         ("w", "CCSE-HW"),
-        ("k", "CCSE-Kai"),
-        ("k", "Kai subset"),
         ("stress", "Project, mixed"),
     ]:
         d = load("stress" if domain == "stress" else "transfer_" + domain)
-        if name == "Kai subset":
-            d = d["without_empty"]
         s = d["statistics"] if domain == "stress" else d["removal"]
         for p, w in [("standard", "Original"), ("extra", "Refined")]:
             rows.append(
@@ -906,8 +906,8 @@ def natural():
 
 
 def heldout():
-    data = load("heldout_allocations")
-    distinct = load("heldout_between_groups")
+    data = load("projection_allocations")
+    distinct = load("projection_between_groups")
     rows = []
     for key, name in TASKS.items():
         cur = data["variants"][key]
@@ -935,7 +935,7 @@ def heldout():
         rows.append(
             [
                 name,
-                with_ci(cur["visible"]),
+                precise_ci(cur["visible"]),
                 with_ci(cur["pixel_agreement"]),
                 with_ci(cur["crossing_agreement"]),
             ]
@@ -1016,15 +1016,10 @@ def context():
     for name, domain in [
         ("Project", "project"),
         ("CCSE-HW", "w"),
-        ("CCSE-Kai", "k"),
-        ("Kai subset", "k"),
         ("Project, mixed", "stress"),
     ]:
         d = load("context_" + domain)
         extra = load("stress" if domain == "stress" else "transfer_" + domain)
-        if name == "Kai subset":
-            d = d["without_empty"]
-            extra = extra["without_empty"]
         s = d["statistics"]
         e = extra["statistics"] if domain == "stress" else extra["removal"]
         for pre, label in (("standard", "Original"), ("extra", "Refined")):
@@ -1348,10 +1343,11 @@ def main():
         prediction,
         identity,
         context,
-        budget,
         sensitivity,
         withholding,
     )
+    if args.part and "budget" in args.part:
+        methods = (*methods, budget)
     unknown = set(args.part or ()) - {f.__name__ for f in methods}
     if unknown:
         p.error("Unknown table groups " + str(sorted(unknown)))
