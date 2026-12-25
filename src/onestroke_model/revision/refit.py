@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from onestroke_model.revision.common import DIRECT, RESULTS
-from onestroke_model.revision.protocol import DEV, read_csv, save_json
+from onestroke_model.revision.common import RESULTS
+from onestroke_model.revision.protocol import DEV, DIRECT, read_csv, save_json
 from onestroke_model.revision.statistics import (
     REPS,
     SEED,

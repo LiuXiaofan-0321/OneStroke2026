@@ -10,8 +10,8 @@ import torch
 from PIL import Image
 
 from onestroke_model.data.transforms import normalize_rgb
-from onestroke_model.revision.common import DIRECT, RESULTS, glyph
-from onestroke_model.revision.protocol import digest, read_csv, save_csv, save_json
+from onestroke_model.revision.common import RESULTS, glyph
+from onestroke_model.revision.protocol import DIRECT, digest, read_csv, save_csv, save_json
 from onestroke_model.revision.statistics import paired_spearman, within_character
 from onestroke_model.style_scoring import _iou
 from onestroke_model.visible_residual import Warp

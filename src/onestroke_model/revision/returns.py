@@ -26,6 +26,7 @@ from onestroke_model.revision.protocol import (
     read_csv,
     save_json,
 )
+from onestroke_model.revision.return_tables import fragment
 from onestroke_model.revision.statistics import REPS, agreement, paired_means, paired_spearman
 
 
@@ -155,17 +156,32 @@ def location_block(table, ids, scorebook, *, reps=REPS):
             raise ValueError("Require one localization item per character")
         active = [p for p, v in cells.items() if v]
         values = {}
-        for k in ("direct_cell", "xfit_cell"):
+        for k in ("direct_cell", "xfit_cell", "ink_peak", "share_peak"):
             prediction = {p: int(scorebook[p][k]) for p in active}
             values[k + "_hit"] = [int(prediction[p] in cells[p]) for p in active]
             values[k + "_iou"] = [float(prediction[p] in cells[p]) / len(cells[p]) for p in active]
+        proposals = {p: set(map(int, scorebook[p]["ink_extent"].split())) for p in active}
+        values["ink_extent_iou"] = [
+            len(proposals[p] & cells[p]) / len(proposals[p] | cells[p]) for p in active
+        ]
+        values["ink_extent_exact"] = [int(proposals[p] == cells[p]) for p in active]
+        values["ink_extent_size"] = [len(proposals[p]) for p in active]
+        values["marked_size"] = [len(cells[p]) for p in active]
         values["uniform_hit"] = [len(cells[p]) / 9 for p in active]
         results[e] = {
             "items": 40,
             "no_clear_difference": 40 - len(active),
             "marked": len(active),
             "conditional_on_marked": paired_means(
-                values, active, [("xfit_cell_hit", "direct_cell_hit")], reps=reps
+                values,
+                active,
+                [
+                    ("xfit_cell_hit", "direct_cell_hit"),
+                    ("share_peak_hit", "ink_peak_hit"),
+                    ("share_peak_iou", "ink_peak_iou"),
+                    ("ink_extent_iou", "ink_peak_iou"),
+                ],
+                reps=reps,
             )
             if len(active) >= 2
             else None,
@@ -241,6 +257,10 @@ def main():
     a = p.parse_args()
     report = analyse(a.files, a.coordinator)
     save_json(a.out / "independent.json", report)
+    tex = fragment(report)
+    (a.out / "independent_tables.tex").write_text(
+        tex or "% No complete block. Do not report a result.\n", encoding="utf-8"
+    )
     with (a.out / "independent_summary.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)
         writer.writerow(

@@ -20,8 +20,8 @@ from onestroke_model.expert_candidate_pairs import (
     construct_balanced_pairs,
     select_internal_review_pairs,
 )
-from onestroke_model.revision.common import DIRECT, RESULTS, fold_of, glyph, labels, samples
-from onestroke_model.revision.protocol import CACHE, DEV, read_csv, save_csv, save_json
+from onestroke_model.revision.common import RESULTS, fold_of, glyph, labels, samples
+from onestroke_model.revision.protocol import CACHE, DEV, DIRECT, read_csv, save_csv, save_json
 from onestroke_model.revision.statistics import paired_spearman, within_character
 from onestroke_model.revision.study import ROLES, make_pairs, token
 from onestroke_model.spatial_structure_score import (

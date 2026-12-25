@@ -15,7 +15,6 @@ from onestroke_model.revision.protocol import (
 from onestroke_model.spatial_score_development import _stable_fold
 
 DATA = Path("data/legacy_gt_v1/output_img")
-DIRECT = PAPER / "direct_ink_asds/direct_ink_asds_pairs.csv"
 QC = Path("artifacts/data_qc")
 RESULTS = PAPER / "revision"
 SEEDS = (20260811, 314159, 271828)

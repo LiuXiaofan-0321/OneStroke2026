@@ -9,7 +9,8 @@ import json
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from onestroke_model.revision.protocol import CACHE, DEV, WORK, digest, read_csv
+from onestroke_model.revision.legacy_returns import key_from_records
+from onestroke_model.revision.protocol import CACHE, DEV, DIRECT, WORK, digest, read_csv
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = Path("onestroke_model")
@@ -32,6 +33,26 @@ if __name__ == "__main__":
     main()
 '''
 
+OLD = '''"""Optional, separate analysis of complete original panel CSVs."""
+import os
+import sys
+from pathlib import Path
+
+from onestroke_model.revision.legacy_returns import main
+
+if __name__ == "__main__":
+    folder=Path(__file__).resolve().parent
+    os.chdir(folder)
+    files=sorted(str(p) for p in (folder/"original").glob("*.csv"))
+    if not files:
+        raise SystemExit("请把原三人的合并 CSV 或匿名逐人 CSV 放在 original 目录。")
+    if "--key" not in sys.argv:
+        sys.argv.extend(["--key","original_regenerated_key.csv"])
+    sys.argv.extend(["--out","analysis/original_panel.json",*files])
+    main()
+'''
+
+
 GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何新评分。
 
 1. 解压整个包。每人只留一份最新的 results JSON，放进 returns 文件夹。保留收到的原文件，不要把 backup 文件充当结果。
@@ -41,6 +62,7 @@ GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何
 3. 查看 analysis/independent_summary.csv 和 analysis/independent.json。
    CSV 给出 A、B 组完成者的 Spearman 相关、同题差值、可估计的 ICC 及字符聚类区间。
    JSON 另含各组缺答数、单人结果、隐藏重复题、评价者间的一致性与 C 组位置。
+   另有 independent_tables.tex 供核对后插入补充材料。缺失招募信息、伦理和知情同意信息需据实补充，切勿直接投稿。
    部分提交只纳入已完成的组。重复题不进入相关系数。少于两位完成者时不报告新组间 ICC。
 4. 把未交回、未完成人数及原因单独记录。不要根据评分高低或是否赞成模型删人。
    A 是新字样，B 是旧字样独立复评。主终点为 A 组 asds，direct 为直接墨迹，
@@ -48,6 +70,15 @@ GUIDE = """研究负责人专用，切勿发送给评价者。本包不含任何
    无明显差异率另列，位置命中和交并比以有标记的题为分母。
 5. 网页中的自述不能替代身份核对和正式知情同意。按机构批准的方案保管与销毁数据。
    如不方便本地计算，可以只把每人最新的 results JSON 发回当前对话。
+
+另有旧三人数据时可单独分析。此步骤与上面新评分的处理互不依赖。
+  将旧三人的匿名逐题 CSV（每人 165 条）或单份 merged_ratings.csv 放在 original 文件夹内。
+  核实 E01、E02、E03 中哪一位是非作者。不要推测，请用确认后的编号替换下方的 EXX。
+  python analyze_original.py --non-author EXX
+  程序只重建题号对应关系，不重建任何答案。如保留原始键表，可另加 --key 文件路径。
+  analysis/original_panel.json 给出逐人、留一人、非作者单人结果及重测、一致性与区间。
+  如 matches_rounded_public_summary 中有 false，请先查验原始文件与题号对应关系。
+  不要将这些结果或原始回收文件发送给其他评价者或提交公开仓库。
 """
 
 
@@ -59,18 +90,46 @@ def package(output: Path):
         or digest(coord / "followup_scores.csv") != manifest["scores_sha256"]
     ):
         raise ValueError("Input hashes do not match")
-    subset = io.StringIO()
-    writer = csv.DictWriter(
-        subset, fieldnames=["source_pair_id", "human_mean"], extrasaction="ignore"
-    )
-    writer.writeheader()
-    writer.writerows(read_csv(DEV))
+
+    def subset(rows, fields):
+        stream = io.StringIO()
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+        return stream.getvalue()
+
+    dev = read_csv(DEV)
+    keys = key_from_records(dev)
+    old_key = [
+        {"source_pair_id": pid, "blinded_pair_id": bid, "is_repeat": flag}
+        for flag, mapping in enumerate(keys)
+        for pid, bid in mapping.items()
+    ]
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as z:
         z.writestr("00-负责人阅读.txt", GUIDE.encode("utf-8-sig"))
         z.writestr("analyze.py", MAIN)
         z.writestr("returns/", "")
-        z.writestr(DEV.as_posix(), subset.getvalue())
+        z.writestr("original/", "")
+        z.writestr("analyze_original.py", OLD)
+        z.writestr(
+            DEV.as_posix(),
+            subset(
+                dev,
+                [
+                    "source_pair_id",
+                    "char_id",
+                    "human_mean",
+                    "production_score",
+                    "coverage_aware_score",
+                    "spatial_structure_score",
+                ],
+            ),
+        )
+        z.writestr(
+            DIRECT.as_posix(), subset(read_csv(DIRECT), ["source_pair_id", "direct_ink_asds_score"])
+        )
+        z.writestr("original_regenerated_key.csv", subset(old_key, list(old_key[0])))
         for name in (
             "__init__.py",
             "constants.py",
@@ -78,6 +137,8 @@ def package(output: Path):
             "revision/protocol.py",
             "revision/statistics.py",
             "revision/returns.py",
+            "revision/legacy_returns.py",
+            "revision/return_tables.py",
         ):
             z.write(ROOT / "src" / CODE / name, CODE / name)
         for name in ("manifest.json", "coordinator_key.csv", "followup_scores.csv"):

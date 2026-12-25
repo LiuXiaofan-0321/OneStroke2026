@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 
-from onestroke_model.expert_study_freeze import _make_presentations
 from onestroke_model.revision.protocol import CACHE, DEV, DIRECT, digest, read_csv, save_json
 from onestroke_model.revision.statistics import agreement, paired_spearman
 
@@ -25,6 +24,8 @@ def key_from_records(dev, supplied=None):
     if supplied:
         key = read_csv(supplied)
     else:
+        from onestroke_model.expert_study_freeze import _make_presentations
+
         key = _make_presentations(
             [{"pair_id": r["source_pair_id"]} for r in dev], duplicate_fraction=0.10, seed=20260812
         )
@@ -90,10 +91,27 @@ def analyse(paths, non_author, supplied_key=None):
         "direct": [direct[pid] for pid in ids],
     }
     repeat_groups = [groups[ids.index(pid)] for pid in repeat]
+    repeated = {
+        e: [[answers[e, canonical[pid]], answers[e, repeat[pid]]] for pid in repeat] for e in NAMES
+    }
+    icc = agreement(y, groups)
+    pooled = agreement([r for e in NAMES for r in repeated[e]], repeat_groups * 3, repeats=True)
+    checks = {
+        k: (stat["estimate"] is not None and abs(stat["estimate"] - value) < 0.0005)
+        for k, stat, value in [
+            ("icc_single", icc["icc_A1"], 0.448),
+            ("icc_mean", icc["icc_Ak"], 0.709),
+            ("pooled_exact", pooled["exact"], 0.489),
+            ("pooled_within_one", pooled["within_one"], 0.933),
+            ("pooled_qwk", pooled["qwk"], 0.634),
+        ]
+    }
     return {
         "source_digests": [digest(p) for p in paths],
         "non_author_as_confirmed": non_author,
-        "icc": agreement(y, groups),
+        "matches_rounded_public_summary": checks,
+        "icc": icc,
+        "pooled_repeats": pooled,
         "inter_rater": {
             NAMES[i] + "/" + NAMES[j]: agreement(y[:, [i, j]], groups, repeats=True)
             for i, j in combinations(range(3), 2)
@@ -107,7 +125,7 @@ def analyse(paths, non_author, supplied_key=None):
         },
         "repeat": {
             e: agreement(
-                [[answers[e, canonical[pid]], answers[e, repeat[pid]]] for pid in repeat],
+                repeated[e],
                 repeat_groups,
                 repeats=True,
             )
@@ -116,12 +134,22 @@ def analyse(paths, non_author, supplied_key=None):
     }
 
 
-if __name__ == "__main__":
+def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("files", nargs="+", type=Path)
     p.add_argument("--non-author", choices=NAMES, required=True)
     p.add_argument("--key", type=Path, help="Optional original expert_rating_pairs.csv")
     p.add_argument("--out", type=Path, default=CACHE / "returns/original_panel.json")
     args = p.parse_args()
-    save_json(args.out, analyse(args.files, args.non_author, args.key))
+    result = analyse(args.files, args.non_author, args.key)
+    save_json(args.out, result)
+    if not all(result["matches_rounded_public_summary"].values()):
+        print(
+            "Check differences from archived summary before reporting",
+            result["matches_rounded_public_summary"],
+        )
     print(args.out)
+
+
+if __name__ == "__main__":
+    main()

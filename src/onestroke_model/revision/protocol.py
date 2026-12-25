@@ -10,6 +10,7 @@ from pathlib import Path
 
 PAPER = Path("artifacts/paper_ijdar")
 DEV = PAPER / "spatial_score_development/development_features_and_predictions.csv"
+DIRECT = PAPER / "direct_ink_asds/direct_ink_asds_pairs.csv"
 CACHE = Path("artifacts/revision_work")
 VERSION = "independent-v2-20261225"
 RATERS = ("R04", "R05", "R06")
