@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Mean production-score loss on the same 2,804 global and 4,800 structural interventions. The fine and original grids share their spacing. Extra translation adds one candidate to the original grid.}
+\label{tab:matched-alignment}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Alignment & Global & Structural \\
+\midrule
+None & 38.573 & 3.677 \\
+Centroids only & 25.507 & 15.337 \\
+Original (63) & 8.455 & 14.865 \\
+Wide, coarse (63) & 11.351 & 15.149 \\
+Wide, fine (425) & 8.455 & 14.853 \\
+Extra translation & 8.416 & 3.677 \\
+\bottomrule
+\end{tabular*}
+\end{table}

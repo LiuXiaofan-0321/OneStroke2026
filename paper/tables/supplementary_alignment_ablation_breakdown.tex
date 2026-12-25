@@ -1,40 +1,36 @@
-\begin{center}
+\begin{center}\begin{minipage}{\linewidth}
 \refstepcounter{table}
-\noindent\textbf{Table \thetable:} Paired alignment comparisons by perturbation. Positive
-benefit differences favour the current constrained alignment (Ours);
-Comparator is no alignment (none) or the wider search (wide); values are
-mean score drops; RBC is the rank-biserial correlation.\par
-\label{tab:alignment-breakdown}
-\centering
-\scriptsize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{llrrrrrr}
+\noindent\textbf{Table \thetable.} Alignment by intervention. Orig. and Ctrl. denote mean losses with the original search and the control. The contrast is control minus original for global transformations and original minus control for structural edits. Wide uses the coarser grid. RBC denotes rank-biserial correlation. The individual two-sided $p$ values are unadjusted and descriptive.\par\smallskip
+\label{tab:supplementary-alignment-ablation-breakdown}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
 \toprule
-Comparison & Perturbation & Refs & Ours & Comparator & Benefit 95\% CI & $p$ & RBC \\
+Control & Edit & Refs & Orig. & Ctrl. & Contrast 95\% CI & RBC & $p$ \\
 \midrule
-Ours--none & compound transform & 156 & 8.143 & 43.947 & [34.353, 37.172] & \(<0.001\) & 1.000 \\
-Ours--none & terminal deletion & 200 & 19.757 & 2.135 & [15.447, 19.802] & \(<0.001\) & 1.000 \\
-Ours--none & direction dilation & 200 & 24.034 & 4.624 & [17.685, 21.234] & \(<0.001\) & 1.000 \\
-Ours--none & direction erosion & 200 & 22.225 & 4.641 & [15.636, 19.565] & \(<0.001\) & 1.000 \\
-Ours--none & added direction fragment & 200 & 11.398 & 0.923 & [9.021, 11.985] & \(<0.001\) & 1.000 \\
-Ours--none & rotation & 180 & 5.395 & 15.927 & [10.176, 10.871] & \(<0.001\) & 1.000 \\
-Ours--none & scale down & 200 & 16.356 & 48.355 & [31.504, 32.517] & \(<0.001\) & 1.000 \\
-Ours--none & scale up & 170 & 13.653 & 35.869 & [20.706, 23.708] & \(<0.001\) & 0.988 \\
-Ours--none & translation & 200 & 0.000 & 43.034 & [42.054, 44.005] & \(<0.001\) & 1.000 \\
-Ours--none & endpoint shift & 200 & 7.468 & 7.468 & [0.000, 0.000] & 1.000 & 0.000 \\
-Ours--none & local fragment shift & 200 & 4.310 & 2.270 & [1.684, 2.427] & \(<0.001\) & 1.000 \\
-Ours--wide & compound transform & 156 & 8.143 & 22.951 & [14.336, 15.312] & \(<0.001\) & 1.000 \\
-Ours--wide & terminal deletion & 200 & 19.757 & 20.231 & [-0.639, -0.317] & \(<0.001\) & -0.696 \\
-Ours--wide & direction dilation & 200 & 24.034 & 24.605 & [-0.751, -0.410] & \(<0.001\) & -0.623 \\
-Ours--wide & direction erosion & 200 & 22.225 & 22.730 & [-0.682, -0.341] & \(<0.001\) & -0.577 \\
-Ours--wide & added direction fragment & 200 & 11.398 & 11.560 & [-0.280, -0.054] & 0.005 & -0.407 \\
-Ours--wide & rotation & 180 & 5.395 & 12.019 & [6.344, 6.908] & \(<0.001\) & 1.000 \\
-Ours--wide & scale down & 200 & 16.356 & 16.861 & [0.439, 0.571] & \(<0.001\) & 0.919 \\
-Ours--wide & scale up & 170 & 13.653 & 14.107 & [0.377, 0.533] & \(<0.001\) & 0.841 \\
-Ours--wide & translation & 200 & 0.000 & 0.000 & [0.000, 0.000] & 1.000 & 0.000 \\
-Ours--wide & endpoint shift & 200 & 7.468 & 7.468 & [0.000, 0.000] & 1.000 & 0.000 \\
-Ours--wide & local fragment shift & 200 & 4.310 & 4.302 & [-0.006, 0.024] & 0.263 & 0.444 \\
+None & Translation & 200 & 0.000 & 43.034 & $[42.054, 44.005]$ & 1.000 & $<0.001$ \\
+None & Rotation & 180 & 5.395 & 15.927 & $[10.176, 10.871]$ & 1.000 & $<0.001$ \\
+None & Scale up & 170 & 13.653 & 35.869 & $[20.706, 23.708]$ & 0.988 & $<0.001$ \\
+None & Scale down & 200 & 16.356 & 48.355 & $[31.504, 32.517]$ & 1.000 & $<0.001$ \\
+None & Compound & 156 & 8.143 & 43.947 & $[34.353, 37.172]$ & 1.000 & $<0.001$ \\
+None & Deletion & 200 & 19.757 & 2.135 & $[15.447, 19.802]$ & 1.000 & $<0.001$ \\
+None & Addition & 200 & 11.398 & 0.923 & $[9.021, 11.985]$ & 1.000 & $<0.001$ \\
+None & Shift & 200 & 4.310 & 2.270 & $[1.684, 2.427]$ & 1.000 & $<0.001$ \\
+None & Dilation & 200 & 24.034 & 4.624 & $[17.685, 21.234]$ & 1.000 & $<0.001$ \\
+None & Erosion & 200 & 22.225 & 4.641 & $[15.636, 19.565]$ & 1.000 & $<0.001$ \\
+None & Endpoint shift & 200 & 7.468 & 7.468 & $[0.000, 0.000]$ & 0.000 & 1.000 \\
+\midrule
+Wide & Translation & 200 & 0.000 & 0.000 & $[0.000, 0.000]$ & 0.000 & 1.000 \\
+Wide & Rotation & 180 & 5.395 & 12.019 & $[6.344, 6.908]$ & 1.000 & $<0.001$ \\
+Wide & Scale up & 170 & 13.653 & 14.107 & $[0.377, 0.533]$ & 0.841 & $<0.001$ \\
+Wide & Scale down & 200 & 16.356 & 16.861 & $[0.439, 0.571]$ & 0.919 & $<0.001$ \\
+Wide & Compound & 156 & 8.143 & 22.951 & $[14.336, 15.312]$ & 1.000 & $<0.001$ \\
+Wide & Deletion & 200 & 19.757 & 20.231 & $[-0.639, -0.317]$ & $-0.696$ & $<0.001$ \\
+Wide & Addition & 200 & 11.398 & 11.560 & $[-0.280, -0.054]$ & $-0.407$ & 0.005 \\
+Wide & Shift & 200 & 4.310 & 4.302 & $[-0.006, 0.024]$ & 0.444 & 0.263 \\
+Wide & Dilation & 200 & 24.034 & 24.605 & $[-0.751, -0.410]$ & $-0.623$ & $<0.001$ \\
+Wide & Erosion & 200 & 22.225 & 22.730 & $[-0.682, -0.341]$ & $-0.577$ & $<0.001$ \\
+Wide & Endpoint shift & 200 & 7.468 & 7.468 & $[0.000, 0.000]$ & 0.000 & 1.000 \\
 \bottomrule
-\end{tabular}%
-}
-\end{center}
+\end{tabular*}
+\end{minipage}\end{center}

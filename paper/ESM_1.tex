@@ -3,8 +3,13 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{xurl}
+\newcommand{\asds}{\mathrm{ASDS}}
+\newcommand{\sheading}[1]{\par\medskip\noindent\textbf{#1}\par\nobreak\smallskip}
+\newcommand{\panelcaption}[2]{\par\smallskip\noindent{\footnotesize\textbf{Fig. S#1.} #2\par}}
 
 \begin{document}
+\raggedbottom
 
 \begin{center}
 {\Large\bfseries Online Resource 1\par}
@@ -27,47 +32,544 @@ Journal: \textit{International Journal on Document Analysis and Recognition
 \setcounter{table}{0}
 \renewcommand{\thetable}{S\arabic{table}}
 
-\noindent This Online Resource contains the full controlled-perturbation statistics
-(Table~S1), the perturbation-level alignment ablation (Table~S2), the
-inactive-channel audit (Table~S3), the cross-reference test (Table~S4), the
-ASDS candidate search (Note~S5), and the integrity hashes of the frozen
-artifacts (Note~S6). All
-values are computed from the same frozen artifacts as the main text.
 
-\input{tables/supplementary_controlled_perturbation_full}
-\input{tables/supplementary_alignment_ablation_breakdown}
-\input{tables/supplementary_inactive_channels}
-\input{tables/supplementary_cross_reference}
+\noindent This resource documents the construction of the targets, the
+external label mapping, the original and auxiliary training procedures,
+registration controls, the human comparison and the localization tests.
+The final note identifies the archived input files.
 
-\section*{Note S5: ASDS candidate search}
+\section*{Note S1. Acquisition and quality control}
 
-The aligned spatial-distribution similarity (ASDS) was developed after the
-original 150-pair ratings were available, and those ratings served as its
-development set. Three fixed distribution families were considered: polar
-occupancy, \(3\times3\) grid occupancy, and projection profiles. Component
-weights were evaluated on a coarse non-negative simplex with step 0.025
-against the three-rater mean. The full-grid apparent optimum is
-\((w_g,w_p,w_{\mathrm{proj}})=(0.225,0.700,0.075)\) with Spearman
-\(\rho=0.557\). Rather than retain the sample-specific secondary weights, the
-search-selected polar weight was kept and the remaining 0.30 was split
-equally, giving the frozen specification \((0.15,0.70,0.15)\) with
-\(\rho=0.556\). Five-fold internal validation groups pairs by character
-identity, selects the weights of each fold on the other characters only, and
-yields the character-grouped out-of-fold estimate \(\rho=0.540\) reported in
-the main text. The individual components reach \(\rho=0.547\) (polar),
-\(0.447\) (grid), and \(0.445\) (projection). All of these are development or
-internal-validation results on one retrospective cohort; none is an external
-or prospective confirmation. The search grid and its selected optimum are recorded in the frozen
-development report so that post-rating researcher degrees of freedom remain
-visible.
+The available collector can export a character and each stroke from
+the same paths (\path{stroke_collector/lib/main.dart}, functions
+\path{_exportAllImage} and \path{StrokePainter.paint}). It places
+markers at zero-based indices \(L-7\) and \(\lfloor L/2\rfloor\)
+of an outline of length \(L\). This code entered the archive in
+July 2025. Some isolated rasters and masks, including those for
+sample 0/0, were committed in May. A code version alone cannot
+establish which procedure produced an earlier image.
+
+The archived preprocessing script detects red components and renders
+green markers at their centres. On the isolated JPEGs we repeated
+the OpenCV HSV test with inclusive bounds \((40,40,40)\) and
+\((80,255,255)\) and united the detections within a glyph.
+All 840 marker masks matched exactly. Of 5,174 isolated strokes in
+the QC cohort, 4,690 have two eight-connected green components,
+289 have one, six have none and 189 have more than two. Component
+counts can reflect merging or fragmentation. They do not establish
+the number of actual pen contacts.
+
+The original acquisition archive contains 894 image directories. We
+checked that each of the 840 complete six-channel arrays equals the stack
+of the six separate binary arrays. For the 54 samples without complete
+targets, no direction assignment was inferred. QC compares thresholded
+ink with the recorded union using an IoU floor of 0.80. It then keeps
+one canonical member per identical image-and-mask group. These rules
+exclude 12 mismatches and 59 duplicate copies from 55 groups. No exact
+duplicate group crosses a split. This audit cannot detect a writer
+appearing under different indices.
+
+All 840 stored mask-content digests and all QC decisions reproduced.
+Two JPEG decodes (37/10 and its duplicate 37/11) had pixel digests
+different from the recorded ones despite a matching archive digest.
+The two files have identical bytes, still form a duplicate group and
+retain the same QC decision. Neither occurs in the rated cohort. The
+769 retained images contain 631,106 pixels with at least two family
+labels, including 9,085 with at least three. The largest multiplicity is
+four. Of 175,950 marker pixels, 132 are outside the family union.
 
 \clearpage
-\section*{Note S6: integrity hashes of frozen artifacts}
+\noindent\makebox[\linewidth][c]{\includegraphics[width=0.89\linewidth]{figures/revision/figure3_dataset_overview.pdf}}
+\panelcaption{1}{Project screening, one retained example per identity and the
+seven same-character pairs available in the two Calli-Tongji categories.
+The external pairs illustrate cross-style variation. Source: Tongji
+University, Ye Chen's Team and Yiguan Shufa, Calli-Tongji open subset,
+CC~BY-NC~4.0. The external rows are based on model-derived reference masks.}
 
-The following SHA-256 values identify the frozen contracts and result files
-from which the manuscript values are computed. The digests were computed on
-the original files with CRLF line endings; a text file checked out with LF
-line endings must be re-encoded to CRLF before its digest is compared.
+\section*{Note S2. External stroke categories}
+
+We use the official CCSE test images and COCO annotations of Liu et al.
+(\url{https://github.com/lizhaoliu-Lec/CCSE}). We decode polygons and run-length masks at native size and unite them within families. The mapping follows the source legend and was fixed before transfer inference. Character-specific assignments can differ.
+
+\begin{center}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Mapping from the 25 CCSE category
+identifiers to the family outputs. The final row contains all remaining
+compound forms.\par\smallskip
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Family & Examples & CCSE identifiers \\
+\midrule
+1 & Vertical, vertical lift, curved hook & 1, 19, 24, 25 \\
+2 & Left-falling and rising & 3, 4 \\
+3 & Horizontal & 8 \\
+4 & Right-falling, dot, oblique hook & 2, 7, 18 \\
+5 & Compound & 5, 6, 9--17, 20--23 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Category 16 combines a horizontal-left-falling stroke with a horizontal
+hook. The first sensitivity analysis ignores pixels covered by this
+category. The second evaluates only four families, ignoring all pixels
+covered by strokes outside IDs 8, 19, 4 and 2. Background pixels remain eligible for false positives.
+
+\clearpage
+\section*{Note S3. Parser training and audit}
+
+\sheading{Original models}
+We verified each of the 18 test records against the per-seed table,
+validation calibration file and split digests. The original test
+predictions and training checkpoints for these runs are not all
+distributed. The audit checks the stored evaluations. The new
+cross-fitting experiment trains separate models from scratch.
+
+The U-Net uses 32 base channels. DeepLabV3+ initializes the ResNet-50
+encoder from ImageNet-1K and trains its new atrous spatial pyramid,
+decoder and prediction head. SegFormer-B2 loads compatible weights
+from \path{nvidia/segformer-b2-finetuned-ade-512-512} and replaces the
+150-class head. All parameters are trainable. The seeds are 20260811,
+314159 and 271828. The standard split holds out indices 18--20 per
+character. The six disjoint test IDs are 6, 11, 20, 23, 31 and 34.
+
+Images are resized to 512 pixels and normalized with ImageNet statistics.
+Masks use nearest-neighbour interpolation. Augmentation uses translation
+up to 12 pixels, scale 0.9--1.1, brightness 0.85--1.15, contrast
+0.9--1.1 and Gaussian blur with probability 0.15. The optimizer is
+AdamW with weight decay 0.01, gradient clipping at 1.0, mixed precision,
+three warm-up epochs, cosine decay to \(10^{-6}\) and a 120-epoch
+limit with patience 15. U-Net uses batch size 8 and learning rate
+\(3\times10^{-4}\). The other models use batches of four. The
+encoder/decoder rates are \(10^{-4}/10^{-3}\) for DeepLabV3+ and
+\(3\times10^{-5}/3\times10^{-4}\) for SegFormer-B2.
+
+Direction BCE positive weights are estimated from up to 200 training
+images and capped at 100. The boundary loss sums BCE and soft Dice
+loss on the difference between dilation and erosion. Per-channel
+thresholds maximize validation Dice on the grid 0.10 to 0.90 in steps
+of 0.05. The final grid point is selected for 44 of 45 family thresholds
+on the standard split and 26 of 45 on the disjoint split. No further
+threshold search was made using the test data.
+
+\input{tables/supplementary_families}
+
+\clearpage
+\sheading{Auxiliary character folds}
+The first eight hexadecimal digits of the SHA-256 digest of
+\path{spatial-score-development-group-cv-v1:} followed by the decimal
+identity, interpreted as an integer modulo five, give the fold. The
+fold sizes are 172, 142, 139, 183 and 133 glyphs. Every member of a
+pair is evaluated by models trained on the other four folds. The
+auxiliary training routine reads the QC identity list and the images
+and targets only. The ASDS weight fits use ratings separately.
+
+The auxiliary U-Net has one input channel (one minus scaled grayscale),
+16 base channels and four pooling levels. We resize images bilinearly
+and labels by nearest neighbour to \(160\times160\). We jointly augment
+the two with isotropic scale 0.90--1.10 and affine translation up to
+four input pixels per axis. AdamW uses batch size eight, weight decay
+0.01, clipping at 1.0 and cosine decay from 0.002 to 0.00002 over
+40 epochs. There is no early stopping or test calibration. All sigmoid
+thresholds are 0.5. The overlapping head uses the main-text loss with
+unit BCE weights. The exclusive variant adds a fixed zero background
+logit and uses categorical cross entropy against the normalized positive
+labels or background. It retains Dice and boundary supervision and a
+separate endpoint output. The no-endpoint variant removes all loss terms
+on that channel, including its boundary term. The no-boundary variant
+removes only the last term of Eq.~(1) of the article.
+
+We compute pixel-pooled ratios for each seed across its five held-out
+folds, then average over seeds. Character resampling retains all five-bit
+masks of an identity together across seeds. The single-label decoding
+control keeps the largest active logit where at least one channel fires.
+It shares the overlapping model's union by construction. For the human
+comparison we use a two-of-three vote per channel and restore the binary
+prediction by nearest neighbour to the original 500-pixel canvas.
+
+\sheading{Matching the annotation budgets}
+For each seed, we sort the training samples of a character by SHA-256
+of the string \path{budget-v1|seed|sample_id}, substituting the decimal
+seed and the original slash-separated identifier. We keep the first
+one or the first four. The sets are nested. In each epoch the one-image
+condition supplies the same example four times, with separate random
+augmentation draws. The four-image condition supplies each once.
+The position of each character within every shuffled batch and the
+draws applied there are identical. Each fold has 30--33 training
+characters, giving 30--33 or 120--132 unique training examples.
+The full auxiliary model uses more updates than either limited budget.
+
+\clearpage
+\sheading{Transfer model}
+The B2 v1 checkpoint was trained on the pre-QC standard split, with 600
+training, 120 validation and 120 test samples. All its test samples survive QC.
+No image or six-channel mask digest is shared between the pre-QC
+training and test partitions. The training partition contains 70 images
+that QC later excluded. Its family thresholds, in channel order, are approximately
+0.911, 0.871, 0.911, 0.931 and 0.931. The endpoint threshold is 0.258.
+All transfers use the unchanged full-precision thresholds in
+\path{configs/segformer_b2_v1_delivery.yaml}. Neither CCSE dataset
+enters training, model selection or threshold calibration.
+
+CCSE-HW has no empty masks. In CCSE-Kai, 735 run-length records
+flagged as crowds contain only background. A further 42 polygons
+rasterize to zero area (28 horizontal and 14 vertical). These affect
+498 images in total. We neither draw replacement labels nor count
+these records as removable strokes. Missing polygons can penalize
+a correct prediction. We repeat the analysis on the 439 images
+without an empty record. Six of the 937 CCSE-Kai identities are
+present in the project corpus. CCSE-HW does not supply character
+names in the test metadata. No test image from either source has
+an identical padded grayscale raster in the project corpus.
+
+\clearpage
+\section*{Note S4. Registration and mask interventions}
+
+Each of the 200 cached masks contributes 42 attempted perturbations. A
+stable hash selects the target family and breaks geometric ties. The
+translation rule favours the side with the largest margin. We report
+all the levels used in the source code.
+
+\begin{center}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Intervention levels on the 512-pixel
+reference canvas. Fractions refer to the selected family.\par\smallskip
+\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Intervention & Levels \\
+\midrule
+Translation or fragment shift & 4, 8, 12, 16 pixels \\
+Rotation & \(0.5^\circ,1.5^\circ,2.5^\circ\) \\
+Enlargement or reduction & 2.5, 7.5, 12.5, 17.5\% \\
+Compound scale & 1.0375, 1.0875, 1.1375 \\
+Compound rotation & \(0.75^\circ,1.75^\circ,2.75^\circ\) \\
+Compound translation & 5, 10, 15 pixels \\
+Deletion or added fragment & 5, 10, 20, 30\% \\
+Dilation radius & 1, 2, 4, 6 pixels \\
+Erosion radius & 1, 2, 3, 4 pixels \\
+Endpoint-only shift & 2, 4, 8, 12 pixels \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The three compound rows are applied together at corresponding levels.
+A terminal fragment is an extreme portion of a family along its dominant
+geometric axis. The operator need not identify the physical end of an
+individual stroke. Deletion also removes nearby endpoint markers.
+Morphological changes use square kernels. Rotation and scaling act on
+the cached masks directly. They do not measure the response of a parser
+to a changed image.
+
+\input{tables/supplementary_controlled_perturbation_full}
+\clearpage
+\input{tables/supplementary_alignment_ablation_breakdown}
+
+For the original protocol the clipping screen uses a transformed
+bounding box expanded by half a pixel and checks pixel loss on integer
+translations. A sensitivity analysis replays each retained scale,
+rotation and translation on a larger canvas, checking the foreground
+after each operation. The complete-case comparison keeps only references
+eligible and free of observed raster loss at every level of the given
+transform. Reference-level resampling keeps observations from one
+reference together. The point estimates weight valid observations.
+Signed-rank statistics use one average paired difference per reference.
+The individual perturbation comparisons are descriptive. Enlarging
+the grid preserves all 63 original candidates and the original winner
+on a tie. The 53 additional winners occur on 30 deletions, 14 dilations
+and nine erosions.
+
+\input{tables/supplementary_inactive_channels}
+\clearpage
+\input{tables/supplementary_holm}
+\input{tables/supplementary_clipping}
+
+The production and coverage scores agree on every self-comparison.
+Including those 200 zero differences in the correction summary gives
+a mean reduction of 0.289 over 7,804 rows. The main text excludes
+self-comparisons and uses the 7,604 valid interventions throughout.
+
+\input{tables/supplementary_cross_reference}
+
+The cross-reference check permits no self-pairs. Only seven of the
+193 distinct characters have a second reference. The 50 different-character
+pairs were selected without inspecting scores. Resampling the observed
+pairs does not quantify the uncertainty of transfer to another library.
+
+\clearpage
+\sheading{HCSU galleries}
+
+We use HCSU version 1.1 by Yao, Liu and Ye, released under
+\href{https://creativecommons.org/licenses/by-nc/4.0/}{CC~BY-NC~4.0}.
+Only the 3,780 Tie and 3,240 Bei entries are considered. The
+\href{https://huggingface.co/datasets/Tongji209/HCSU}{data release}
+provides the calligrapher and script. We require the same character
+in the filename and in the normalized metadata field across the two
+media. This avoids merging distinct written forms on the basis of a
+common normalized label. We exclude Ouyang Xun and Wang Xizhi and
+remove matches to project or Calli-Tongji character names in either
+field. Each selected raster is converted to grayscale, resized and
+padded as in the transfer test. All 278 padded rasters are distinct.
+
+For each manuscript author and script we count shared identities with
+each different rubbing author and script. We process these pairs in
+descending order of shared count, using lexicographic order for ties.
+We retain two unused authors if at least two common unused identities
+remain, then remove both authors and those identities from further
+consideration. This selection favours authors with many shared
+characters. It uses no similarity score. The resulting 22 galleries
+contain 2 to 10 characters each. Each query is matched against every
+reference in the corresponding gallery. There are 139 genuine and
+840 non-matching comparisons. In this auxiliary test the gallery
+contains only one correct reference.
+
+A tie for first place among \(k\) references counts as \(1/k\) if the
+correct reference is among them. The chance of first place for a random
+ranking depends on gallery size. We average each measure over queries
+within a gallery, then equally across galleries. We draw 22 whole
+calligrapher pairs with replacement per bootstrap replicate, retaining
+all comparisons for a pair. The labels evaluate character identity
+only. No HCSU style descriptions or human similarity scores enter the
+analysis.
+
+\clearpage
+\section*{Note S5. Human comparisons and scalar controls}
+
+\sheading{Selection and agreement}
+Fixed candidate/reference roles were assigned before rating. The original
+procedure orders instances by a stable hash, constructs ten pairs per
+identity while limiting reuse and selects three or four within-character
+score ranks. The selection seed is 20260812. Replaying this procedure
+reproduces all 150 identifiers and production scores. Among the 280
+unique instances, 260 appear once and 20 twice. Sixty-nine pairs contain
+two pre-QC training glyphs, 60 contain one, and 21 contain none.
+Of the final 21, seven are validation-only, thirteen combine validation
+and test images, and one contains two test images.
+
+The scale runs from 1 (major component, proportion or placement
+differences) through 3 (corresponding overall layout with several clear
+differences) to 5 (close agreement throughout). Raters saw the candidate
+on the left and the reference on the right. The 45 repeat judgments
+are excluded from correlation and inter-rater calculations.
+
+\input{tables/rater_reliability}
+
+\sheading{Weight search and precision}
+The full grid maximum was \(\rho=0.557\). We held the polar weight at
+0.70 and divided the rest equally for the retrospective ASDS. The
+five-fold estimate re-optimizes all three weights in each training fold.
+On ties the original algorithm prefers weights closest in absolute
+distance to the frozen vector, then larger polar, grid and projection
+weights in order. Thus the tie rule also reflects the development process.
+
+Within each of 10,000 bootstrap draws we sample 40 character clusters
+with replacement. All rows for a repeated character receive the same
+integer multiplicity. We recompute average ranks including ties, refit
+the weights in each training fold and apply them to the withheld rows.
+The pooled Spearman estimate is computed after restoring multiplicities.
+Intervals for other scores hold their definitions fixed. Concordance
+and the 130-pair sensitivity analysis use the stored out-of-fold
+predictions. The sensitivity subset is a maximum collection of disjoint
+pairs within each identity. A deterministic hash chooses among equally
+large collections without consulting ratings or scores.
+
+\clearpage
+\input{tables/supplementary_scalar}
+
+For contour comparisons, we subtract the binary erosion of each mask
+and compute Euclidean distances to the opposite contour in both
+directions. Chamfer distance averages the two directed means. HD95
+takes the larger directed 95th percentile. We negate both distances.
+The HOG baseline uses nine bins, 25-pixel cells, \(2\times2\) blocks,
+L2-Hys normalization and cosine similarity. SSIM compares binary
+silhouettes using a unit data range and the default seven-pixel window.
+All use the direct-ink registration unless otherwise specified.
+
+\clearpage
+\input{tables/supplementary_contrasts}
+
+The new analyses use one common bootstrap seed (20261225). Minor changes
+from previously tabulated fixed-prediction intervals result from the
+random draws. The much larger change in the interval for held-out
+weights reflects refitting. The 95\% intervals for contrasts across
+components and baselines are exploratory. No equivalence test was planned.
+
+\sheading{Generic visual features}
+We pass the same thresholded images through the frozen
+\path{facebook/dinov2-small} encoder, version
+\path{ed25f3a31f01632728cabb09d1542f84ab7b0056}. The primary variant
+resizes the full square to 224 pixels with bicubic interpolation,
+duplicates grayscale into three channels and uses ImageNet normalization.
+We report the last-layer class-token cosine and the mean cosine of the
+256 spatially corresponding token pairs. The crop sensitivity follows
+the model card's 256-pixel resize and 224-pixel centre crop. We do not
+tune the encoder or choose a layer on the ratings.
+
+\input{tables/supplementary_visual}
+
+\clearpage
+\sheading{Sensitivity to the selection frame}
+The highest and lowest production scores among the ten candidates per
+character define the extremes. The remaining selected pairs form the
+interior stratum. Both strata contain all 40 identities. We draw the
+same identities and multiplicities for both strata in each replicate.
+Conditioning on the original selection score restricts its range in the
+interior. These are descriptive checks on the rated sample.
+
+\input{tables/supplementary_range}
+\input{tables/supplementary_weights}
+
+The full set of 861 candidates contains many near-ties in the induced
+rank order. Across resamples, even the polar weight can move across
+most of its feasible range. The fitted weights should not be read as
+measures of the perceptual importance of each component.
+
+\clearpage
+\section*{Note S6. Location and attribution}
+
+\sheading{Original rules}
+The structured findings are determined before any language realization.
+The four triggers use normalized centroid offset, absolute log area
+ratio, one minus endpoint-proxy F1 and one minus the worst family Dice.
+The respective low thresholds are 0.02, 0.08, 0.10 and 0.08. Severity
+and priority determine rank. The local proposal identifies the largest
+signed difference count over families and cells. Rotation and compound
+transforms have no required type. Translation requires a position
+finding, scale a size finding, endpoint shift an endpoint finding,
+and the five family edits a local direction finding.
+
+\input{tables/supplementary_diagnostics}
+
+For a truth set \(G\) of \(k\) cells, an independent uniform single
+cell hits with probability \(k/9\). Its expected set IoU is \(1/9\).
+Predicting the full grid also gives IoU \(k/9\). Empty proposals score
+zero against nonempty truth. A fragment shift can generate both missing
+and extra ink and therefore has no unique sign.
+
+Each reference category supplies 2,000 local interventions. The
+original mean cell-set IoU is 0.261 for the regular-script group and
+0.276 for the running-script group. A comparison of these two groups
+cannot separate calligrapher from script.
+
+\sheading{Extent and exact-set failures}
+\input{tables/supplementary_extent}
+
+With forced visible proposals under the refined fit, IoU is
+0.717, 0.799 and 0.855 at 80\%, 90\% and 95\% mass, respectively.
+The 90\% setting was retained throughout. Cell-set IoU increases
+as small outlying regions receive more coverage under this rule.
+We score a silent original trigger as an empty prediction in the
+separate gated comparison.
+
+The fixed-order audit assigns the first applicable category. Among
+3,565 failures there were 718 with no local proposal, 876 attributed
+to the wrong family, 38 to the wrong sign, 1,922 to multi-cell or
+boundary-spanning truth and 11 to a residual shift. These counts depend on the order of the checks. They are not marginal error rates. In particular,
+a correct cell alone can be accompanied by an incorrect family.
+
+\sheading{Exploratory test with placement-only controls}
+After observing the effect of mixed transformations on the 120 project
+test glyphs, we evaluated a rule that may withhold a local proposal.
+The discrepancy statistic is one minus the aligned ink IoU. For each
+test character we set the cutoff at the nearest-rank 95th percentile
+of this statistic on the 117 placement-only controls from the other 39
+characters. We score both the edited and control images for the held-out
+character, issuing a proposal only above the cutoff. We never use edited
+images to fit the threshold. We repeat this calculation for each
+alignment policy and refit the thresholds in each bootstrap draw.
+The threshold-free area under the receiver operating characteristic
+curve (AUROC) compares all edited residuals against all control
+residuals, with half credit for ties.
+
+\input{tables/supplementary_withholding}
+
+The low false alarm fraction is partly imposed by the calibration
+quantile and shared controls across folds. This exploratory test does
+not estimate the false alarm rate on ordinary writing.
+
+\clearpage
+\sheading{Image-level deletion}
+We select one eligible stroke by a deterministic hash of image and
+stroke IDs. At native resolution, a pixel is eligible for removal only
+if it is ink, belongs to the selected stroke alone and carries that
+single family in the stored stack. Project stroke tiles use the original
+RGB rule (any component below 240). If no foreground would remain, the
+stroke is ineligible. The full and edited images are resized bilinearly
+to a 448-pixel long side and centred on white 512-pixel canvases.
+The edited image is shifted by 12 pixels along a hash-selected
+signed axis. No foreground can wrap at this margin. Pixel truth is the
+thresholded difference after resizing and before translation, transported
+to the edited frame.
+
+For the mixed stress check we add off-grid scale (0.975 or 1.025) and
+rotation (a signed 1.5 degrees) before translation. We use bilinear image
+interpolation and a matched control transformed without a deletion. The
+observed support is compared with the difference between edited and
+control images, both in the candidate frame. This check was added after
+pilot trials in which translation alone was recovered exactly.
+
+A single direct-ink transform is shared across methods. We compare
+the symmetric difference of thresholded silhouettes with the true
+visible deletion. The support vector machine is trained on 3,535
+exclusive supports obtained from the 530 QC training glyphs. Its
+descriptor comprises HOG (32-pixel square crop with 28-pixel content,
+nine orientations, 8-pixel cells, \(2\times2\) blocks), area, bounding-box
+geometry, centroid and second moments. Features are standardized on the
+training set. The classifier uses a radial basis kernel, \(C=10\),
+inverse-frequency class weights and the library's variance-based kernel
+scale. It receives only the observed residual at test time. The
+channel-only baseline chooses the family with the largest pixelwise
+symmetric difference between predictions. Lack of a supported family
+counts as an error.
+
+Two additional controls read the same aligned raster pair. An orientation
+rule chooses the closest of four undirected axes to the first principal
+axis of the residual. When the larger eigenvalue of its scatter matrix
+is at most twice the smaller, we assign the compound family. A second
+rule aggregates the local moment predictions specified below over the
+signed residual. This control has access to neighbouring strokes in
+the original ink. Neither rule receives predicted family masks.
+
+\sheading{Natural comparisons}
+All three unordered pairs of each standard-test character enter the
+evaluation with hash-fixed roles. We compare normalized mass in
+\(2\times9\times6\) bins. The axes are sign, cell and five families
+plus unassigned mass. A spatial baseline distributes a cell's observed
+change according to family proportions at that location in the QC
+training set. A second baseline uses 64 extremely randomized regression
+trees with depth at most 24 and at least five observations per leaf.
+Training uses 128 foreground pixels per training glyph. Features are
+normalized position and the local density, centroid and second moments
+in windows of radii 4, 12 and 36. Targets share each training pixel
+equally among its recorded families. The comparison includes an
+ablation that assigns full credit to every active family at an
+intersection. The alternate full target counts each changed family
+individually, including changes inside common ink.
+
+\clearpage
+\sheading{Attribution on held-out characters}
+The follow-up analysis uses these same roles, transforms and target
+pixels with each auxiliary model trained on other characters. We restore
+its masks to the original 500-pixel canvas and apply the same padding
+and resizing as for the targets. In addition to histogram intersection
+on the pooled cells, we compare the predicted and recorded six-bin
+shares at each visible changed pixel. We average the intersection of
+these two unit-mass vectors over all such pixels and separately over
+pixels with two or more recorded families. We pool pixel counts before
+division. At a true crossing with \(k\) families a single-label
+estimate cannot receive more than \(1/k\) credit. The all-pixel average
+describes how much this constraint matters beyond the crossings.
+
+\clearpage
+\section*{Note S7. Input versions and traceability}
+
+
+The following SHA-256 values identify inputs to the original study.
+Text files can have different line endings across platforms. The supplied verifier
+accepts the archived line endings or their normalized representation.
+The reference cache is a model output. The original blinded pairing
+file is identified for provenance and is not distributed with individual
+returns.
 
 \begin{center}
 \footnotesize
@@ -102,5 +604,17 @@ Direct-ink ASDS report & \texttt{44403497fd4980c834946b761b8352a1} \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+
+The acquisition commit is \path{7cffa3fbb29c5cbea8c9f7f3e485614b9ba77e49}.
+The B2 checkpoint is tracked through Git LFS. The public analysis directory
+\path{artifacts/paper_ijdar/revision} contains aggregate measurements
+and resampling inputs. Exact CCSE archive SHA-256 values and the
+direction mapping are in \path{src/onestroke_model/revision/transfer.py}.
+HCSU Tie and Bei use Hugging Face snapshot
+\path{77b5185a2b1405beea27ba1bc424b06787241bd8}. The input digests
+and selection algorithm are in
+\path{src/onestroke_model/revision/historical_galleries.py}.
+The reproducibility guide describes all derived measurements.
 
 \end{document}

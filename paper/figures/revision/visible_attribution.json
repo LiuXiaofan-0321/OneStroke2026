@@ -1,0 +1,39 @@
+{
+  "sample": "33/18",
+  "reason": "same first crossing case as archived qualitative panel",
+  "source_sha256": "7be49a9ce596efdde194841404cb0ed1e3a7855507c850833f1b316ef76491b6",
+  "checkpoint": "64df27aafc0eeecc07c0ac52c6ff00eef6b290ae7baf964cd5cf786262f395ce",
+  "edit": {
+    "stroke": 8,
+    "family": 2,
+    "category": 0,
+    "dx": 12,
+    "dy": 0
+  },
+  "old": {
+    "scale": 1.0,
+    "degrees": -3.0,
+    "dx": 20,
+    "dy": -14
+  },
+  "refined": {
+    "scale": 1.0,
+    "degrees": 0.0,
+    "dx": 12,
+    "dy": 0
+  },
+  "pixel_iou": [
+    0.030313502838805233,
+    1.0
+  ],
+  "share_including_unassigned": [
+    0.0,
+    0.9449013157894737,
+    0.0,
+    0.0,
+    0.0,
+    0.055098684210526314
+  ],
+  "winner": 2,
+  "rendering": "Native test canvases and categorical overlap overlays. Bars display unrounded mass. Labels round percentages independently."
+}

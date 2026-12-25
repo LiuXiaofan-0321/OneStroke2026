@@ -1,18 +1,16 @@
-\begin{center}
+\begin{center}\begin{minipage}{\linewidth}
 \refstepcounter{table}
-\noindent\textbf{Table \thetable:} Inactive direction channels among the 200
-cached references. A channel is inactive when the reference contains no pixel
-of that direction family; both-empty channels receive Dice 1 under the frozen
-production convention.\par
-\label{tab:inactive}
-\vspace{0.5em}
-\begin{tabular}{rrr}
+\noindent\textbf{Table \thetable.} Inactive families among 200 cached references. Inactive means that the reference contains no pixel of that family. The original scoring rule gives Dice 1 to two empty masks.\par\smallskip
+\label{tab:supplementary-inactive-channels}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
 \toprule
-Inactive channels & References & Fraction \\
+Inactive families & References & Fraction \\
 \midrule
 0 & 159 & 0.795 \\
 1 & 36 & 0.180 \\
 2 & 5 & 0.025 \\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{tabular*}
+\end{minipage}\end{center}

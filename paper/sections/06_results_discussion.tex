@@ -1,272 +1,283 @@
-\section{Results and Discussion by Research Question}
+\section{Results}
 \label{sec:results}
 
-Results are organized by research question. All reported values come from
-frozen experiment artifacts; Online Resource~1, Note~S6, lists the integrity
-hashes of those included in the code release.
-
-\subsection{RQ1 (representation and generalization)}
+\subsection{RQ1. Parsing on new instances and identities}
 \label{sec:rq1}
 
-RQ1 is answered by the 18 formal runs of Sect.~\ref{sec:setup-parser} on
-the standard and character-disjoint splits (Table~\ref{tab:segmentation})
-and by the qualitative comparison of
-Fig.~\ref{fig:segmentation-qualitative}.
+Table~\ref{tab:segmentation-results} summarizes the original comparison.
+DeepLabV3+ has the highest mean family Dice on the standard split
+(0.9630), followed by SegFormer-B2 (0.9581). The order reverses on
+the six held-out characters. SegFormer-B2 reaches 0.8866, with a range
+of 0.8857--0.8872 across seeds. DeepLabV3+ reaches 0.8664
+(0.8585--0.8767). The gap between protocols is 7.15--9.66 Dice
+percentage points across architectures. These protocols also differ in
+test characters and training examples. The gap cannot be attributed
+solely to the removal of familiar identities.
 
 \input{tables/segmentation_results}
 
-On the standard split, DeepLabV3+ obtains the highest direction Macro Dice
-(\(0.9630\pm0.0006\)), Macro IoU (\(0.9287\pm0.0012\)), and Boundary F1
-(\(0.8443\pm0.0028\)). U-Net is weaker on direction and boundary
-metrics yet gives the best strict endpoint F1 (\(0.7562\pm0.0038\)). Dense
-direction segmentation and sparse endpoint localization therefore favour
-different model configurations.
+U-Net yields the highest strict endpoint-proxy F1 under both protocols.
+Tolerating localization error changes the comparison. On the
+character-disjoint test set, three-pixel F1 reaches 0.885 for
+DeepLabV3+, 0.880 for U-Net and 0.876 for SegFormer-B2. Seventy of
+the 90 family thresholds in the 18 runs reach the top of the validation
+grid (0.90). The comparisons therefore apply to the tested calibration
+range. Figure~\ref{fig:segmentation-qualitative} illustrates both an
+intersection and errors on a held-out character.
 
-
-
-All models degrade when character identities are held out
-(Table~\ref{tab:segmentation}, bottom). SegFormer-B2
-gives the strongest character-disjoint direction result: Macro Dice
-\(0.8866\pm0.0008\), Macro IoU \(0.7977\pm0.0013\), and Boundary F1
-\(0.6851\pm0.0046\). Its Macro-Dice decrease from the standard split is 7.150
-percentage points, versus 9.664 for DeepLabV3+ and 9.360 for U-Net.
-DeepLabV3+ remains second for direction overlap, and U-Net retains the
-highest strict endpoint F1 (\(0.6972\pm0.0045\)). Near-saturated in-corpus
-overlap thus does not imply transfer to unseen character structures, and the
-best-performing configuration on held-out identities differs from the
-standard-split leader. These comparisons include the initialization and
-training choices of Sect.~\ref{sec:setup-parser}, rather than isolating
-architecture alone.
-
-\begin{figure*}[!t]
+\begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/redrawn/figure4_segmentation_qualitative.pdf}
-  \caption{Frozen qualitative comparison for seed 20260811 on a
-  multi-channel crossing, an endpoint-rich case, and a held-out character
-  (samples are identified as identity/sample index).
-  The first two rows use standard-split models and the third uses
-  character-disjoint models. Call-outs are identical across columns: the
-  circle in (a) marks a crossing where every model emits two labels, the box
-  in (b) two short strokes whose endpoints every model keeps, and the boxes
-  in (c) black smears and swapped labels on the held-out identity. Values
-  under (c) are the dataset-level character-disjoint Macro Dice of
-  Table~\ref{tab:segmentation}. Colours follow
-  Fig.~\ref{fig:channel-definition}; thresholds are validation-calibrated.}
+  \caption{Recorded masks and predictions for seed 20260811. Rows
+  (a) and (b) use the standard split. Row (c) uses models trained
+  without the character shown. Black indicates simultaneous family
+  labels and cyan marks the endpoint proxy. The scores in row (c)
+  describe the full character-disjoint test set.}
   \label{fig:segmentation-qualitative}
 \end{figure*}
 
-Figure~\ref{fig:segmentation-qualitative} makes the output contract
-visible: at the crossing in the first row every model emits overlapping
-labels rather than choosing one family, and the third row shows the errors
-characteristic of an identity absent from training.
-
-\medskip
-\noindent\textbf{Answer to RQ1.}
-The best model configuration depends on the target and split:
-DeepLabV3+ leads in-corpus direction parsing, SegFormer-B2 unseen-character
-direction parsing, and U-Net strict endpoint localization. Holding out
-identities costs 7.150--9.664 Macro-Dice points. Crossing agreement is shown
-qualitatively, not measured separately; character-disjoint testing measures
-transfer within one acquisition source, not to unseen writers.
-
-\subsection{RQ2 (registration and score behaviour)}
+\subsection{RQ2. Registration controls}
 \label{sec:rq2}
 
-RQ2 is answered by the controlled-perturbation summary
-(Table~\ref{tab:controlled}), the paired alignment ablation
-(Table~\ref{tab:alignment}, Fig.~\ref{fig:alignment-ablation}), the inactive-channel audit, and the cross-reference test (Online Resource~1,
-Table~S4) described in Sect.~\ref{sec:setup-registration}.
+Of 8,400 perturbations, the original protocol retained 7,604. It
+excluded 80 rotations, 392 enlargements and 324 compound transforms
+for clipping risk. Translation alone produced no residual penalty under
+the original search. Mean losses for retained rotations, enlargements
+and reductions were 5.395, 13.653 and 16.356 points, respectively.
+The apparent tolerance of a large compound transform is particularly
+sensitive to selection. Only 29 of 200 references passed the original
+screen at the highest level.
 
-\input{tables/controlled_perturbation}
+Replaying the global transformations on an enlarged canvas found no
+foreground lost to cropping in the retained cases. Only 28 references
+passed the screen at every level of every global transform. On their
+504 observations the original mean loss was 8.173, compared with
+40.614 without registration. This check addresses clipping on retained
+images. It cannot recover the response of the excluded images.
 
-Under the production registration, translation is recovered exactly in all
-800 valid cases, whereas residual sensitivity remains for the other
-transforms: mean penalties are 5.395 points for rotation, 13.653 for scale
-up, and 16.356 for scale down. Scale up and the compound transform have
-invalid fractions of 49.0\% and 54.0\% because of clipping risk, so their
-summaries hold only for clipping-safe references and establish no invariance
-across the library. Among structural perturbations, direction dilation
-and erosion produce the largest penalties, followed by terminal deletion and
-added fragments; local fragment shifts and endpoint shifts are weaker but
-monotonic in severity.
+Table~\ref{tab:matched-alignment} separates the registration policies.
+Relative to no registration, the constrained search reduced the
+mean nuisance penalty by 30.118 points (95\% interval 29.506--30.727)
+and raised the penalty for structural edits by 11.189 (10.094--12.322).
+The latter increase is consistent with centroid displacement
+(Eq.~\ref{eq:drift}). For example, terminal deletion cost 2.135 points
+without registration and 19.757 with it.
 
-\input{tables/alignment_ablation}
+\input{tables/matched_alignment}
 
-The paired comparison isolates what registration buys. Relative to no
-alignment, the constrained search reduces the nuisance penalty by 30.118
-points (reference-bootstrap 95\% CI 29.506--30.727) and increases the penalty
-for the tested structural interventions by 11.189 points (10.094--12.322);
-both per-reference signed-rank comparisons are nonzero with rank-biserial
-effect size 1.0. Without alignment the same structural edits cost only 3.677 points on
-average against 14.865 under registration
-(Fig.~\ref{fig:alignment-ablation}c), so the constrained search does not
-suppress structural penalties; part of the increase may reflect the centroid-derived translation re-fitting
-the whole reference after a local edit. The wider, coarser search incurs a 2.896-point higher nuisance
-penalty (2.757--3.034) while preserving only 0.284
-additional points of structural penalty. This tested search configuration
-does not improve the measured trade-off (perturbation-level results in
-Online Resource~1, Table~S2).
+The wider 63-point search raises the global penalty to 11.351.
+All four original family-level contrasts have Holm-adjusted
+\(p<0.001\), including the small structural contrast with the wider
+search (\(-0.284\) points).
+Holding step size constant gives a different result. None of the
+362 additional candidates in the wider 425-point search improves
+the chosen IoU on any of the 2,804 global transformations. Only
+53 of 4,800 structural cases select an additional candidate, reducing
+the mean loss by 0.012 (95\% interval 0.003--0.022). Thus the apparent
+global advantage of restricting the search range disappears when
+the grids have the same resolution.
 
-\begin{figure*}[!t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/redrawn/figure5_alignment_ablation.pdf}
-  \caption{Alignment ablation on deterministic translation, scale-down, and
-  terminal-deletion cases of one reference. Columns compare no alignment, the
-  production range, and the wider search; dark grey, blue (dashed outline),
-  and red (solid outline) denote overlap, missing reference ink, and extra
-  candidate ink. The right-hand column plots the score drop (100 minus
-  score) of each condition on one 0--100 axis, with an arrow from no
-  alignment to the production range; rows (a)--(b) are nuisance
-  perturbations whose drop should vanish, row (c) a structural edit whose
-  drop should remain. Registration removes the translation penalty in row (a), reduces but does not eliminate
-  the scale penalty in row (b), and retains the structural penalty in
-  row (c). Source reference: Calli-Tongji open subset
-  \cite{yunmo_jixin_2025}, CC~BY-NC~4.0.}
-  \label{fig:alignment-ablation}
-\end{figure*}
+Adding the translation candidate changes the interpretation. It lowers
+the global loss slightly from 8.455 to 8.416, while the mean structural
+loss falls from 14.865 to 3.677. All 4,800 structural scores then match
+their no-registration values individually. These edits involve no
+intended global displacement. The extra 11.189 points under the original
+search can therefore be removed by changing the fit alone, without
+restoring any deleted ink. We do not treat this difference as a gain
+in structural sensitivity.
 
+Forty-one of the 200 references have one or two inactive direction
+families. The coverage correction reduces the production score
+in 1,252 cases. The mean reduction across all 7,604 valid perturbations
+is 0.296 points and the maximum is 15.402. In a separate identity check, seven natural
+same-character pairs across styles score 20.239 on average and 50
+different-character pairs score 9.741 (Cliff's \(\delta=0.84\)
+\cite{cliff1993dominance}). The small positive set supports only a
+check for identity information (Online Resource~1, Note~S4).
 
-Forty-one
-of the 200 references contain inactive direction channels (36 with one and
-five with two; Online Resource~1, Table~S3). Both-empty agreement affects 1,252 of
-the 7,604 valid perturbation rows, and averaging over active channels changes
-\(S_{\mathrm{prod}}\) by \(-0.289\) points on average and by at most
-\(-15.402\): macro overlap can reward absent structure, which motivates the
-coverage-aware score tested in RQ3.
-
-
-
-In the cross-reference test (Online Resource~1, Table~S4), the seven
-same-character cross-style pairs score 20.239 on average (95\% CI 15.639--25.069) against 9.741
-(8.584--10.970) for the 50 different-character negatives, with Cliff's
-\(\delta=0.84\). The score carries same-character signal across styles, but the small
-positive set and the missing same-style condition preclude a broader claim.
-
-\medskip
-\noindent\textbf{Answer to RQ2.}
-Constrained registration reduces nuisance penalties while retaining
-sensitivity to structural edits. The tested wider, coarser search does not
-improve this trade-off. Residual rotation and scale penalties and clipping
-exclusions bound the claim. The cross-reference test shows same-character
-signal, while the inactive-channel audit exposes credit for absent
-structure, motivating explicit coverage semantics.
-
-\subsection{RQ3 (human validity)}
+\subsection{RQ3. What predicts structural judgments?}
 \label{sec:rq3}
 
-RQ3 is answered on the 150-pair human-rating cohort of
-Sect.~\ref{sec:data-human} with the statistics of
-Sect.~\ref{sec:setup-human}: association of the frozen scores
-(Table~\ref{tab:human-validation}), rater reliability
-(Table~\ref{tab:rater-reliability}), ASDS development
-(Table~\ref{tab:spatial-score-development}), and the direct-ink control
-(Table~\ref{tab:direct-ink-asds}, Fig.~\ref{fig:asds-direct-ink}).
+\paragraph{Panel agreement.}
+The original single-rater ICC(2,1) is 0.448. ICC(2,3) for the mean
+is 0.709. Across 45 repeated presentations the same evaluator
+reproduced the exact rating 22 times (48.9\%) and stayed within one
+point 42 times (93.3\%). Pooled quadratic weighted kappa is 0.634.
+Averaging reduces disagreement but cannot remove a shared bias.
 
-\input{tables/human_validation}
-\input{tables/rater_reliability}
+\paragraph{Association and uncertainty.}
+The production and coverage scores reach \(\rho=0.297\) and
+\(0.429\), respectively (Table~\ref{tab:panel}). The paired increase
+is 0.132 (95\% interval 0.062--0.198). Both order 71.0\% of
+non-tied within-character comparisons consistently with the panel
+after averaging by character. The pooled improvement therefore gives
+little evidence of better ordering of copies of the same character.
 
-The frozen production score correlates modestly with the three-rater mean
-(\(\rho=0.297\), character-cluster 95\% CI 0.148--0.441), and the
-coverage-aware score is stronger (\(\rho=0.429\), 0.313--0.535); their
-paired difference is 0.132 (0.062--0.197). Single-rater reliability is below the 0.50 threshold that Koo and Li
-\cite{koo2016icc} label moderate (ICC(2,1) 0.448), whereas the three-rater
-mean is moderate (ICC(2,\(k\)) 0.709); hidden repeats yield
-48.9\% exact agreement, 93.3\% agreement within one point, MAD 0.578, and
-pooled QWK 0.634.
+\input{tables/panel}
 
-\input{tables/spatial_score_development}
+Recorded-union ASDS reaches \(\rho=0.556\) on the development data.
+Held-out weight selection gives 0.540. Repeating weight selection
+in each resample widens the 95\% interval from 0.435--0.641 for
+fixed predictions to 0.393--0.640. The refitted contrast with the
+coverage score is 0.111 (\(-0.048\) to 0.233). A numerical lead on
+these data does not resolve which method would perform better on
+independent judgments.
 
-ASDS reaches \(\rho=0.556\) (0.454--0.651), and character-grouped
-out-of-fold weight selection retains \(\rho=0.540\) (0.432--0.639). The
-paired intervals for ASDS minus the production and coverage-aware scores are
-0.110--0.410 and 0.017--0.239; the out-of-fold difference from the
-coverage-aware score is less certain (\(-0.003\)--0.224). The polar component
-is the strongest single term (\(\rho=0.547\)); grid and projection reach
-0.447 and 0.445. Because the same ratings informed feature design, \(\rho=0.556\) is a
-retrospective development result, and \(\rho=0.540\) is a
-character-grouped internal-validation estimate that removes
-weight-selection optimism only: the feature families were also chosen after
-the ratings, so neither value is an external or prospective confirmation.
+\paragraph{Selection effects.}
+The 80 pairs drawn from the two extreme production-score ranks within
+each character give an ASDS correlation of 0.689. The 70 intermediate
+pairs give 0.331 (paired difference 0.358, interval 0.091--0.618).
+Dropping each character in turn changes the full-sample correlation
+only to 0.538--0.573. Thus the composition of the sample matters more
+here than any one character. Neither subset estimates the association
+for unrestricted pair sampling.
 
-\input{tables/direct_ink_asds}
+\paragraph{Direct ink and component controls.}
+The recorded-union and direct-ink ASDS rankings correlate at 0.997.
+Their respective associations with the panel are 0.55623 and
+0.55583, a paired difference of 0.00040 (95\% interval
+\(-0.0100\) to 0.0105). The same pattern persists on the 130 pairs
+without reused glyphs. No equivalence margin was specified.
 
-The direct-ink control tests whether an annotated-mask union improves ASDS
-association over thresholded source ink. Annotated-mask-union and direct-ink ASDS reach
-\(\rho=0.55623\) and \(0.55583\);
-their difference is \(\Delta\rho=0.00040\) (95\% CI
-\(-0.01011\)--\(0.01030\); Table~\ref{tab:direct-ink-asds} rounds to
-three decimals), and the two score vectors have rank association 0.9973
-(Fig.~\ref{fig:asds-direct-ink}). On these clean direct-digital development pairs, thresholded ink and the
-annotated-mask union yield closely matched human associations and score
-rankings. This result supports the silhouette interpretation of ASDS, but
-does not establish formal equivalence or transfer to degraded input.
+Figure~\ref{fig:scalar} places this difference alongside simpler
+controls. On aligned direct ink, DINOv2 patch cosine reaches 0.440
+and HOG cosine 0.457. The paired interval for direct-ink ASDS minus
+HOG includes zero (Online Resource~1, Note~S5). Direct ink without registration gives 0.568, compared with
+0.556 after registration (paired change \(-0.012\), interval
+\(-0.059\) to 0.032). For recorded masks, the normalized polar
+histogram alone gives 0.547. Its difference from the weighted score
+is small relative to sampling uncertainty. The registration benefit
+for the overlap score in RQ2 does not carry over to a demonstrated
+improvement in human association for ASDS.
 
-\begin{figure*}[p]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/revision/figure6_asds_direct_ink.pdf}
-  \caption{ASDS mechanism and direct-ink control. (a)--(b)~A natural pair
-  and its aligned silhouettes. (c)--(d)~Absolute polar (four radial by eight
-  angular bins) and \(3\times3\) occupancy differences, each normalized
-  to its own maximum; intensities are not comparable between maps.
-  (e)~Projection profiles: rows solid, columns dashed; candidate red,
-  reference blue. (f)~Frozen formula and example score. (g)~All 150 pairs
-  from 40 identities. Annotated-mask union uses five manual direction masks,
-  not parser predictions. Brackets are character-cluster bootstrap 95\% CIs;
-  \(\Delta\rho\) is annotated-mask-union minus direct-ink association.
-  Filled points identify the example; the right-hand dashed line is the
-  identity. Observed associations and rankings are closely matched.}
-  \label{fig:asds-direct-ink}
+  \includegraphics[width=\textwidth]{figures/revision/scalar_effects.pdf}
+  \caption{Scalar controls on the same 150 rated pairs. (a) Direct-ink
+  scores. DINO patch averages corresponding DINOv2 token cosines.
+  HD95 is the larger of the two directed 95th-percentile
+  contour distances. Distances are negated to make higher values
+  indicate greater similarity. (b) Paired differences in correlation.
+  Omitted components leave the remaining weights in their original
+  ratio. The red points identify the direct-ink ASDS comparison.
+  Intervals are pointwise.}
+  \label{fig:scalar}
 \end{figure*}
 
-\medskip
-\noindent\textbf{Answer to RQ3.}
-ASDS has the strongest observed human association, but its internally
-validated advantage over the coverage-aware score remains unresolved
-(paired 95\% CI \(-0.003\)--0.224). Its silhouette formulation and the
-direct-ink control separate scalar agreement from the parser's role in
-direction and endpoint evidence. RQ1 evaluates parser accuracy; RQ4 tests
-the downstream diagnostic mechanism under controlled mask interventions.
-Human validity remains limited to structural agreement on one retrospective
-cohort with three raters, two of them authors.
-
-\subsection{RQ4 (localized diagnosis)}
+\subsection{RQ4. Locating and attributing discrepancies}
 \label{sec:rq4}
 
-RQ4 is answered on the diagnostic cohort with the metrics of
-Sect.~\ref{sec:setup-diagnostic} (Table~\ref{tab:feedback-failures},
-Fig.~\ref{fig:diagnostic-cases}).
+\paragraph{Finding type versus location.}
+Of the 6,808 valid interventions with a required finding, 70.1\%
+place it among the first three (95\% interval 69.1--71.0\%) and
+58.2\% rank it first. These criteria ignore location. The rules
+also return a local finding on 62.2\% of the 796 rotations and
+compound transforms for which the protocol requires none.
 
-\input{tables/feedback_failure_taxonomy}
+\input{tables/localized}
 
-Required Recall@3 is 0.701, whereas exact grid localization is 0.109. Under the fixed-order taxonomy, 53.9\% of exact-region failures are assigned
-to multi-cell or grid-boundary truth, 24.6\% to wrong direction attribution,
-and 20.1\% to a local finding absent from the top three. Figure~\ref{fig:diagnostic-cases} shows one exact
-success and one audited failure of the first kind: the returned cell
-overlaps the multi-cell change, and the frozen metric still records a
-failure. The largest assigned category therefore reflects a mismatch between
-spatial extent and the exact-cell metric, followed by direction attribution.
-These categories concern structured evidence rather than wording.
+Among 4,000 local interventions, the original rule returned a region
+in 3,282 cases and hit a changed cell in 2,629. Correct family
+and cell co-occurred in 2,303 cases (57.6\%). Only 435 cases met
+the exact-set criterion (10.9\%). A singleton output cannot exactly
+recover the 3,038 multi-cell changes. Even among the 962 single-cell
+changes it succeeds in only 45.2\% (Table~\ref{tab:localized}).
+For dilation and erosion more than half of all cells change on average,
+explaining why hit rates alone are optimistic. Mean set IoU of the
+original rule is 0.268. Predicting one uniform cell gives an expected
+0.111, while marking all nine cells gives 0.353. An informative
+localization test must account for the extent of both sets.
 
-\begin{figure*}[p]
+\paragraph{Region sets and registration.}
+We kept the original decision to issue a local finding fixed, including
+718 abstentions. Replacing the proposed cell with the 90\% visible-ink
+region raised mean set IoU from 0.268 to 0.416 but reduced exact
+agreement from 0.109 to 0.080. Adding the translation candidate raised
+set IoU to 0.648 (paired gain over the original 0.380, 95\% interval
+0.354--0.406) and exact agreement to 0.361.
+
+Table~\ref{tab:extent} isolates the region proposal by allowing a
+prediction on every known intervention. The refined fit gives pixel
+IoU 0.792 on visible changes and 1.000 on the most changed family.
+The latter is a property of editing one cached family on an otherwise
+unchanged canvas. It tests the bookkeeping of the masks and says
+nothing about inference on a new image. On average, 20.8\% of changed
+family pixels are hidden by another family in the union.
+
+\input{tables/extent}
+
+\paragraph{Image-level interventions.}
+Whitening the visible part of one stroke changes the input to the
+parser itself. On the 120 project test glyphs the refined registration
+recovered the visible deletion exactly after translation. This is an
+easy condition. The rest of the ink can align perfectly. Given this
+same residual, the attributed family was correct in 119 cases and the
+descriptor SVM in 113 (paired difference 5.0 percentage points,
+95\% interval 1.7--9.2).
+
+\paragraph{Combined geometric changes.}
+Adding a small rotation and scale change to the deletion sharply
+reduced localization accuracy. Mean pixel IoU rose from 0.078 under
+the original fit to 0.286 with the extra candidate (paired gain 0.208,
+interval 0.176--0.240). The largest cell hit the true region in 114 of
+120 cases, yet only three 90\% proposals recovered the whole cell set
+exactly. Family attribution succeeded in 88 cases and both family and
+cell in 85. The descriptor SVM succeeded in just 19 cases, though
+it had done well on isolated deletions. A stronger control in this
+condition uses local moments in the surrounding ink. It succeeded
+in 70 cases, a paired difference of 15.0 percentage points
+in favour of the parser (95\% interval 5.8--25.0). The mean fraction of unmatched ink in the union was 0.344
+versus 0.187 for the corresponding placement-only control. This fraction
+was larger with deletion in all 120 comparisons. The control values
+show that appreciable residual ink can arise from placement alone.
+
+What if a method must also decide whether to propose a region?
+We set a cutoff from other characters' placement-only controls
+(Online Resource~1, Note~S6). Each fit raised six false alarms on
+120 controls. Refinement reduced detection of deletions from 105 to
+83 of 120, but increased correct joint family and peak-cell decisions
+from 20 to 62. Mean cell-set IoU including withheld responses rose by
+only 0.013 (interval \(-0.040\) to 0.069).
+
+Figure~\ref{fig:failure} shows why the criteria can disagree. In
+row (a), the stroke table assigns a curved mark to family~2.
+The parser assigns the largest share to family~5 even though the
+visible deletion is recovered perfectly. In row (b) the correct
+family accompanies a misplaced peak.
+
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/redrawn/figure7_diagnostic_cases.pdf}
-  \caption{Frozen diagnostic evidence: (a)~an exact-localization success
-  and (b)~multi-cell truth classified as failure by the exact-one-cell metric.
-  Findings report type~$|$ direction~$|$ missing/extra~$|$ cell; rXcY indexes
-  the \(3\times3\) grid and \texttt{user} denotes the candidate.
-  Dark grey is overlap, blue (dashed) missing reference ink, and red (solid)
-  extra candidate ink. Solid and dashed black frames mark truth and predicted
-  cells, respectively. Cards state the findings, truth, and audit verdict.
-  The bottom strip summarizes Table~\ref{tab:feedback-failures} over
-  3,565 exact-region failures; case (b) is in the largest assigned category.}
-  \label{fig:diagnostic-cases}
+  \includegraphics[width=\textwidth]{figures/revision/failure_modes.pdf}
+  \caption{Contrasting errors on three project test glyphs. All three
+  rows include one deletion. The third column shows the deleted ink
+  in black on a faint rendering of the matched control. The next two
+  columns show the refined pixel residual and cell proposal. Pixel
+  and Cell give IoU at the two resolutions. Arrows compare recorded
+  with predicted families. Row (a) is the only family error under
+  translation alone. Row (b) is the first peak miss in test order
+  under mixed transforms. Row (c) repeats Fig.~\ref{fig:pipeline}
+  with additional scale and rotation.}
+  \label{fig:failure}
 \end{figure*}
 
-\medskip
-\noindent\textbf{Answer to RQ4.}
-The evidence layer usually surfaces the required finding but does not
-reliably assign it to one \(3\times3\) cell. Multi-cell truth and direction
-attribution dominate the assigned failures. Wrong missing/extra type is the
-primary category in 1.1\%, a lower bound under the fixed-order taxonomy.
-These controlled interventions evaluate the diagnostic mechanism, not
-teacher agreement or pedagogical usefulness.
+\paragraph{Naturally written pairs.}
+The location of the direct-ink residual was held fixed across the
+allocation rules. In Table~\ref{tab:natural} the B2 predictions recover
+the distribution of visible changes with a mean histogram intersection
+of 0.974. The difference from the local moment regressor is 0.277
+(95\% interval 0.254--0.301). The recorded masks leave 8.7\% of
+changed ink unassigned on average, compared with 9.4\% for B2. The
+two agree on the dominant family in all 120 pairs. All 40 identities
+occurred in B2 training, and these pairs reuse the same 120 images.
+
+\input{tables/natural}
+
+Two controls narrow the interpretation. Counting each active family in
+full instead of dividing its pixel changes mean agreement by only
+0.002 (paired interval for fractional minus full counts 0.001--0.003).
+Changing the target has a larger effect. When the target includes
+differences within shared ink, subtracting the predicted family masks
+directly yields 0.968 and fractional allocation yields 0.883
+(difference \(-0.085\) for fractional minus direct mask differences,
+interval \(-0.091\) to \(-0.079\)). Each representation therefore
+works best against a target constructed under its own convention.

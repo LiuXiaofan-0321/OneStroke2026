@@ -1,0 +1,32 @@
+{
+  "sample": "33/18",
+  "sha256": {
+    "0.jpg": "7be49a9ce596efdde194841404cb0ed1e3a7855507c850833f1b316ef76491b6",
+    "1.jpg": "36295a4da603f0b1d210313839516b5f326d4a0fed41bb8c77afb503b0c86d3a",
+    "0.npy": "b0592143ad5993c19c855b8074803693b2469b73a5d0d5273ddd08560d5617ba"
+  },
+  "marker_centres_yx": [
+    [
+      93.8125,
+      181.875
+    ],
+    [
+      198.93333333333334,
+      129.86666666666667
+    ]
+  ],
+  "foreground": 22028,
+  "multiple": 1355,
+  "crossing_xy": [
+    315,
+    256
+  ],
+  "labels": [
+    1,
+    0,
+    1,
+    0,
+    0
+  ],
+  "display": "Native full and isolated RGB windows. Binary channel renderings. Only the sixth mask is dilated twice for display."
+}

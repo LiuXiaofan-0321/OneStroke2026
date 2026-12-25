@@ -1,0 +1,41 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Structural association and concordance on the development pairs. The first two blocks use recorded masks. The last block uses thresholded ink. Each cell gives an estimate and its 95\% interval.\par\smallskip
+\label{tab:supplementary-scalar}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Variant & Spearman $\rho$ & Concordance \\
+\midrule
+ASDS & 0.556 $[0.457, 0.653]$ & 0.751 $[0.683, 0.815]$ \\
+No registration & 0.568 $[0.470, 0.660]$ & 0.763 $[0.697, 0.824]$ \\
+Only translation & 0.562 $[0.470, 0.650]$ & 0.735 $[0.674, 0.797]$ \\
+Grid & 0.447 $[0.306, 0.573]$ & 0.708 $[0.628, 0.786]$ \\
+Polar & 0.547 $[0.442, 0.645]$ & 0.738 $[0.678, 0.797]$ \\
+Projection & 0.445 $[0.317, 0.565]$ & 0.722 $[0.648, 0.790]$ \\
+Omit grid & 0.552 $[0.449, 0.649]$ & 0.748 $[0.690, 0.805]$ \\
+Omit polar & 0.503 $[0.381, 0.617]$ & 0.737 $[0.660, 0.807]$ \\
+Omit projection & 0.552 $[0.448, 0.649]$ & 0.733 $[0.665, 0.796]$ \\
+Equal weights & 0.536 $[0.429, 0.638]$ & 0.748 $[0.677, 0.814]$ \\
+\midrule
+Coverage & 0.429 $[0.315, 0.537]$ & 0.710 $[0.647, 0.773]$ \\
+Remove endpoint term & 0.431 $[0.318, 0.537]$ & 0.710 $[0.647, 0.773]$ \\
+Remove family term & 0.387 $[0.261, 0.508]$ & 0.677 $[0.615, 0.739]$ \\
+Remove ink term & 0.430 $[0.314, 0.543]$ & 0.719 $[0.656, 0.783]$ \\
+Active family Dice & 0.431 $[0.315, 0.541]$ & 0.723 $[0.662, 0.787]$ \\
+Endpoint-proxy F1 & 0.229 $[0.042, 0.412]$ & 0.562 $[0.475, 0.648]$ \\
+Union IoU & 0.410 $[0.294, 0.519]$ & 0.696 $[0.633, 0.761]$ \\
+\midrule
+Direct ASDS & 0.556 $[0.456, 0.651]$ & 0.733 $[0.658, 0.802]$ \\
+Direct, unaligned & 0.568 $[0.469, 0.659]$ & 0.729 $[0.656, 0.797]$ \\
+Direct, translation & 0.557 $[0.465, 0.645]$ & 0.713 $[0.642, 0.780]$ \\
+Direct, swap roles & 0.545 $[0.450, 0.636]$ & 0.720 $[0.646, 0.789]$ \\
+Direct IoU & 0.412 $[0.294, 0.522]$ & 0.692 $[0.626, 0.758]$ \\
+Negative chamfer & 0.471 $[0.368, 0.567]$ & 0.728 $[0.660, 0.799]$ \\
+Negative HD95 & 0.477 $[0.377, 0.572]$ & 0.713 $[0.641, 0.784]$ \\
+SSIM & 0.041 $[-0.086, 0.173]$ & 0.592 $[0.507, 0.673]$ \\
+HOG cosine & 0.457 $[0.348, 0.558]$ & 0.699 $[0.628, 0.771]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

@@ -1,0 +1,18 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Fraction of edited family pixels hidden in the union and cell-set IoU by method. Single denotes the original gated cell. The next three methods are forced proposals using the original ink fit, refined ink fit or refined family mask. The last column is family accuracy of the refined ink proposal.\par\smallskip
+\label{tab:supplementary-extent}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Edit & Hidden & Single & Ink & Refined & Family & Accuracy \\
+\midrule
+Deletion & 0.238 & 0.279 & 0.389 & 0.824 & 0.868 & 0.978 \\
+Addition & 0.160 & 0.279 & 0.427 & 0.847 & 0.881 & 0.983 \\
+Shift & 0.204 & 0.345 & 0.678 & 0.861 & 0.879 & 0.995 \\
+Dilation & 0.202 & 0.218 & 0.629 & 0.748 & 0.785 & 1.000 \\
+Erosion & 0.234 & 0.219 & 0.607 & 0.716 & 0.747 & 1.000 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}
