@@ -14,15 +14,8 @@ import numpy as np
 from onestroke_model.alignment_ablation import _score_pre_aligned
 from onestroke_model.controlled_perturbations import apply_perturbation
 from onestroke_model.perturbation_benchmark import load_reference_cache
-from onestroke_model.revision.common import (
-    CACHE,
-    CHANNELS,
-    PAPER,
-    RESULTS,
-    read_csv,
-    save_csv,
-    save_json,
-)
+from onestroke_model.revision.common import CHANNELS, RESULTS
+from onestroke_model.revision.protocol import CACHE, PAPER, read_csv, save_csv, save_json
 from onestroke_model.revision.statistics import paired_means
 from onestroke_model.style_scoring import _ink, _iou
 from onestroke_model.visible_residual import (

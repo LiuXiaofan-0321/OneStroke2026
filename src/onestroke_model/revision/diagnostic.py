@@ -5,7 +5,8 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from onestroke_model.revision.common import PAPER, RESULTS, read_csv, save_json
+from onestroke_model.revision.common import RESULTS
+from onestroke_model.revision.protocol import PAPER, read_csv, save_json
 from onestroke_model.revision.statistics import paired_means
 
 

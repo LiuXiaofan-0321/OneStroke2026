@@ -11,20 +11,9 @@ from PIL import Image
 
 from onestroke_model.revision import crossfit as train
 from onestroke_model.revision import scalar, study
-from onestroke_model.revision.common import (
-    DEV,
-    FOLDS,
-    RESULTS,
-    SEEDS,
-    digest,
-    fold_of,
-    glyph,
-    read_csv,
-    samples,
-    save_csv,
-    save_json,
-)
+from onestroke_model.revision.common import FOLDS, RESULTS, SEEDS, fold_of, glyph, samples
 from onestroke_model.revision.pixels import ablation, counts
+from onestroke_model.revision.protocol import DEV, digest, read_csv, save_csv, save_json
 from onestroke_model.revision.statistics import paired_spearman, within_character
 
 CACHE = train.WORK / "predictions"
@@ -235,12 +224,20 @@ def human():
     contrasts.extend([("xfit_coverage", "coverage"), ("xfit_production", "production")])
     scores = {k: np.array([float(r[k]) for r in dev]) for k in names}
     target = np.array([targets[r["pair_id"]] for r in dev])
-    groups = [r["char_id"] for r in dev]
+    groups = np.asarray([r["char_id"] for r in dev])
+    keep = scalar.disjoint_indices(dev)
     report = {
         "n": len(dev),
         "clusters": len(set(groups)),
         "spearman": paired_spearman(scores, target, groups, contrasts),
         "within": within_character(scores, target, groups, contrasts),
+        "disjoint_n": len(keep),
+        "disjoint_spearman": paired_spearman(
+            {k: x[keep] for k, x in scores.items()}, target[keep], groups[keep], contrasts
+        ),
+        "score_association": paired_spearman(
+            {"direct": scores["direct"], "asds": scores["asds"]}, scores["xfit"], groups
+        ),
     }
     save_csv(
         RESULTS / "crossfit_pairs.csv",

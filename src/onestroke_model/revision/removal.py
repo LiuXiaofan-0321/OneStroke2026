@@ -18,8 +18,9 @@ from sklearn.svm import SVC
 from onestroke_model.controlled_perturbations import PreparedReferenceScorer
 from onestroke_model.direct_ink_asds import _ink_stack
 from onestroke_model.revision import transfer
-from onestroke_model.revision.common import CACHE, RESULTS, read_csv, save_csv, save_json
+from onestroke_model.revision.common import RESULTS
 from onestroke_model.revision.pixels import counts, pooled
+from onestroke_model.revision.protocol import CACHE, read_csv, save_csv, save_json
 from onestroke_model.revision.statistics import paired_means
 from onestroke_model.style_scoring import _iou
 from onestroke_model.visible_residual import (

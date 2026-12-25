@@ -15,9 +15,18 @@ from pathlib import Path
 
 import numpy as np
 
-from onestroke_model.revision.common import CACHE, DEV, digest, read_csv, save_json
+from onestroke_model.revision.protocol import (
+    BLOCKS,
+    CACHE,
+    DEV,
+    RATERS,
+    VERSION,
+    WORK,
+    digest,
+    read_csv,
+    save_json,
+)
 from onestroke_model.revision.statistics import REPS, agreement, paired_means, paired_spearman
-from onestroke_model.revision.study import BLOCKS, RATERS, VERSION, WORK
 
 
 def unique_keys(items):

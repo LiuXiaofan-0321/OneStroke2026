@@ -8,6 +8,7 @@ from scipy.stats import spearmanr
 
 from onestroke_model.expert_validation import icc_2_1_and_2_k
 from onestroke_model.human_validation_statistics import quadratic_weighted_kappa
+from onestroke_model.revision.protocol import BLOCKS, RATERS, VERSION
 from onestroke_model.revision.returns import parse_response
 from onestroke_model.revision.statistics import (
     agreement,
@@ -19,14 +20,7 @@ from onestroke_model.revision.statistics import (
     weights,
     within_character,
 )
-from onestroke_model.revision.study import (
-    BLOCKS,
-    RATERS,
-    ROLES,
-    VERSION,
-    make_pairs,
-    schedule,
-)
+from onestroke_model.revision.study import ROLES, make_pairs, schedule
 
 
 def test_cluster_frequencies_match_literal_resampling_with_ties():
@@ -156,3 +150,26 @@ def test_refitting_matches_brute_force_frequency_expansion():
         cov = (y - y.mean()) @ (ranks - ranks.mean(axis=0))
         assert choices[i] == cov.argmax()
         assert rhos[i] == pytest.approx(spearmanr(matrix[rows, choices[i]], target[rows]).statistic)
+
+
+def test_original_panel_does_not_impute_ratings(tmp_path):
+    from onestroke_model.revision.legacy_returns import analyse, key_from_records
+    from onestroke_model.revision.protocol import DEV, read_csv
+
+    canonical, repeats = key_from_records(read_csv(DEV))
+    assert len(canonical) == 150 and len(repeats) == 15
+    assert set(repeats) <= set(canonical)
+    assert not set(repeats.values()) & set(canonical.values())
+    with pytest.raises(ValueError, match="three original returns"):
+        analyse([], "E01")
+    with pytest.raises(ValueError, match="non-author"):
+        analyse([], None)
+
+
+def test_maximum_disjoint_matches_public_count():
+    from onestroke_model.revision.protocol import DEV, read_csv
+    from onestroke_model.revision.scalar import disjoint_indices
+
+    rows = [{**r, "pair_id": r["source_pair_id"]} for r in read_csv(DEV)]
+    kept = disjoint_indices(rows)
+    assert len(kept) == 130 and len({rows[i][k] for i in kept for k in ROLES}) == 260

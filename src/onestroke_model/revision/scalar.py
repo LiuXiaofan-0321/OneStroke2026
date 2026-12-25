@@ -20,19 +20,8 @@ from onestroke_model.expert_candidate_pairs import (
     construct_balanced_pairs,
     select_internal_review_pairs,
 )
-from onestroke_model.revision.common import (
-    CACHE,
-    DEV,
-    DIRECT,
-    RESULTS,
-    fold_of,
-    glyph,
-    labels,
-    read_csv,
-    samples,
-    save_csv,
-    save_json,
-)
+from onestroke_model.revision.common import DIRECT, RESULTS, fold_of, glyph, labels, samples
+from onestroke_model.revision.protocol import CACHE, DEV, read_csv, save_csv, save_json
 from onestroke_model.revision.statistics import paired_spearman, within_character
 from onestroke_model.revision.study import ROLES, make_pairs, token
 from onestroke_model.spatial_structure_score import (
@@ -209,6 +198,24 @@ def natural_rows():
     save_csv(RESULTS / "development_ablations.csv", [r for r in rows if r["pair_id"] in old])
 
 
+def disjoint_indices(rows):
+    groups = np.array([r["char_id"] for r in rows])
+    # Retain a deterministic maximum-cardinality subset without shared glyphs.
+    disjoint = []
+    for g in np.unique(groups):
+        indices = np.flatnonzero(groups == g)
+        subsets = [
+            q
+            for k in range(1, len(indices) + 1)
+            for q in combinations(indices, k)
+            if len({rows[i][role] for i in q for role in ROLES}) == 2 * len(q)
+        ]
+        disjoint.extend(
+            min(subsets, key=lambda q: (-len(q), token(*[rows[i]["pair_id"] for i in q])))
+        )
+    return disjoint
+
+
 def analyse():
     rows = read_csv(RESULTS / "development_ablations.csv")
     old = {r["source_pair_id"]: r for r in read_csv(DEV)}
@@ -249,19 +256,7 @@ def analyse():
     ]
     tests += [("coverage", k) for k in ("production", "no_endpoint", "no_direction", "no_ink")]
     tests += [("oof", "coverage"), ("oof", "direct")]
-    # Retain a deterministic maximum-cardinality subset without shared glyphs.
-    disjoint = []
-    for g in np.unique(groups):
-        indices = np.flatnonzero(groups == g)
-        subsets = [
-            q
-            for k in range(1, len(indices) + 1)
-            for q in combinations(indices, k)
-            if len({rows[i][role] for i in q for role in ROLES}) == 2 * len(q)
-        ]
-        disjoint.extend(
-            min(subsets, key=lambda q: (-len(q), token(*[rows[i]["pair_id"] for i in q])))
-        )
+    disjoint = disjoint_indices(rows)
     report = {
         "canonical_pairs": len(rows),
         "distinct_instances": len({r[k] for r in rows for k in ROLES}),

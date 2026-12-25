@@ -175,3 +175,45 @@ def test_model_and_output_ablations_control_for_union():
         tr, te, train_chars, test_chars = partition(ids, f)
         assert not set(train_chars) & set(test_chars)
         assert len(tr) + len(te) == len(ids)
+
+
+def test_multiple_comparisons_adjust_in_original_order():
+    from onestroke_model.revision.historical import holm
+
+    np.testing.assert_allclose(holm([0.03, 0.01, 0.50, 0.02]), [0.06, 0.04, 0.5, 0.06])
+
+
+def test_natural_attribution_distribution_and_geometry():
+    pytest.importorskip("torch")
+    pytest.importorskip("sklearn")
+    pytest.importorskip("skimage")
+    from onestroke_model.revision.natural import allocation_score, local_features, shares
+
+    active = np.array([[1, 1, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 0, 0, 0]])
+    v = shares(active)
+    np.testing.assert_allclose(v.sum(1), 1)
+    np.testing.assert_allclose(v[:, 5], [0, 0, 1])
+    assert allocation_score(v, v) == pytest.approx(1.0)
+    assert allocation_score(np.zeros_like(v), v) == 0.0
+    mask = np.ones((90, 90), bool)
+    features = local_features(mask, np.array([45]), np.array([45]))[0]
+    assert len(features) == 20
+    np.testing.assert_allclose(features[:7], [0.5, 0.5, 1.0, 0.0, 0.0, 5 / 12, 5 / 12], rtol=1e-5)
+
+
+def test_placement_stress_uses_same_warp_for_control():
+    pytest.importorskip("torch")
+    pytest.importorskip("skimage")
+    pytest.importorskip("sklearn")
+    from onestroke_model.revision.stress import stress_pair
+    from onestroke_model.revision.transfer import THRESHOLD, Case
+
+    y = np.zeros((100, 100, 5), bool)
+    y[10:32, 30:40, 0] = True
+    y[60:65, 20:80, 2] = True
+    x = 255 * (~y.any(2)).astype(np.uint8)
+    case = Case("fixture", "fixture", x, y, [(0, 1, 19, y[..., 0]), (1, 3, 8, y[..., 2])])
+    _, control, user, change, scale, degrees, _ = stress_pair(case)
+    assert scale in (0.975, 1.025) and abs(degrees) == 1.5
+    assert change.any()
+    np.testing.assert_array_equal((control < THRESHOLD) ^ (user < THRESHOLD), change)

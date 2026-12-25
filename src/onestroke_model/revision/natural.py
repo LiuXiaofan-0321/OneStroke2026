@@ -16,16 +16,8 @@ from sklearn.ensemble import ExtraTreesRegressor
 from onestroke_model.controlled_perturbations import PreparedReferenceScorer
 from onestroke_model.direct_ink_asds import _ink_stack
 from onestroke_model.revision import transfer
-from onestroke_model.revision.common import (
-    CACHE,
-    QC,
-    RESULTS,
-    glyph,
-    labels,
-    read_csv,
-    save_csv,
-    save_json,
-)
+from onestroke_model.revision.common import QC, RESULTS, glyph, labels
+from onestroke_model.revision.protocol import CACHE, read_csv, save_csv, save_json
 from onestroke_model.revision.removal import masks5
 from onestroke_model.revision.statistics import paired_means
 from onestroke_model.visible_residual import (

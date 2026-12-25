@@ -23,17 +23,8 @@ from PIL import Image
 from onestroke_model.config import load_yaml
 from onestroke_model.data.transforms import normalize_rgb
 from onestroke_model.models import build_model
-from onestroke_model.revision.common import (
-    CACHE,
-    CHANNELS,
-    DATA,
-    QC,
-    digest,
-    glyph,
-    labels,
-    read_csv,
-    save_json,
-)
+from onestroke_model.revision.common import CHANNELS, DATA, QC, glyph, labels
+from onestroke_model.revision.protocol import CACHE, digest, read_csv, save_json
 
 SHA_B2 = "64df27aafc0eeecc07c0ac52c6ff00eef6b290ae7baf964cd5cf786262f395ce"
 SHA_MAP = "92803df7d98cffaf6d8551ac16dedc74a484efaa570d34fb6ed3d690ede8717b"

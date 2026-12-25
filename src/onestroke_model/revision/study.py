@@ -17,24 +17,20 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from onestroke_model.expert_candidate_pairs import LEGACY_CHARACTER_NAMES
-from onestroke_model.revision.common import (
-    CACHE,
-    DATA,
+from onestroke_model.revision.common import DATA, glyph, labels, samples
+from onestroke_model.revision.protocol import (
+    BLOCKS,
     DEV,
     PAPER,
+    RATERS,
+    VERSION,
+    WORK,
     digest,
-    glyph,
-    labels,
     read_csv,
-    samples,
     save_csv,
     save_json,
 )
 
-VERSION = "independent-v2-20261225"
-RATERS = ("R04", "R05", "R06")
-BLOCKS = ("A", "B", "C")
-WORK = CACHE / "independent"
 SPEC = PAPER / "spatial_score_development/frozen_spatial_score_v1.json"
 ROLES = ("candidate_instance_id", "reference_instance_id")
 

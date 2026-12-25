@@ -101,3 +101,16 @@ With one return there is no inter-rater estimate. With two the interval
 conditions on those two raters. A third is desirable. No generalization to
 a population of teachers, unseen writers or new character identities follows
 from this design.
+
+## Exploratory mixed-transform check
+
+The translation-only edit can be unusually easy because the intact
+foreground can match exactly. After inspecting pilot examples, add
+one stress condition per standard-test glyph. Compose the deletion with
+a bilinearly sampled scale of 0.975 or 1.025, a rotation of ±1.5 degrees
+and the same 12-pixel displacement. Pair with a placement-only control
+under the same warp. The score-independent hash fixes signs. Report
+spatial support and attribution as above, plus the fraction of pairs in
+which residual ink is larger for the edited image. Keep these results
+separate from the original translation-only intervention. No threshold
+or classifier is fitted to either outcome.

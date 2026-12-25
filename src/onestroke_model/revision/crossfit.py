@@ -21,16 +21,8 @@ from onestroke_model.losses.multilabel import (
     focal_loss_from_logits,
 )
 from onestroke_model.models.unet import UNet
-from onestroke_model.revision.common import (
-    CACHE,
-    FOLDS,
-    SEEDS,
-    checked_glyph,
-    digest,
-    fold_of,
-    samples,
-    save_json,
-)
+from onestroke_model.revision.common import FOLDS, SEEDS, checked_glyph, fold_of, samples
+from onestroke_model.revision.protocol import CACHE, digest, save_json
 
 SIZE = 160
 WIDTH = 16

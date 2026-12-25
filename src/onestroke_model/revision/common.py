@@ -2,56 +2,25 @@
 
 from __future__ import annotations
 
-import csv
-import hashlib
-import json
-from collections.abc import Iterable
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 from onestroke_model.data.dataset_qc import _sha256_array
+from onestroke_model.revision.protocol import (
+    PAPER,
+    read_csv,
+)
 from onestroke_model.spatial_score_development import _stable_fold
 
 DATA = Path("data/legacy_gt_v1/output_img")
-PAPER = Path("artifacts/paper_ijdar")
-DEV = PAPER / "spatial_score_development/development_features_and_predictions.csv"
 DIRECT = PAPER / "direct_ink_asds/direct_ink_asds_pairs.csv"
 QC = Path("artifacts/data_qc")
-CACHE = Path("artifacts/revision_work")  # raw data, predictions and weights stay local
 RESULTS = PAPER / "revision"
 SEEDS = (20260811, 314159, 271828)
 FOLDS = tuple(range(5))
 CHANNELS = ("vec1", "vec2", "vec3", "vec4", "vec5", "keypoint")
-
-
-def read_csv(path):
-    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
-        return list(csv.DictReader(stream))
-
-
-def save_csv(path: Path, rows: Iterable[dict]):
-    rows = list(rows)
-    if not rows:
-        raise ValueError(f"Empty table: {path}")
-    path.parent.mkdir(exist_ok=True, parents=True)
-    with path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def save_json(path: Path, data):
-    path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_text(
-        json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8"
-    )
-
-
-def digest(path: Path):
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def samples():

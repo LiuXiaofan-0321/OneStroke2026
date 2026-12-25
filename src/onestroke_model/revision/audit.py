@@ -9,17 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
-from onestroke_model.revision.common import (
-    DEV,
-    PAPER,
-    QC,
-    RESULTS,
-    SEEDS,
-    checked_glyph,
-    read_csv,
-    samples,
-    save_json,
-)
+from onestroke_model.revision.common import QC, RESULTS, SEEDS, checked_glyph, samples
+from onestroke_model.revision.protocol import DEV, PAPER, read_csv, save_json
 
 METRICS = (
     "macro_dice",
