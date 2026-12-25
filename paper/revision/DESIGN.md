@@ -1,0 +1,103 @@
+# Additional experiments for the IJDAR revision
+
+This is a dated analysis plan, 25 December 2026. The original outcomes were
+already known. This is neither a preregistration nor an independent replication
+of the old human study. The submitted source is the 17 September snapshot at
+`paper/releases/2026-09-17-submission`. The starting tree is `8ffc2a8`.
+
+## What does the parser contribute?
+
+1. Recover the project data from the original acquisition commit. Check all
+   stacked targets, the exclusion contract and both splits. Audit construction
+   of the sixth channel, pair selection and glyph reuse.
+2. Preserve all 18 training results and their original aggregation. Measure
+   overlaps separately from overall segmentation. For an auxiliary CPU-scale
+   U-Net experiment, use the same character folds as the published development
+   table. Every prediction for a pair must come from training on other
+   characters. The earlier delivery B2 saw training glyphs in this cohort and
+   cannot serve as this control.
+3. Cross-fit four U-Net variants with identical initialization within seed,
+   batches and augmentation. Compare independent overlapping predictions to an
+   exclusive softmax, remove endpoint supervision, and remove boundary
+   supervision. Use seeds 20260811, 314159 and 271828. Train 40 epochs without
+   test-based model selection. Pool pixel counts across held-out images
+   separately by seed. Define overlap as two or more positive direction
+   families. Report overlap detection F1 and exact recovery of the direction
+   set conditional on true overlap. Include a within-head control that removes
+   all but the largest positive direction logit at inference.
+4. Use the exact frozen ASDS on the 150 development pairs. Compare direct
+   thresholded ink, annotated union and cross-fitted predicted union. Compare
+   no alignment, centroid translation, constrained search, individual terms,
+   leave-one-term-out, equal weights, pixel overlap and shape baselines. Audit
+   differences with paired character resampling and within-character ordering.
+   Reuse the historical grouped weight selection separately.
+5. Keep the original single-cell diagnostic benchmark. Count empty findings
+   as failures. Separate hit, exact match, multicell extent, direction,
+   sign and joint correctness. Quantify how the metric changes with the
+   number of true cells and with the two reference styles. Use matched
+   baselines, including use of the silhouette alone. Never call a model
+   prediction a ground-truth segmentation.
+6. For a new image-level test, remove visible ink of a known family or
+   stroke while preserving overlapping ink contributed by the other strokes.
+   Rerun both rasters through the parser. Use image differences for spatial
+   support and predicted families for attribution. Compare with a
+   geometry-only, local orientation rule and a learned direct-ink feature
+   baseline. Report the failure of either method, even on a negative result.
+   Treat this as controlled intervention evidence, separate from feedback
+   ratings on natural pairs.
+7. Apply the unmodified B2 delivery model to the two official CCSE test
+   splits with no test calibration. Never train on CCSE images. Evaluate
+   on the common ontology below, plus an ambiguity check. Keep all images,
+   include the number of eligible visible edits, and report image-level
+   uncertainty with the absence of writer IDs disclosed. External parsing
+   and external score validity answer different questions.
+
+## CCSE crosswalk fixed before inference
+
+Use CCSE's official COCO polygon IDs. Map whole strokes to the five project
+families using the acquisition project's historical direction legend
+(`StrokeSegmentation/essay_pic/stroke_to_vector_1 11.56.56.png` in
+`7cffa3fbb29c5cbea8c9f7f3e485614b9ba77e49`).
+
+| Family | Conventional description | CCSE IDs |
+|---|---|---|
+| 1 | vertical, vertical hook, curved hook and vertical lift | 19, 25, 1, 24 |
+| 2 | left-falling and rising | 4, 3 |
+| 3 | horizontal | 8 |
+| 4 | right-falling, dot and oblique or reclining hook | 2, 18, 7 |
+| 5 | compound or residual | 5, 6, 9–17, 20–23 |
+
+ID 16 merges horizontal-hook and horizontal-left-falling strokes. The latter
+is compound and the former can be family 3, so exclude its support in a
+sensitivity analysis. No endpoint targets are available. Evaluate silhouette,
+direction and overlap separately. Pixel counts at intersections can depend
+on both the source annotation convention and rasterization. For a more
+conservative single-stroke check, use only horizontal, vertical, left-falling
+and right-falling strokes (IDs 8, 19, 4 and 2), ignoring all other annotated
+pixels. Neither zero-shot test equates CCSE's labels to the project labels.
+
+## Independent follow-up
+
+The public development table contains means, not three individual returns.
+Do not reconstruct missing ratings. The old 100-pair candidate file was never
+frozen and its selection algorithm can reuse a glyph. For a new follow-up
+take 100 same-character pairs with **200 distinct instances**, without
+replacement after excluding every development instance. Select and order
+without scores. Keep a second, separately analysed block of the 150
+development pairs for independent re-rating and direct panel comparison.
+Ten per cent hidden repeats per block are for intra-rater statistics only.
+An optional final block asks for a salient region on one new pair per
+character, after scalar judgments. Raters see neither scores, hypotheses,
+instance identifiers, repeat flags nor the key.
+
+The primary new analysis is Spearman correlation between the frozen
+annotated-union ASDS and the independent mean rating on the 100 new pairs.
+Direct ink and cross-fitted ASDS are paired comparisons. New judgments on the
+150 development pairs measure sensitivity to the panel. Do not merge them
+with author scores as the independent primary outcome. Report individual
+results, agreement and repeat consistency with character-cluster intervals,
+report missingness explicitly, and never count a repeat as an extra pair.
+With one return there is no inter-rater estimate. With two the interval
+conditions on those two raters. A third is desirable. No generalization to
+a population of teachers, unseen writers or new character identities follows
+from this design.
