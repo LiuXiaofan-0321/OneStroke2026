@@ -310,3 +310,24 @@ thresholds are frozen. Add two descriptive analyses.
 These checks use existing masks and the original training grid. They
 cannot identify an effect of a particular adaptation strategy, writer or
 style. CCSE-Kai inference with B2 had already begun before this amendment.
+
+## Granularity of the allocation criterion
+
+The first histogram results leave a measurement question. How much
+directional error can a signed cell histogram hide? A crossed pixel
+with two recorded families gives any one-label output at most one half
+credit there. But a different pixel in the same cell can cancel its
+histogram error. We add this analysis after studying the B2 allocation
+histograms, before measuring its pixel agreements.
+
+Compare histogram intersection at two resolutions on each of the same
+120 pairs and the same signed support. At the fine resolution average
+the six-component intersections pixel by pixel. At the coarser resolution
+aggregate by sign and cell first. Average both over the same pairs, and
+report the difference with paired character uncertainty. Keep the
+separate pooled-pixel analysis for the held-out U-Nets. Include the cell
+prior, the local moment regressor and the frozen B2 model. Use the per-pair
+ceiling for any independent one-label assignment as an analytic control
+at each resolution. This control uses true labels and is not an estimator.
+Compute it separately for every pair, without requiring the oracle choices
+for a reused image to agree across different comparisons.
