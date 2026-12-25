@@ -4,7 +4,16 @@ coding：fy、zrh、lxf
 
 本仓库是 2026 年“一笔成章”项目的独立模型工程。旧 OneStroke 仓库只作为数据、标签生成逻辑和 U-Net 权重来源参考，不继承旧训练框架。
 
-## 当前阶段目标
+## IJDAR 修订稿
+
+论文、补充材料及修订实验以 [paper/revision/README.md](paper/revision/README.md) 为入口。
+这里有[实验设计](paper/revision/DESIGN.md)、[逐项结果](artifacts/paper_ijdar/revision/)
+和[独立盲评说明](paper/revision/RATERS_zh.md)。
+原投稿版仍在 [2026 年 9 月 17 日快照](paper/releases/2026-09-17-submission/)。
+原有评估基准及服务接口保留原定义。论文新增的配准和归因方法只用于研究对照。
+盲评网页、内部题号对照、回收文件和身份资料均保存在仓库之外。
+
+## 原始模型工程目标
 
 7 月先完成数据、训练、评测和推理闭环：
 
@@ -127,7 +136,7 @@ SegFormer-B2 的云端训练顺序、三组消融、增强人工检查和验证�
 
 SegFormer 训练需要联网下载 Hugging Face 预训练权重，建议在云 GPU 环境运行。
 
-## IJDAR 投稿实验入口
+## IJDAR 初投稿实验入口
 
 当前研究管线围绕多标签笔画结构解析、受限参考对齐、结构一致性、
 受控鲁棒性和局部诊断反馈建立。先运行统一预检：

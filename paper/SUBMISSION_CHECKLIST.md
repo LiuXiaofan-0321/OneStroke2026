@@ -1,6 +1,8 @@
 # IJDAR Special Issue submission checklist
 
-Status date: 2026-09-17
+This checklist records the 17 September 2026 submission only. Use the
+[current revision checklist](revision/AUTHOR_CHECKLIST.md) for the new version.
+The former deadline, figure numbers and follow-up design below are historical.
 
 ## P0: required before submission
 
