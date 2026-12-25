@@ -41,7 +41,7 @@ jobs:
       - name: Compile supplementary material
         uses: xu-cheng/latex-action@v4
         with:
-          root_file: supplementary.tex
+          root_file: ESM_1.tex
           working_directory: paper
           compiler: latexmk
           args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
@@ -51,16 +51,19 @@ jobs:
         run: |
           set -euo pipefail
           test -s paper/manuscript.pdf
-          test -s paper/supplementary.pdf
+          test -s paper/ESM_1.pdf
+          python paper/tools/check_paper.py
           if grep -E \
             "Citation .* undefined|Reference .* undefined|There were undefined references|Overfull \\\\[hv]box" \
-            paper/manuscript.log paper/supplementary.log; then
+            paper/manuscript.log paper/ESM_1.log; then
             echo "LaTeX quality gate failed."
             exit 1
           fi
 
-      - name: Build online-editor source package
+      - name: Build source packages
         run: |
+          python paper/tools/build_submission_zip.py \
+            --output build/OneStroke2026_manuscript_latex.zip
           python paper/tools/build_online_package.py \
             --output build/OneStroke2026_online_latex.zip
 
@@ -69,7 +72,7 @@ jobs:
         run: |
           mkdir -p build/paper-pdf
           cp paper/manuscript.pdf build/paper-pdf/
-          cp paper/supplementary.pdf build/paper-pdf/
+          cp paper/ESM_1.pdf build/paper-pdf/
 
       - name: Upload compiled paper and online source package
         uses: actions/upload-artifact@v7
@@ -77,7 +80,8 @@ jobs:
           name: OneStroke2026-IJDAR-paper
           path: |
             build/paper-pdf/manuscript.pdf
-            build/paper-pdf/supplementary.pdf
+            build/paper-pdf/ESM_1.pdf
             build/OneStroke2026_online_latex.zip
+            build/OneStroke2026_manuscript_latex.zip
           if-no-files-found: error
           retention-days: 30

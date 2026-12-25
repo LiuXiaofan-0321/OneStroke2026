@@ -29,9 +29,6 @@ ROOT_FILES = (
     "sn-basic.bst",
 )
 
-# Fragments pulled in by \input{...}; they are not standalone documents.
-FRAGMENT_PATTERNS = ("sections/*.tex", "tables/*.tex")
-
 DEPENDENCY_PATTERN = re.compile(
     r"\\(input|include|includegraphics|bibliography)\*?\s*"
     r"(?:\[[^\]]*\]\s*)?\{([^{}]+)\}"
@@ -67,8 +64,8 @@ def collect(paper_root: Path) -> list[Path]:
             files.append(path)
         else:
             missing.append(name)
-    for pattern in FRAGMENT_PATTERNS:
-        files.extend(sorted(p for p in paper_root.glob(pattern) if p.is_file()))
+    # Traverse references from the manuscript only. Unused submission-era
+    # tables and ESM-only fragments should not travel in this archive.
     if missing:
         raise FileNotFoundError(
             "Missing required submission files: " + ", ".join(missing)
@@ -104,11 +101,7 @@ def collect(paper_root: Path) -> list[Path]:
         raise FileNotFoundError("\n".join(errors))
 
     # Guard the main-document contract the submission system relies on.
-    roots = [
-        p
-        for p in seen
-        if p.parent == paper_root.resolve() and p.name not in {"ESM_1.tex"}
-    ]
+    roots = [p for p in seen if p.parent == paper_root.resolve()]
     tex_roots = sorted(p.name for p in roots if p.suffix == ".tex")
     if tex_roots != ["manuscript.tex"]:
         raise RuntimeError(
