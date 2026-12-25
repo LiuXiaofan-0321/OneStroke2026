@@ -48,8 +48,8 @@ The apparent tolerance of a large compound transform is particularly
 sensitive to selection. Only 29 of 200 references passed the original
 screen at the highest level.
 
-Replaying the global transformations on an enlarged canvas found no
-foreground lost to cropping in the retained cases. Only 28 references
+Creating the retained global transformations lost no foreground
+to cropping in the enlarged-canvas check. Only 28 references
 passed the screen at every level of every global transform. On their
 504 observations the original mean loss was 8.173, compared with
 40.614 without registration. This check addresses clipping on retained
@@ -84,12 +84,16 @@ their no-registration values individually. These edits involve no
 intended global displacement. The extra 11.189 points under the original
 search can therefore be removed by changing the fit alone, without
 restoring any deleted ink. We do not treat this difference as a gain
-in structural sensitivity.
+in structural sensitivity. The fitted transform itself cropped reference
+pixels in 221 structural cases under the original search. Removing all
+cases with cropping under any policy leaves 4,540 edits and an increase
+of 9.940 points, which the added translation again eliminates.
 
 Forty-one of the 200 references have one or two inactive direction
 families. The coverage correction reduces the production score
 in 1,252 cases. The mean reduction across all 7,604 valid perturbations
-is 0.296 points and the maximum is 15.402. In a separate identity check, seven natural
+is 0.296 points (interval 0.208--0.394) and the maximum is 15.402.
+In a separate identity check, seven natural
 same-character pairs across styles score 20.239 on average and 50
 different-character pairs score 9.741 (Cliff's \(\delta=0.84\)
 \cite{cliff1993dominance}). The small positive set supports only a
@@ -137,7 +141,11 @@ The recorded-union and direct-ink ASDS rankings correlate at 0.997.
 Their respective associations with the panel are 0.55623 and
 0.55583, a paired difference of 0.00040 (95\% interval
 \(-0.0100\) to 0.0105). The same pattern persists on the 130 pairs
-without reused glyphs. No equivalence margin was specified.
+without reused glyphs. Six original pairs compare members of the same
+conservative group. Excluding these gives correlations of 0.501 and
+0.500. Removing all group reuse leaves 117 pairs, with correlations
+of 0.513 and 0.514 (difference \(-0.0015\), interval \(-0.0169\) to
+0.0119). No equivalence margin was specified.
 
 Figure~\ref{fig:scalar} places this difference alongside simpler
 controls. On aligned direct ink, DINOv2 patch cosine reaches 0.440
@@ -260,15 +268,18 @@ family accompanies a misplaced peak.
   \label{fig:failure}
 \end{figure*}
 
-\paragraph{Naturally written pairs.}
-The location of the direct-ink residual was held fixed across the
-allocation rules. In Table~\ref{tab:natural} the B2 predictions recover
+\paragraph{Unedited project pairs.}
+With the visible residual fixed, the B2 predictions in
+Table~\ref{tab:natural} recover
 the distribution of visible changes with a mean histogram intersection
 of 0.974. The difference from the local moment regressor is 0.277
 (95\% interval 0.254--0.301). The recorded masks leave 8.7\% of
 changed ink unassigned on average, compared with 9.4\% for B2. The
 two agree on the dominant family in all 120 pairs. All 40 identities
 occurred in B2 training, and these pairs reuse the same 120 images.
+Restricting evaluation to the 80 pairs across conservative groups
+gives 0.979 for the parser and 0.689 for the moment regressor
+(paired difference 0.290, interval 0.266--0.317).
 
 \input{tables/natural}
 

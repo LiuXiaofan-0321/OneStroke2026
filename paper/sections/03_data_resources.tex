@@ -1,10 +1,10 @@
 \section{Data and targets}
 \label{sec:data}
 
-Table~\ref{tab:cohorts} distinguishes the samples used to measure parsing,
-score association and attribution. We distinguish the recorded masks from the predicted
-masks used as inputs to the comparison. A model prediction never
-supplies a segmentation target.
+Table~\ref{tab:cohorts} distinguishes the samples used to measure
+parsing, score association and attribution. Only recorded annotations
+supply segmentation targets. Predicted masks enter the comparison
+as model outputs.
 
 \input{tables/data_cohorts}
 
@@ -28,9 +28,11 @@ strokes from the same paths and place markers automatically. Some
 images predate the first archived version of this program. The files
 do not establish the capture procedure for each batch, whether each
 marker was placed by a person, or how close it was to an actual pen
-contact. We use the stored masks throughout and test the effect of
-reconstructing them from the stroke rasters in Online Resource~1,
-Note~S1.
+contact. Reconstructing direction labels from the stroke JPEGs gives
+a pooled family IoU of 0.9947 with the stored masks in the QC cohort,
+but only 80 glyphs match exactly. We use the stored arrays in the
+main analyses. Online Resource~1, Note~S1 reports the differences and
+their effect on the estimates.
 
 \begin{figure*}[t]
   \centering
@@ -64,8 +66,16 @@ across either partition. Writer identities and individual training
 histories are unavailable. A sample index is not evidence of writer
 identity.
 
+Different rasters can still have highly similar shapes. In 95 of
+7,070 same-character pairs, at least 95\% of the smaller ink mask
+lies inside the other, without registration. These pairs concentrate
+in specific sample indices and may reflect re-rendering at different
+widths. We retain the frozen splits and repeat key comparisons with
+690 conservative groups defined by character and index pattern
+(Online Resource~1, Note~S1). No such group crosses either split.
+
 \label{sec:data-references}
-We use three external sources. From the Calli-Tongji open
+We use three sources of external data. From the Calli-Tongji open
 subset \cite{yunmo_jixin_2025}, we use the Ouyang Xun regular-script and
 Wang Xizhi running-script categories. A frozen SegFormer-B2 model
 (version v1) produced the 200 cached reference stacks before project QC.

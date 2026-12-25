@@ -11,7 +11,7 @@ on each project split with three seeds. U-Net starts from random
 weights, DeepLabV3+ from an ImageNet-1K ResNet-50 encoder and
 SegFormer-B2 from an ADE20K-fine-tuned checkpoint. These comparisons
 include pretraining and optimization choices. The 18 archived runs
-use \(512\times512\) inputs and validation-selected thresholds.
+use AdamW \cite{loshchilov2019decoupled}, \(512\times512\) inputs and validation-selected thresholds.
 Online Resource~1, Note~S3 gives training details and the audit of the
 test records.
 
@@ -69,7 +69,7 @@ with the original steps (0.05 and \(1^\circ\)), hence \(17\times25=425\)
 candidates. We also examine the additional translation of
 Sect.~\ref{sec:alignment-method}. All policies use paired observations.
 We retain the original clipping screen for comparability and check it
-by replaying transforms on a larger canvas. Online Resource~1, Note~S4
+by replaying both the input and fitted transforms on a larger canvas. Online Resource~1, Note~S4
 gives the levels and complete-case analyses.
 
 \subsection{Human association and scalar controls}
@@ -80,8 +80,9 @@ of the three ordinal ratings by Spearman correlation using average ranks
 for ties. We separately measure within-character concordance. For each
 character, we count how often a score orders two pairs in the same way
 as their mean ratings, omit tied judgments and give half credit to a
-score tie. We then average over characters. We repeat the correlation
-analysis on a maximum set of disjoint pairs selected without ratings.
+score tie. We then average over characters. We repeat the correlation analysis with
+maximum sets of disjoint pairs, first by raster and then by the
+conservative groups of Note~S1. Neither selection uses ratings.
 
 The original inter-rater summary uses two-way absolute-agreement
 intraclass correlations, ICC(2,1) and ICC(2,3)
@@ -151,9 +152,10 @@ character contains an error. A further exploratory check on the
 halfway between search steps and includes a placement-only control.
 
 \paragraph{Natural pairs.}
-The three standard-test instances per identity yield three unordered
-pairs, 120 in total. All methods use the original direct-ink transform.
-Allocation rules share the signed support in Eq.~\eqref{eq:support}. We substitute recorded family labels into
+The three standard-test records per identity yield 120 unordered
+pairs. Eighty compare distinct groups under the dependence screen. All methods use the original direct-ink transform.
+Allocation rules share the signed support in Eq.~\eqref{eq:support}.
+We substitute recorded family labels into
 Eq.~\eqref{eq:allocation} to define the target distribution. We compare
 a training-set spatial prior, extremely randomized trees
 \cite{geurts2006trees} on local ink moments and the B2 family maps.
@@ -178,6 +180,6 @@ within each draw. The original perturbation summaries use 5,000
 reference draws. We report descriptive contrasts across related controls
 and distinguish them from the four original family-level registration
 comparisons. Those tests use two-sided signed ranks
-\cite{wilcoxon1945} on per-reference mean differences with Holm correction.
+\cite{wilcoxon1945} on per-reference mean differences with Holm correction \cite{holm1979}.
 Intervals condition on the fitted parsers and observed panel. They
 cannot quantify variation across unobserved writers or teachers.

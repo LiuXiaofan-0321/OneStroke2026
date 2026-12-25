@@ -4,6 +4,7 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{xurl}
+\hypersetup{pdftitle={Online Resource 1 for Reference-Conditioned Structural Assessment of Low-Resource Chinese Calligraphy},pdfauthor={Xiaofan Liu, Ronghao Zhang, Yuan Feng}}
 \newcommand{\asds}{\mathrm{ASDS}}
 \newcommand{\sheading}[1]{\par\medskip\noindent\textbf{#1}\par\nobreak\smallskip}
 \newcommand{\panelcaption}[2]{\par\smallskip\noindent{\footnotesize\textbf{Fig. S#1.} #2\par}}
@@ -38,6 +39,7 @@ external label mapping, the original and auxiliary training procedures,
 registration controls, the human comparison and the localization tests.
 The final note identifies the archived input files.
 
+\pdfbookmark[1]{S1. Acquisition and quality control}{note-S1}
 \section*{Note S1. Acquisition and quality control}
 
 The available collector can export a character and each stroke from
@@ -79,6 +81,35 @@ labels, including 9,085 with at least three. The largest multiplicity is
 four. Of 175,950 marker pixels, 132 are outside the family union.
 
 \clearpage
+\sheading{Reconstruction from isolated JPEGs}
+The rule in \path{StrokeSegmentation/data/tools/tool.py} marks a
+pixel when any RGB value is below 240. The per-character table in
+\path{StrokeSegmentation/data/asset/stroke_vector_mapping.py} gives
+the family. We applied this rule to 5,754 isolated images for the
+840 complete samples. The union of family-specific pixel sets from
+the reconstruction and the stored masks was used as the denominator
+of a pooled IoU, keeping different families distinct. Over all 840
+glyphs it was 0.99477. Exactly 80 glyphs (indices 19 and 20 of every
+identity) agreed at every family pixel. The last archived mask script
+explicitly selects these two indices. We cannot establish the cause of
+the discrepancies for the other indices.
+
+Over the 769 QC glyphs, pooled family IoU was 0.99466. Of 15,196,525
+stored family memberships, the replay omitted 60,922 and added 20,412.
+In 25,811 of those disagreements the opposing mask of the same family
+had no pixel within a one-pixel square radius. We therefore retain the
+original masks as the targets and use reconstruction only as a
+sensitivity check.
+
+With the input images and B2 v1 predictions fixed, replacing the stored
+project test targets with reconstructed targets changed mean family
+Dice from 0.95814 to 0.95873 (paired change 0.00059, 95\% interval
+0.00052--0.00068). Exact label-set recovery at crossings changed from
+0.789 to 0.793. On the fixed 150 rated pairs the reconstructed unions
+gave \(\rho=0.55794\) for ASDS against 0.55623 with the archived unions,
+a difference of 0.00171 (interval \(-0.00718\) to 0.01094). The replay
+did not alter case selection or training.
+
 \noindent\makebox[\linewidth][c]{\includegraphics[width=0.89\linewidth]{figures/revision/figure3_dataset_overview.pdf}}
 \panelcaption{1}{Project screening, one retained example per identity and the
 seven same-character pairs available in the two Calli-Tongji categories.
@@ -86,7 +117,44 @@ The external pairs illustrate cross-style variation. Source: Tongji
 University, Ye Chen's Team and Yiguan Shufa, Calli-Tongji open subset,
 CC~BY-NC~4.0. The external rows are based on model-derived reference masks.}
 
-\section*{Note S2. External stroke categories}
+\clearpage
+\sheading{Possible dependence across different renderings}
+Exact duplicates do not capture the case where a thinner rendering
+lies almost entirely inside a thicker one. We screened all 7,070
+unordered pairs within the 40 QC identities, without registration. For
+foreground masks \(A,B\) we calculated Dice and
+\(\lvert A\cap B\rvert/\min(\lvert A\rvert,\lvert B\rvert)\).
+The maximum foreground Dice was 0.906. No pair met the original rule
+requiring both foreground Dice and mean six-channel Dice of at least
+0.995. However, 95 pairs had containment of at least 0.95. All fell
+into two patterns, highlighted below.
+
+\noindent\makebox[\linewidth][c]{\includegraphics[width=.97\linewidth]{figures/revision/nesting.pdf}}
+\panelcaption{2}{Screening for containment. (a) The coloured symbols
+show the two index patterns. (b) Shared ink is dark, and unshared ink
+is orange. The first example uses the first test identity. The second
+is the highest foreground Dice in the screen.}
+
+In a post hoc sensitivity analysis we grouped indices 19 and 20
+within each character and indices 15--17 within characters 20--39.
+Minimum containment was 0.932 in the first pattern (40 pairs) and
+0.977 in the second (58 pairs), rounded to three decimals. No group
+crosses either split. Neither
+a common path nor a common writer can be inferred with certainty.
+
+Within each group we kept the first image when sorting by the hash of
+\mbox{\texttt{render-group-v1|sample\_id}} (SHA-256, with the sample
+ID substituted). This leaves 690 records. The standard
+split contributes 530/80/80 and the character-disjoint split
+488/100/102. With 80 project test images, the frozen B2 v1 model has
+family Dice 0.958 and overlap F1 0.815. On one unedited pair per
+identity, visible allocation agreement is 0.978 versus 0.691 for
+local moments. This is an evaluation subset. The models were not
+refitted to the reduced corpus.
+
+\clearpage
+\pdfbookmark[1]{S2. External stroke categories and transfer}{note-S2}
+\section*{Note S2. External stroke categories and transfer}
 
 We use the official CCSE test images and COCO annotations of Liu et al.
 (\url{https://github.com/lizhaoliu-Lec/CCSE}). We decode polygons and run-length masks at native size and unite them within families. The mapping follows the source legend and was fixed before transfer inference. Character-specific assignments can differ.
@@ -115,7 +183,30 @@ hook. The first sensitivity analysis ignores pixels covered by this
 category. The second evaluates only four families, ignoring all pixels
 covered by strokes outside IDs 8, 19, 4 and 2. Background pixels remain eligible for false positives.
 
+\sheading{Transfer model}
+The B2 v1 checkpoint was trained on the pre-QC standard split, with 600
+training, 120 validation and 120 test samples. All its test samples survive QC.
+No image or six-channel mask digest is shared between the pre-QC
+training and test partitions. The training partition contains 70 images
+that QC later excluded. Its family thresholds, in channel order, are approximately
+0.911, 0.871, 0.911, 0.931 and 0.931. The endpoint threshold is 0.258.
+All transfers use the unchanged full-precision thresholds in
+\path{configs/segformer_b2_v1_delivery.yaml}. Neither CCSE dataset
+enters training, model selection or threshold calibration.
+
+CCSE-HW has no empty masks. In CCSE-Kai, 735 run-length records
+flagged as crowds contain only background. A further 42 polygons
+rasterize to zero area (28 horizontal and 14 vertical). These affect
+498 images in total. We neither draw replacement labels nor count
+these records as removable strokes. Missing polygons can penalize
+a correct prediction. We repeat the analysis on the 439 images
+without an empty record. Six of the 937 CCSE-Kai identities are
+present in the project corpus. CCSE-HW does not supply character
+names in the test metadata. No test image from either source has
+an identical padded grayscale raster in the project corpus.
+
 \clearpage
+\pdfbookmark[1]{S3. Parser training and audit}{note-S3}
 \section*{Note S3. Parser training and audit}
 
 \sheading{Original models}
@@ -149,8 +240,12 @@ images and capped at 100. The boundary loss sums BCE and soft Dice
 loss on the difference between dilation and erosion. Per-channel
 thresholds maximize validation Dice on the grid 0.10 to 0.90 in steps
 of 0.05. The final grid point is selected for 44 of 45 family thresholds
-on the standard split and 26 of 45 on the disjoint split. No further
-threshold search was made using the test data.
+on the standard split and 26 of 45 on the disjoint split. We checked the argmax
+of every archived calibration curve. For the 70 family thresholds
+at the upper bound, the median increase in validation Dice from
+0.85 to 0.90 was 0.00089, with a maximum of 0.00726. The grid does
+not establish the optimum beyond 0.90. We did not select further
+thresholds using test data.
 
 \input{tables/supplementary_families}
 
@@ -191,7 +286,9 @@ prediction by nearest neighbour to the original 500-pixel canvas.
 For each seed, we sort the training samples of a character by SHA-256
 of the string \path{budget-v1|seed|sample_id}, substituting the decimal
 seed and the original slash-separated identifier. We keep the first
-one or the first four. The sets are nested. In each epoch the one-image
+one or the first four from distinct groups defined in Note~S1. We
+added this grouping after the image audit, before evaluating either
+training budget. The sets are nested. In each epoch the one-image
 condition supplies the same example four times, with separate random
 augmentation draws. The four-image condition supplies each once.
 The position of each character within every shuffled batch and the
@@ -200,29 +297,7 @@ characters, giving 30--33 or 120--132 unique training examples.
 The full auxiliary model uses more updates than either limited budget.
 
 \clearpage
-\sheading{Transfer model}
-The B2 v1 checkpoint was trained on the pre-QC standard split, with 600
-training, 120 validation and 120 test samples. All its test samples survive QC.
-No image or six-channel mask digest is shared between the pre-QC
-training and test partitions. The training partition contains 70 images
-that QC later excluded. Its family thresholds, in channel order, are approximately
-0.911, 0.871, 0.911, 0.931 and 0.931. The endpoint threshold is 0.258.
-All transfers use the unchanged full-precision thresholds in
-\path{configs/segformer_b2_v1_delivery.yaml}. Neither CCSE dataset
-enters training, model selection or threshold calibration.
-
-CCSE-HW has no empty masks. In CCSE-Kai, 735 run-length records
-flagged as crowds contain only background. A further 42 polygons
-rasterize to zero area (28 horizontal and 14 vertical). These affect
-498 images in total. We neither draw replacement labels nor count
-these records as removable strokes. Missing polygons can penalize
-a correct prediction. We repeat the analysis on the 439 images
-without an empty record. Six of the 937 CCSE-Kai identities are
-present in the project corpus. CCSE-HW does not supply character
-names in the test metadata. No test image from either source has
-an identical padded grayscale raster in the project corpus.
-
-\clearpage
+\pdfbookmark[1]{S4. Registration and mask interventions}{note-S4}
 \section*{Note S4. Registration and mask interventions}
 
 Each of the 200 cached masks contributes 42 attempted perturbations. A
@@ -265,7 +340,7 @@ to a changed image.
 \clearpage
 \input{tables/supplementary_alignment_ablation_breakdown}
 
-For the original protocol the clipping screen uses a transformed
+For the original protocol the input clipping screen uses a transformed
 bounding box expanded by half a pixel and checks pixel loss on integer
 translations. A sensitivity analysis replays each retained scale,
 rotation and translation on a larger canvas, checking the foreground
@@ -283,6 +358,20 @@ and nine erosions.
 \clearpage
 \input{tables/supplementary_holm}
 \input{tables/supplementary_clipping}
+
+Clipping can also arise when applying the estimated transformation
+to the reference. We repeated the enlarged-canvas check for all six
+registration policies, testing the union of the six channels after
+each operation. In the order centroid, original, coarse wide, fine
+wide and original with extra translation, the fitted warp cropped
+28, 27, 41, 27 and 28 global comparisons and 176, 221, 211, 221 and
+zero structural comparisons. The identity fit crops none. Excluding
+a case if any policy crops it leaves 2,722 global and 4,540 structural
+comparisons, still covering all 200 references. The original grid
+reduces the global penalty by 30.082 points (95\% interval
+29.454--30.725) against no registration. Its increase in structural
+penalty is 9.940 (8.908--10.973). The extra translation again
+recovers the unregistered structural results.
 
 The production and coverage scores agree on every self-comparison.
 Including those 200 zero differences in the correction summary gives
@@ -333,6 +422,7 @@ only. No HCSU style descriptions or human similarity scores enter the
 analysis.
 
 \clearpage
+\pdfbookmark[1]{S5. Human comparisons and scalar controls}{note-S5}
 \section*{Note S5. Human comparisons and scalar controls}
 
 \sheading{Selection and agreement}
@@ -371,7 +461,9 @@ Intervals for other scores hold their definitions fixed. Concordance
 and the 130-pair sensitivity analysis use the stored out-of-fold
 predictions. The sensitivity subset is a maximum collection of disjoint
 pairs within each identity. A deterministic hash chooses among equally
-large collections without consulting ratings or scores.
+large collections without consulting ratings or scores. We also find
+a maximum set of pairs with no reuse of the groups in Note~S1, breaking
+ties in pair-ID order. This leaves 117 pairs covering all 40 characters.
 
 \clearpage
 \input{tables/supplementary_scalar}
@@ -402,8 +494,7 @@ resizes the full square to 224 pixels with bicubic interpolation,
 duplicates grayscale into three channels and uses ImageNet normalization.
 We report the last-layer class-token cosine and the mean cosine of the
 256 spatially corresponding token pairs. The crop sensitivity follows
-the model card's 256-pixel resize and 224-pixel centre crop. We do not
-tune the encoder or choose a layer on the ratings.
+the model card's 256-pixel resize and 224-pixel centre crop. The feature extractor and layer are fixed across all pairs.
 
 \input{tables/supplementary_visual}
 
@@ -419,12 +510,21 @@ interior. These are descriptive checks on the rated sample.
 \input{tables/supplementary_range}
 \input{tables/supplementary_weights}
 
+As a sensitivity check we dropped each of the 21 sample indices in turn,
+removing a pair if either member had that index. Recorded ASDS
+correlations ranged from 0.501 to 0.609. The index is a recording
+variable and does not identify the writer. Removing all pairs touching
+either flagged batch, including images with no other retained member
+in the pair set, leaves 94 pairs across 37 characters. The correlation
+is 0.517 for the recorded union and 0.511 for direct ink.
+
 The full set of 861 candidates contains many near-ties in the induced
 rank order. Across resamples, even the polar weight can move across
 most of its feasible range. The fitted weights should not be read as
 measures of the perceptual importance of each component.
 
 \clearpage
+\pdfbookmark[1]{S6. Location and attribution}{note-S6}
 \section*{Note S6. Location and attribution}
 
 \sheading{Original rules}
@@ -561,6 +661,7 @@ estimate cannot receive more than \(1/k\) credit. The all-pixel average
 describes how much this constraint matters beyond the crossings.
 
 \clearpage
+\pdfbookmark[1]{S7. Input versions and traceability}{note-S7}
 \section*{Note S7. Input versions and traceability}
 
 

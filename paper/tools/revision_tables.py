@@ -661,7 +661,7 @@ def natural():
         )
     table(
         "natural",
-        r"Natural test pairs ($N=120$, 40 characters). Histogram intersection against two recorded targets, with 95\% intervals. The visible target partitions direct ink. The full target includes changes hidden inside common ink. The last column is agreement on the dominant family of visible change.",
+        r"Unedited test pairs ($N=120$, 40 characters). Histogram intersection against two recorded targets, with 95\% intervals. The visible target partitions direct ink. The full target includes changes hidden inside common ink. The last column is agreement on the dominant family of visible change.",
         ["Method", "Visible target", "Full target", "Dominant family"],
         rows,
     )
@@ -684,7 +684,7 @@ def heldout():
         )
     table(
         "supplementary_heldout",
-        r"Natural allocation on the same 120 pairs, training without each test identity. Visible and Full are mean cell-histogram intersections and Top is dominant-family accuracy. Pixels and Crossings give per-pixel agreement over all changed ink and over recorded multi-family changes, respectively.",
+        r"Allocation on the same 120 unedited pairs, training without each test identity. Visible and Full are mean cell-histogram intersections and Top is dominant-family accuracy. Pixels and Crossings give per-pixel agreement over all changed ink and over recorded multi-family changes, respectively.",
         ["Output", "Visible", "Full", "Top", "Pixels", r"Crossings [95\% CI]"],
         rows,
         esm=True,

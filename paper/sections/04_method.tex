@@ -24,7 +24,7 @@ The training loss is
  \label{eq:loss}
 \end{align}
 The original training runs use class-weighted binary cross entropy
-(BCE), focal parameters \(\gamma=2\), \(\alpha=0.75\) and a boundary
+(BCE), focal loss \cite{lin2017focal} with parameters \(\gamma=2\), \(\alpha=0.75\) and a boundary
 loss on the morphological gradients of all six outputs. Inference takes
 only image pixels. Character identity is used to pair images outside the
 parser.
@@ -130,13 +130,17 @@ grid cell \(b\), we assign
 \end{align}
 Bin zero holds unassigned ink. Summing over \(c=0,\ldots,5\) gives
 \(\lvert b\cap D^s\rvert\) exactly. A pixel at a two-family crossing
-thus contributes half a unit to each. A missed prediction leaves a
+thus contributes half a unit to each. Once inactive families receive
+zero and active labels are treated symmetrically, the unit-sum
+constraint fixes this share uniquely. Equal shares do not imply equal
+model confidence. A missed prediction leaves a
 visible discrepancy in the unassigned bin. No parser can improve the
 location metric simply by changing how many labels it emits on this
 fixed support.
 
 We report the family with the largest total assigned mass over signs
-and cells, abstaining if there is no assigned mass. For spatial extent
+and cells, breaking ties by family index and abstaining if there is no
+assigned mass. For spatial extent
 we sort cells by their total changed ink, retaining the shortest prefix
 covering 90\% of the mass. Ties follow row-major order. This threshold
 produces a compact region proposal and we also test 80\% and 95\%.

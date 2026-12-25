@@ -1,0 +1,18 @@
+{
+  "source": "a0b1c5157fb720ba881ee2f2b29c5127dda0c8f9df0b9ca0fd35fe64c998bde9",
+  "examples": [
+    {
+      "first": "0/19",
+      "second": "0/20",
+      "dice": 0.7331644733219537,
+      "containment": 1.0
+    },
+    {
+      "first": "35/15",
+      "second": "35/17",
+      "dice": 0.9061083986090133,
+      "containment": 0.9927647783251231
+    }
+  ],
+  "selection": "First test index pair and highest raw Dice pair. No alignment or normalization."
+}
