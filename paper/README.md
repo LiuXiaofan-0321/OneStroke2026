@@ -2,6 +2,10 @@
 
 ## Current revision
 
+The [transfer and scoring follow-up](revision/TRANSFER_SCORING.md) compares
+combined stroke decisions and structural scores on the same cases. See the
+[three-page summary](revision/TransferScoring.pdf) for the paired estimates.
+
 The [additional evidence](revision/RTX5080.md) covers the 90 CUDA fits, frozen B2
 transfer and the second panel on the same 150 pairs. The [Chinese handoff](revision/HANDOFF_zh.md)
 distinguishes these results from the earlier manuscript snapshot.
