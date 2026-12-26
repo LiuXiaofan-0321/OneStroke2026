@@ -1,0 +1,178 @@
+% Compile this standalone research note with pdfLaTeX in paper/revision/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,top=22mm,bottom=21mm,headheight=23pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scale=.94]{sourcesans}
+\usepackage{booktabs,ragged2e,tikz,fancyhdr}
+\usepackage{hyperref}
+\hypersetup{pdftitle={OneStroke | Character-held-out parsing, transfer and reader comparison},
+ pdfauthor={OneStroke},colorlinks=true,urlcolor=teal}
+\definecolor{ink}{HTML}{152E40}
+\definecolor{lagoon}{HTML}{006B68}
+\definecolor{slate}{HTML}{435D69}
+\definecolor{fine}{HTML}{B9CBD0}
+\definecolor{amber}{HTML}{A34718}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.20}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{lagoon}ONESTROKE\quad\color{slate}IJDAR revision}
+\fancyhead[R]{\sffamily\small\color{slate}Experimental results\quad / \quad 26 December 2026}
+\fancyfoot[L]{\sffamily\small\color{slate}Research supplement\quad$\cdot$\quad Pointwise 95\% intervals from 10,000 paired bootstrap draws}
+\fancyfoot[R]{\sffamily\bfseries\color{lagoon}\thepage\ / 4}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{fine}\leaders\hrule height .6pt\hfill}}
+\newcommand{\topic}[3]{%
+ {\sffamily\bfseries\color{lagoon}\small #1\par}
+ {\sffamily\bfseries\fontsize{25}{27}\selectfont #2\par}
+ \vspace{1mm}{\large\RaggedRight #3\par}\vspace{1mm}}
+\newcommand{\sub}[1]{\par\addvspace{3mm}{\sffamily\bfseries\color{lagoon}\fontsize{13}{15}\selectfont #1\par}\nopagebreak}
+\newcommand{\note}[1]{{\sffamily\color{slate}\fontsize{9.7}{11.6}\selectfont\RaggedRight #1\par}}
+\newcommand{\tbl}[3]{\par\begingroup\sffamily\fontsize{9.6}{11.5}\selectfont
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}
+ \toprule #2\\\midrule #3\bottomrule
+ \end{tabular*}\par\endgroup}
+\newcommand{\bigpair}[4]{\par\addvspace{1mm}
+ \begin{minipage}[t]{.49\linewidth}\sffamily\small\bfseries #1\par
+ {\fontsize{16}{19}\selectfont\color{lagoon}#2\par}\end{minipage}\hfill
+ \begin{minipage}[t]{.49\linewidth}\sffamily\small\bfseries #3\par
+ {\fontsize{16}{19}\selectfont\color{lagoon}#4\par}\end{minipage}\par\addvspace{1.5mm}}
+\newcommand{\whisker}[3]{%
+ \begin{tikzpicture}[baseline=-.6ex,x=4.5cm,y=1cm]
+ \path[use as bounding box] (0,-.105) rectangle (.75,.11);
+ \draw[fine,thin] (0,0)--(.75,0);
+ \foreach \x in {0,.25,.50,.75}{\draw[fine] (\x,-.075)--(\x,.075);}
+ \draw[lagoon,line width=1.25pt] (#1,0)--(#3,0);
+ \fill[lagoon] (#2,0) circle[radius=2.15pt];
+ \end{tikzpicture}}
+\input{cuda_values.tex}
+\begin{document}\color{ink}\RaggedRight
+\topic{01\quad / \quad NATURAL PAIRS}{Where overlap changes attribution}
+{The overlapping parser recovers more of the correct stroke families at
+crossings than either single-label method. These crossings account for
+\crossingPct{} of the changed ink in 120 natural pairs.}
+
+\sub{Recovered target mass at crossings}
+\bigpair{Overlapping minus one-label projection}{\crossProjected}
+{Overlapping minus trained exclusive}{\crossExclusive}
+Of \changedN{} changed pixels, \crossingN{} carry multiple stroke families.
+The first comparison changes only the decoding of the same model output.
+The second trains a separate classifier with one decision per pixel.
+Each point on a true crossing splits its unit of target mass across the
+active families. A single label can recover at most half of that mass.
+
+\sub{Agreement at three spatial scales}
+\tbl{lrrrr}{Model or decoding & Crossing pixels [95\% CI] & All pixels & Signed cells & Top family}{\allocationRows}
+\note{Each pixel contributes the sum of the smaller predicted and target shares in each family, including a bin for unassigned ink.
+The first two columns pool mass before division. The last two give equal weight to pairs.
+Signed cells pool directions and the sign of the change on a $3\times3$ grid. Top family is the fraction of dominant labels recovered.}
+
+\sub{How much of the total difference comes from crossings?}
+\tbl{lrrrr}{Comparator & At crossings [95\% CI] & From crossings & From elsewhere & Overall [95\% CI]}{\contributionRows}
+\note{All differences subtract the comparator from the overlapping model. The first column divides by crossing pixels. The next two divide by all changed pixels, so they sum to the overall difference before rounding.}
+
+\sub{From pixels to regional feedback}
+For signed-cell agreement the differences are \cellProjected{} against the one-label
+projection and \cellExclusive{} against the trained exclusive model. Pooling families within a
+cell can cancel pixel-level errors. A better allocation at an individual crossing therefore need
+not yield a comparable gain in regional feedback.
+
+\sub{Sensitivity to related renderings}
+Restricting the comparison to 80 pairs drawn from different rendering groups gives
+crossing differences of \subsetProjected{} and \subsetExclusive{}, respectively.
+The grouping uses image similarity and carries no information about writer identity.
+
+\vfill
+\note{The parser never saw the test character during fitting. Alignment and the set of changed ink pixels are fixed across methods. All three seeds stay together when resampling the 40 characters. These targets measure consistency with the recorded family masks. Readers supplied no location labels for these pairs.}
+
+\newpage
+\topic{02\quad / \quad CHARACTER-HELD-OUT PARSING}{What does extra annotation buy?}
+{Four labelled examples per character raise average family Dice and endpoint F1,
+but crossing detection falls. The Dice gain appears in two of the three seeds.}
+
+\sub{Equal updates in the two annotation budgets}
+\tbl{lrrr}{Labels per character & Family Dice [95\% CI] & Overlap F1 [95\% CI] & Endpoint F1 [95\% CI]}{\budgetRows}
+\note{Each character appears four times per epoch, with one repeated example or four distinct ones. The full-data models below make more updates. Coloured markers serve as endpoint proxies.}
+
+\sub{Full-data training and decoding}
+\tbl{lrrrrrr}{Model or decoding & Family Dice & Ink Dice & Overlap F1 & Exact cross. & Exact single & Endpoint F1}{\segRows}
+\note{Family Dice averages five directions. Exact recovery requires the entire predicted set to match the target, conditional on a crossing or a single-family target. Only the one-label projection shares its fitted weights with the full overlapping model.}
+
+\sub{Paired differences from the overlapping model}
+\tbl{lrrr}{Comparator & Family Dice [95\% CI] & Exact single [95\% CI] & Ink Dice [95\% CI]}{\effectRows}
+\note{Overlapping minus comparator. When evaluation retains just one representative in each of 690 rendering groups, the family Dice difference against exclusive training is \groupDice.}
+
+Removing endpoint supervision, including its boundary term, improves overlap
+F1 in all three seeds. Projection keeps the largest active logit. The exclusive
+softmax splits the training target across valid families but emits one class.
+
+\sub{Transfer of the same auxiliary models}
+\tbl{lrrrrr}{Test set & Images & Overlapping & Projection & Exclusive & Overlapping $-$ exclusive [95\% CI]}{\externalRows}
+\note{Family Dice improves over projection but trails exclusive training. Intervals resample images with all 15 fits held fixed. Kai excludes images with empty masks and six shared characters.}
+
+\vfill
+\note{Run design\quad 769 glyphs, 40 characters, five folds, three seeds, six settings. Each U-Net starts from scratch and uses epoch 40, batches of eight and $160\times160$ inputs. The 90 fits total 205,440 updates on one RTX 5080. We pool held-out counts per seed and average across seeds.}
+
+\newpage
+\topic{03\quad / \quad FROZEN SEGFORMER-B2}{Which stroke family was removed?}
+{On external handwriting, filling unassigned ink raised family Dice from 0.493
+to 0.591. It corrected 10 deletion decisions and introduced 20 new errors.}
+
+\sub{Family parsing before and after ink constraints}
+\tbl{lrrrrrr}{Test set & Images & Frozen & Clipped & Filled & Filled $-$ frozen [95\% CI] & Exact crossing}{\supportRows}
+\note{The middle columns report five-family Dice. The final column gives exact crossing recovery before and after filling. The 439 complete Kai images are a subset of all 937 Kai images. Shared project identities are retained here.}
+
+The released B2 uses its original thresholds on a $512\times512$ canvas.
+Clipping removes predicted labels outside observed ink (grey level below 240).
+Filling assigns the highest-scoring family to unlabelled ink. This matches the
+ink silhouette by construction and cannot add a second label at a crossing.
+
+\sub{Correct decisions on matched deletions}
+\tbl{lrrrrrrr}{Test set & Edits & Frozen & Filled & SVM & Local & Gains / losses & Filled $-$ frozen [95\% CI]}{\editRows}
+\note{Entries are numbers correct. Gains and losses count errors corrected and introduced by filling, relative to frozen B2. The last column gives the paired change in accuracy. Clipping alone preserves every frozen decision. SVM uses the residual shape and Local uses neighbourhood moments.}
+
+\sub{Localization and comparison with direct ink}
+\tbl{lrrrrr}{Test set & Pixel IoU & Grid IoU & Top hit & Frozen $-$ SVM [95\% CI] & Filled $-$ SVM [95\% CI]}{\locationRows}
+\note{We whiten one stroke's exclusive ink and shift the image by 12 pixels. Translation refinement recovers the changed pixels exactly in this controlled task. Grid IoU compares the cells covering 90\% of the residual with all affected cells. Top hit counts a correct highest-mass cell. The last two contrasts compare family accuracy at that same registration.}
+
+\sub{Scope of the transfer test}
+The project test covers familiar characters. CCSE-HW supplies handwriting and
+CCSE-Kai supplies automatically annotated typeface images. We map whole strokes
+to five families. Two images support parsing but have no eligible deletion.
+
+\vfill
+\note{Intervals resample project characters or external images. Writer IDs are unavailable for clustering on the external sets. The handwritten coverage problem motivated ink completion. Both the original decoder and the exploratory comparisons are retained, with no fitting or threshold selection on either external test.}
+
+\newpage
+\topic{04\quad / \quad HUMAN RE-RATING}{The same pairs, a second panel}
+{Three new readers rated the 150 development pairs from 40 characters.
+The study lead confirmed separate, blinded scoring and no earlier involvement
+in the project, paper or ratings. Each form also contained 15 hidden repeats.}
+
+\sub{Association of fixed scores with the mean rating}
+\tbl{lrrrr}{Input to the score & Original $\rho$ & New $\rho$ (0 to 0.75) & New $\rho$ [95\% CI] & Versus direct [95\% CI]}{\readerRows}
+\note{Spearman correlations. Each difference uses the new panel on both sides. Predicted unions use the per-channel majority of three held-out CUDA predictions. The original panel included two authors and a collaborating specialist. For that panel the CUDA overlap-minus-direct contrast is \olderDelta.}
+
+\sub{Agreement and the response pattern}
+\bigpair{Single-reader ICC(A,1)}{\singleICC}{Mean-of-three ICC(A,3)}{\meanICC}
+Two files have identical answers on all 165 keyed presentations. The third
+differs on seven presentations, all from pairs that appeared twice.
+All three agree on 143 of 150 first encounters. The mean equals 4 on 98 pairs.
+These features matter when interpreting the high ICC values. Across the
+45 retests, 38 ratings match exactly. Pooled quadratic-weighted kappa is
+\repeatKappa. Individual exact retest agreement ranges from 53.3\% to 100\%.
+
+\sub{Panel shift and within-character ordering}
+New ratings average \ratingShift{} points higher on the five-point scale.
+The two panel means correlate at \newOld. For annotated unions the correlation
+change from the original to the new panel is \newOldDelta.
+Among 117 non-tied pairwise orderings across 33 informative characters, mean
+within-character agreement is \newWithin{} for annotated unions and
+\newDirectWithin{} for direct ink. The other 93 comparisons are tied.
+
+\sub{Sensitivity of the differences in $\rho$ against direct ink}
+\tbl{lrr}{Analysis & Annotated union [95\% CI] & Overlapping [95\% CI]}{\readerSensitivity}
+\vfill
+\note{The original forms randomize the nominal repeat order. We used each reader's first encounter and reserved the other response for retest analysis. Intervals resample characters, conditional on these readers. This secondary comparison reuses the development pairs. The planned 100 new pairs and location task have no responses in these CSV files.}
+\end{document}

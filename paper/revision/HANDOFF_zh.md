@@ -1,6 +1,24 @@
 # OneStroke 论文修订交接
 
-## 当前结果
+## 新实验的主要发现
+
+[四页英文结果简报](RTX5080.pdf)按归属、训练、迁移和复评排列。下列区间均为配对 95% 区间。
+
+| 研究问题 | 实验结果 | 改稿时的解释 |
+|---|---|---|
+| 多标签能否解释交叉处的笔画变化？ | 120 对自然字样的交叉像素上，重叠模型 0.579，单标签投影 0.408，另训互斥模型 0.417。重叠减互斥为 +0.162 [0.123, 0.204]。 | 交叉像素仅占变化墨迹的 1.75%。全体变化像素上差值为 +0.0018 [−0.0121, 0.0176]。 |
+| 多标三个字样有何收益？ | 每字从一个样本增至四个，更新数相同。家族 Dice 提高 0.0148 [0.0008, 0.0288]，交叉 F1 下降 0.0207。 | 家族 Dice 的提高见于三个种子中的两个，保留各个种子的结果。 |
+| 辅助监督是否有用？ | 去除端点监督后，交叉检测 F1 从 0.446 升到 0.508，差值 +0.062 [0.043, 0.083]。 | 去除监督时边界损失也不再包含端点通道。该消融不产生可评分的端点输出。 |
+| 墨迹补全能否改善外部表现？ | CCSE-HW 上家族 Dice 从 0.493 升至 0.591，差值 +0.0976 [0.0943, 0.1012]。删笔归属从 522/728 降到 512/728，直接墨迹形状 SVM 正确 601/728。 | 保留探索性补全和原始解码两组数字。受控删笔的位置由墨迹配准决定，类别由模型判断。 |
+| 解析能否提高结构总分与人评的相关？ | 新评估组中重叠预测 0.461，直接墨迹 0.452，差值 +0.008 [−0.025, 0.040]。同批 GPU 预测在原评分组上差值为 −0.052 [−0.093, −0.016]。 | 证据支持交叉处的笔画分配，未显示结构总分的稳定增益。 |
+
+## 两批结果怎样衔接
+
+12 月 26 日新增的 [GPU 实验与复评简报](RTX5080.md) 单列 90 个拟合、冻结 B2 和新评估组。下表记录此前大修稿的证据。改稿时，互斥训练、损失消融与单标签投影都要在同一批 GPU 模型中比较。旧模型预测只作历史参照。原投稿文件和现行主稿没有被这份实验交接覆盖。
+
+新组使用原问卷复评 150 对。负责人确认三人均未参与原项目、论文或旧评分，各自作答且未看模型分数或他人答案。三份六列表格的题键、顺序及字符均匹配。两份在全部 165 个呈现上的答案相同，另一份有 7 处不同，均在含重测的题目上。应同时报告这一现象、重测结果和按不同答案向量等权的敏感性分析。此批未收集 100 对新样本或定位标记。
+
+## 原大修稿的结果
 
 起点为仓库提交 `8ffc2a8`，原投稿归档保留在 `paper/releases/2026-09-17-submission/`。新主稿入口为 `paper/manuscript.tex`，补充材料为 `paper/ESM_1.tex`。编译、数据版本和逐表复核步骤见 [README](README.md)。数字对应本次存档，正式复训后应另行核对。
 
@@ -28,24 +46,18 @@ python paper/tools/revision_tables.py --check
 python paper/tools/check_paper.py
 ```
 
-## 留待 GPU 的工作
+## 重做或复核 GPU 实验
 
-当前版本没有使用未完成的训练或推理结果。完整的互斥分类、去掉端点监督、去掉边界项、每字一个与四个样本的配对预算实验，以及 B2 的完整 CCSE-Kai 推理留待后续。请在**单独的干净副本**里进行，保留本次归档及已发出的盲评方案。外部数据按 [数据说明](README.md#full-rerun) 获取。本次核验的统计结果用 `projection_*`、`external_projection*` 和 `crossfit_scores.json` 保存。
-
-已提供 CUDA 入口，本次环境没有实测 CUDA。安装与显卡、驱动匹配的 PyTorch 后，按 README 准备 QC 数据、图像及训练依赖。以下仅为后续命令，不会随解压或运行复核命令自动执行。
+在仓库根目录执行以下命令，只读已公开的匿名统计和计数。个人原表未入库，因此复评只能从汇总数据复核 ICC 和重测的点估计、差值等，完整关联统计与区间仅能在获授权的本机环境复算。
 
 ```bash
-python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))"
-python -m onestroke_model.revision.crossfit --prepare
-python -m onestroke_model.revision.crossfit --device cuda
-python -m onestroke_model.revision.budget --device cuda
-python -m onestroke_model.revision.crossfit_eval --only segmentation
+python -m onestroke_model.revision.verify --only budget expanded b2-kai cuda-tables repeated-panel
+python paper/tools/revision_tables.py --part budget --check
+python paper/tools/build_cuda_report.py --check
 ```
 
-前两项训练合计 60 个完整数据设置和 30 个小样本设置。可按 `--folds` 与 `--seeds` 分配任务。若只想重做稿中重叠模型，使用 `--variants overlap --device cuda`，之后按 README 中对应小节评估。显式指定 CUDA 时，不可用会报错。输入增强、缓存读取、统计和部分评估仍使用主机处理器。请勿把旧的 CPU 拟合和新 GPU 拟合混作同一配对实验。
-
-另有 `python -m onestroke_model.revision.transfer --device cuda --archives incoming --mapping incoming/stroke_vector_mapping.py --domains k` 可在独立目录运行 B2 楷体推理。完整扩展结果需要另行生成表格与配对区间，未更新文字并核验前不纳入当前论文。
+若需全量复训，请按[数据说明](README.md#full-rerun)准备获授权的输入与权重，再用[单卡实验包](../tools/rtx5080/README_zh.md)在独立目录运行。60 份完整数据模型和 30 份小预算模型共用按字划分的五折。仅每字一份和四份这两种预算的更新数相同。原 CPU 档以 `projection_*`、`external_projection*` 和 `crossfit_scores.json` 保存。
 
 ## 交稿前
 
-复核期刊审稿全文、补齐独立人员的真实评分，按机构要求确认伦理、知情同意、授权、资金和作者声明。旧评分文件不必重复提交。原始答卷和研究人员私有资料不要进入 Git。主文按原仓库的 20 页上限检查，新增内容后重新编译，必要时把次要表格放进补充材料。核对清单见 [作者检查](AUTHOR_CHECKLIST.md)。
+复核期刊审稿全文和新组的发卷与回收记录，按机构要求确认伦理、知情同意、授权、资金和作者声明。原始答卷和研究人员私有资料不要进入 Git。主文按原仓库的 20 页上限检查，新增内容后重新编译，必要时把次要表格放进补充材料。核对清单见 [作者检查](AUTHOR_CHECKLIST.md)。

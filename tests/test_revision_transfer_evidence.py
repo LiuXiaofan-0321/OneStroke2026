@@ -262,8 +262,9 @@ def test_ink_completion_only_assigns_missing_ink_and_keeps_crossings():
         decode(ink, labels, top + 1)
 
 
-def test_ink_support_summary_resamples_images_and_counts_both_reversals():
+def test_ink_support_summary_resamples_images_and_counts_both_reversals(tmp_path):
     from onestroke_model.revision.ink_support import decode, report
+    from onestroke_model.revision.protocol import read_csv, save_csv
 
     rows, edits = [], []
     ink = np.ones((3, 3), bool)
@@ -285,6 +286,11 @@ def test_ink_support_summary_resamples_images_and_counts_both_reversals():
             {**keys, "family": 1, "frozen": frozen, "restricted": frozen, "completed": index + 1}
         )
     d = report(rows, edits, reps=20)
+    save_csv(tmp_path / "counts.csv", rows)
+    save_csv(tmp_path / "edits.csv", edits)
+    replay = report(read_csv(tmp_path / "counts.csv"), read_csv(tmp_path / "edits.csv"), reps=20)
+    assert d == replay
+    assert d["parsing"]["variants"]["frozen"]["seeds"] == ["9"]
     assert (d["gained"], d["lost"]) == (1, 1)
     assert d["accuracy"]["completed - frozen"]["estimate"] == 0
     assert d["without_empty"]["images"] == d["without_empty"]["edits"] == 2

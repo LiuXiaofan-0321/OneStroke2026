@@ -1,0 +1,24 @@
+{
+  "device": "cuda:0",
+  "name": "NVIDIA GeForce RTX 5080",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "python": "3.13.9",
+  "capability": [
+    12,
+    0
+  ],
+  "vram_mib": 16275,
+  "libraries": {
+    "numpy": "2.5.5",
+    "Pillow": "13.0.0",
+    "transformers": "4.57.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "pycocotools": "2.0.11",
+    "scikit-image": "0.26.0"
+  },
+  "updates": 205440,
+  "inputs": "67d0c3d7afbf1172560346030dd780ef6de61bd5f81bbcec3c2cb64fd39e6072",
+  "code": "ed0170e4660d16e9905f901c4cdfd5c6f54bbefbf5ea2e734f9e609aded0278a"
+}

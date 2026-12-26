@@ -2,7 +2,9 @@
 
 ## Current revision
 
-The [Chinese handoff](revision/HANDOFF_zh.md) lists the completed comparisons, GPU options and outstanding author checks.
+The [additional evidence](revision/RTX5080.md) covers the 90 CUDA fits, frozen B2
+transfer and the second panel on the same 150 pairs. The [Chinese handoff](revision/HANDOFF_zh.md)
+distinguishes these results from the earlier manuscript snapshot.
 
 Build [the manuscript](manuscript.tex) and [Online Resource 1](ESM_1.tex)
 with the [reproduction guide](revision/README.md). The [revision checklist](revision/AUTHOR_CHECKLIST.md)
@@ -14,8 +16,8 @@ The revision separates recorded masks from character-held-out predictions.
 The sixth mask records coloured markers used as an endpoint proxy.
 The [original panel](revision/README.md#original-150-pair-panel) included two authors and
 one collaborating specialist. All 495 original judgments were checked. Independent follow-up
-materials and analyses are in [the study guide](revision/RATERS_zh.md).
-No result follows from preparing a questionnaire.
+materials are in [the study guide](revision/RATERS_zh.md). The second panel used the
+original questionnaire. The new-pair and localization blocks remain separate.
 
 ## Target venue
 

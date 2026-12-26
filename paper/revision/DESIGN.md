@@ -1,6 +1,8 @@
 # Additional experiments for the IJDAR revision
 
-**Implementation status.** This file preserves the sequence of plans, including
+**Status before the CUDA handoff.** The subsequent [CUDA report and re-rating](RTX5080.md)
+are documented separately to preserve the sequence of decisions below.
+This file preserves the sequence of plans, including
 planned experiments that have no result in the current paper. The completed
 comparison uses 15 overlapping fits with their deterministic single-label
 projection. Separate exclusive training, auxiliary-loss interventions, the
