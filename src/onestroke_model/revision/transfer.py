@@ -227,7 +227,7 @@ def load_b2(checkpoint):
 
 
 @torch.inference_mode()
-def predict(model, thresholds, grayscale):
+def predict(model, thresholds, grayscale, *, with_winner=False):
     x = normalize_rgb(Image.fromarray(grayscale).convert("RGB"), "imagenet")
     logits = model(
         torch.from_numpy(x[None]).to(
@@ -235,7 +235,11 @@ def predict(model, thresholds, grayscale):
         )
     )
     prob = logits[0].sigmoid().permute(1, 2, 0).cpu().numpy()
-    return prob >= thresholds
+    binary = prob >= thresholds
+    if with_winner:
+        # A threshold-free choice is used only in the separate ink-support check.
+        return binary, prob[..., :5].argmax(-1).astype(np.uint8)
+    return binary
 
 
 def source_cases(root, mapping, domain):
@@ -268,7 +272,7 @@ def canvases(case, edited):
     return originals
 
 
-def cache_predictions(root, mapping, checkpoint, domains, device="cpu"):
+def cache_predictions(root, mapping, checkpoint, domains, device="cpu", *, with_winner=False):
     from onestroke_model.revision.crossfit import resolve_device
 
     device = resolve_device(device)
@@ -282,12 +286,23 @@ def cache_predictions(root, mapping, checkpoint, domains, device="cpu"):
             edited = removal(case)
             images = canvases(case, edited)
             file = WORK / (case.uid + ".npz")
-            if not file.exists():
+            ready = file.exists()
+            if ready and with_winner:
+                with np.load(file, allow_pickle=False) as data:
+                    ready = "winner" in data
+            if not ready:
                 # Each forward pass sees one raster only, with no mask or edit metadata.
-                y = [predict(model, thresholds, x) for x in images]
+                y = [predict(model, thresholds, x, with_winner=with_winner) for x in images]
+                extra = {}
+                if with_winner:
+                    y, top = zip(*y, strict=True)
+                    extra["winner"] = np.stack(top)
                 tmp = file.with_suffix(".part.npz")
                 np.savez_compressed(
-                    tmp, signature=signature(case, images), masks=np.packbits(np.stack(y), axis=-1)
+                    tmp,
+                    signature=signature(case, images),
+                    masks=np.packbits(np.stack(y), axis=-1),
+                    **extra,
                 )
                 tmp.replace(file)
             read_predictions(case, images)
@@ -324,5 +339,13 @@ def cli():
 if __name__ == "__main__":
     parser = cli()
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--with-winner", action="store_true")
     args = parser.parse_args()
-    cache_predictions(args.archives, args.mapping, args.checkpoint, args.domains, args.device)
+    cache_predictions(
+        args.archives,
+        args.mapping,
+        args.checkpoint,
+        args.domains,
+        args.device,
+        with_winner=args.with_winner,
+    )

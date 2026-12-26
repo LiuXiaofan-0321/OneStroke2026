@@ -95,7 +95,7 @@ def collect(model, variant, seed, fold, ids, inputs, targets):
     for start in range(0, len(ids), train.BATCH):
         indices = slice(start, start + train.BATCH)
         x = torch.from_numpy(inputs[indices, None]) / 255
-        logits = model(x)
+        logits = model(x.to(next(model.parameters()).device)).cpu()
         pred = train.predict(logits, variant)
         outputs = {variant: pred[:, :5]}
         if variant == "overlap":
@@ -123,7 +123,8 @@ def signature(variant, seed, fold, inputs):
     return {"checkpoint": digest(train.model_path(variant, seed, fold)), "inputs": inputs}
 
 
-def evaluate(heads):
+def evaluate(heads, *, device="cpu", pairs=None):
+    device = train.resolve_device(device)
     meta = json.loads((WORK / "inputs.json").read_text())
     if digest(SOURCE) != meta["input_sha256"]:
         raise ValueError("Rebuild external inputs")
@@ -132,6 +133,8 @@ def evaluate(heads):
     for variant in heads:
         for seed in SEEDS:
             for fold in FOLDS:
+                if pairs is not None and (seed, fold) not in pairs:
+                    continue
                 path = record_path(variant, seed, fold)
                 record = path.with_suffix(".json")
                 sig = signature(variant, seed, fold, meta["input_sha256"])
@@ -139,7 +142,7 @@ def evaluate(heads):
                     if json.loads(record.read_text()) == {**sig, "output_sha256": digest(path)}:
                         continue
                     raise ValueError("External counts from another experiment")
-                model = train.load_model(variant, seed, fold)
+                model = train.load_model(variant, seed, fold).to(device)
                 rows = collect(model, variant, seed, fold, ids, inputs, targets)
                 save_csv(path, rows)
                 save_json(record, {**sig, "output_sha256": digest(path)})
@@ -189,12 +192,13 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--archives", type=Path, default=Path("incoming"))
     p.add_argument("--only", choices=("prepare", "overlap", "exclusive", "report", "projection"))
+    p.add_argument("--device", default="cpu")
     args = p.parse_args()
     torch.set_num_threads(1)
     if args.only in (None, "prepare"):
         prepare(args.archives)
     if args.only is None or args.only in HEADS:
-        evaluate(HEADS if not args.only else (args.only,))
+        evaluate(HEADS if not args.only else (args.only,), device=args.device)
     if args.only in (None, "report", "projection"):
         release(projection=args.only == "projection")
 

@@ -10,7 +10,6 @@ import torch
 from PIL import Image
 
 from onestroke_model.revision import crossfit as train
-from onestroke_model.revision import scalar, study
 from onestroke_model.revision.common import FOLDS, RESULTS, SEEDS, fold_of, glyph, samples
 from onestroke_model.revision.pixels import ablation, counts
 from onestroke_model.revision.protocol import DEV, digest, read_csv, save_csv, save_json
@@ -30,15 +29,16 @@ SINGLE = "single_label_decode"
 
 
 @torch.inference_mode()
-def evaluate_one(variant, seed, fold, ids, inputs):
-    model = train.load_model(variant, seed, fold)
+def evaluate_one(variant, seed, fold, ids, inputs, *, device="cpu"):
+    device = train.resolve_device(device)
+    model = train.load_model(variant, seed, fold).to(device)
     _, indices, _, _ = train.partition(ids, fold)
     result = []
     yhat = {}
     for start in range(0, len(indices), train.BATCH):
         idx = indices[start : start + train.BATCH]
         x = torch.from_numpy(inputs[idx, :1]) / 255.0
-        logits = model(x)
+        logits = model(x.to(device)).cpu()
         masks = train.predict(logits, variant)
         decoded = {variant: masks}
         if variant == "overlap":
@@ -243,6 +243,8 @@ def blind_localization(row, majority):
     in the form are 1-based. A deterministic prefix has the same 90% coverage
     as the main controlled experiment, with no cap on the number of cells.
     """
+    from onestroke_model.revision import scalar, study
+
     x, y = [glyph(row[k]) < 240 for k in study.ROLES]
     _, t = scalar.PreparedReferenceScorer(scalar._ink_stack(y)).align(scalar._ink_stack(x))
     warp = refine_translation(x, y, Warp.from_search(t), radius=round(32 * len(x) / 512))
@@ -258,6 +260,8 @@ def blind_localization(row, majority):
 
 
 def coordinator(rows, *, strict):
+    from onestroke_model.revision import study
+
     root = study.V3_WORK if strict else study.WORK
     folder = root / "coordinator"
     folder.mkdir(exist_ok=True, parents=True)
@@ -302,6 +306,8 @@ def coordinator(rows, *, strict):
 
 
 def human():
+    from onestroke_model.revision import scalar, study
+
     bank, majority = panels()
     rows = read_csv(scalar.WORK / "scores.csv")
     known = {r["pair_id"] for r in rows}

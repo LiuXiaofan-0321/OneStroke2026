@@ -224,3 +224,20 @@ def test_explicit_cuda_request_cannot_fall_back_or_reuse_cpu_training(monkeypatc
     assert str(crossfit.resolve_device("cuda:0")) == "cuda:0"
     with pytest.raises(ValueError, match="index"):
         crossfit.resolve_device("cuda:1")
+
+
+def test_cuda_workers_partition_the_complete_paired_grid():
+    pytest.importorskip("torch")
+    from itertools import product
+
+    from onestroke_model.revision import gpu_grid as grid
+
+    pairs = set(product(grid.SEEDS, grid.FOLDS))
+    for count in [1, 2, 3, 5, 15]:
+        assignments = [grid.assigned(i, count) for i in range(count)]
+        assert sum(map(len, assignments)) == len(pairs)
+        assert {pair for batch in assignments for pair in batch} == pairs
+    with pytest.raises(ValueError, match="slots"):
+        grid.assigned(2, 2)
+    with pytest.raises(ValueError, match="requires CUDA"):
+        grid.run(0, 2, "cpu")
