@@ -6,7 +6,6 @@ Annotations define the common intervention and evaluation, never the views.
 
 from __future__ import annotations
 
-import argparse
 import time
 from pathlib import Path
 
@@ -85,7 +84,9 @@ def infer(model, thresholds, images):
         if len(iy):
             mask[mixed[:, iy, ix].argmax(0), iy, ix] = True
         masks["completed_views"] = mask
-        result.append((masks, mixed))
+        # The same fusion with native or tone-only evidence isolates the
+        # contribution of the extra views without any new fitted parameters.
+        result.append((masks, {"p": mixed, "raw_p": p[0], "tone_p": p[1]}))
     return result
 
 
@@ -126,21 +127,21 @@ def residual_regions(images, row):
 
 def vote(predictions, regions):
     """Retain soft evidence for fusion. Never pass an edit label to this function."""
-    totals = np.zeros(5)
+    totals = {name: np.zeros(5) for name in predictions[0][1]}
     amounts = {k: np.zeros(5) for k in predictions[0][0]}
-    for (masks, p), region in zip(predictions, regions, strict=True):
+    for (masks, maps), region in zip(predictions, regions, strict=True):
         if not region.any():
             continue
-        probs = p[:, region].astype(float)
-        totals += probs.sum(1)
+        for name, p in maps.items():
+            totals[name] += p[:, region].astype(float).sum(1)
         for k, labels in masks.items():
             active = labels[:, region].astype(float)
             amounts[k] += (active / np.maximum(1, active.sum(0))).sum(1)
-    scores = (totals + 1e-9) / (totals.sum() + 5e-9)
+    scores = {k: (v + 1e-9) / (v.sum() + 5e-9) for k, v in totals.items()}
     return {
         **{k: int(a.argmax() + 1) if a.any() else 0 for k, a in amounts.items()},
-        "soft": int(scores.argmax() + 1),
-        **{f"p{i + 1}": float(x) for i, x in enumerate(scores)},
+        "soft": int(scores["p"].argmax() + 1),
+        **{f"{k}{i + 1}": float(x) for k, v in scores.items() for i, x in enumerate(v)},
     }
 
 

@@ -16,8 +16,17 @@ from scipy.stats import rankdata
 from onestroke_model.revision import repeated_panel
 from onestroke_model.revision.common import FOLDS, RESULTS, fold_of
 from onestroke_model.revision.protocol import DEV, read_csv, save_csv, save_json
+from onestroke_model.revision.refit import refit_spearman
 from onestroke_model.revision.render_groups import retained_pairs
-from onestroke_model.revision.statistics import REPS, SEED, paired_spearman, within_character
+from onestroke_model.revision.statistics import (
+    REPS,
+    SEED,
+    paired_spearman,
+    summary,
+    weighted_spearman,
+    weights,
+    within_character,
+)
 
 # Include direct 160px and the exact same held-out parser as controls.
 COMBINATIONS = {
@@ -25,6 +34,8 @@ COMBINATIONS = {
     "joint_ink": ("direct", "form_shape", "layout_ink"),
     "canvas_joint": ("direct_unaligned", "form_canvas", "layout_overlap"),
     "canvas_ink": ("direct_unaligned", "form_canvas", "layout_ink"),
+    "canvas_projection": ("direct_unaligned", "form_canvas", "layout_projection"),
+    "canvas_exclusive": ("direct_unaligned", "form_canvas", "layout_exclusive"),
 }
 BASE = (
     "direct",
@@ -40,6 +51,20 @@ BASE = (
     "layout_ink",
 )
 REGRESSIONS = {"ridge_ink": BASE, "ridge": (*BASE, "layout_overlap", "overlap")}
+CHECKS = (
+    "gallery_joint",
+    "gallery_ink",
+    "gallery_blend",
+    "gallery_blend_ink",
+    "mass_overlap",
+    "mass_ink",
+    "mass_blend",
+    "mass_blend_ink",
+    "mass_projection",
+    "mass_exclusive",
+    "mass_blend_projection",
+    "mass_blend_exclusive",
+)
 CANDIDATES = (
     "form_shape",
     "form_canvas",
@@ -47,6 +72,7 @@ CANDIDATES = (
     "layout_overlap",
     *COMBINATIONS,
     *REGRESSIONS,
+    *CHECKS,
 )
 CONTRASTS = [(a, b) for a in CANDIDATES for b in ("direct", "overlap", "direct_160")] + [
     ("layout_overlap", "layout_ink"),
@@ -54,6 +80,14 @@ CONTRASTS = [(a, b) for a in CANDIDATES for b in ("direct", "overlap", "direct_1
     ("joint", "joint_ink"),
     ("canvas_joint", "canvas_ink"),
     ("ridge", "ridge_ink"),
+    ("gallery_joint", "gallery_ink"),
+    ("gallery_blend", "gallery_blend_ink"),
+    ("mass_overlap", "mass_ink"),
+    ("mass_blend", "mass_blend_ink"),
+    ("mass_blend", "mass_blend_projection"),
+    ("mass_blend", "mass_blend_exclusive"),
+    ("mass_blend", "canvas_joint"),
+    ("gallery_blend", "canvas_joint"),
     ("form_canvas", "form_shape"),
     ("overlap", "direct"),
 ]
@@ -70,6 +104,56 @@ def percentile(x, train):
     """Midpoint of the training empirical CDF jump, including ties."""
     t = np.sort(x[train])
     return (np.searchsorted(t, x, "left") + np.searchsorted(t, x, "right")) / (2 * len(t))
+
+
+def recalibrate(features, groups, w):
+    """Rebuild every training-fold CDF inside each character resample."""
+    folds = np.array([fold_of(c) for c in groups])
+    out = {}
+    for key, area, blend in (
+        ("canvas_joint", "mass_overlap", "mass_blend"),
+        ("canvas_ink", "mass_ink", "mass_blend_ink"),
+    ):
+        names = (*COMBINATIONS[key], area)
+        c = np.zeros_like(w, dtype=float)
+        mass = np.zeros_like(c)
+        for fold in FOLDS:
+            train, test = folds != fold, folds == fold
+            if not np.any(test):
+                continue
+            totals = w[:, train].sum(1, keepdims=True)
+            if not totals.all():
+                raise ValueError("Empty training fold")
+            scores = []
+            for k in names:
+                x = features[k]
+                earlier = x[train, None] < x[test]
+                ties = x[train, None] == x[test]
+                scores.append((w[:, train] @ (earlier + 0.5 * ties)) / totals)
+            c[:, test] = np.mean(scores[:3], axis=0)
+            mass[:, test] = 0.5 * (c[:, test] + scores[3])
+        out[key] = c
+        out[blend] = mass
+    return out
+
+
+def sensitivity(features, groups, y, *, reps=REPS):
+    """Intervals for nuisance calibration, conditional on fitted parser outputs."""
+    differences = [
+        ("mass_blend", "direct"),
+        ("mass_blend", "overlap"),
+        ("mass_blend", "mass_blend_ink"),
+        ("canvas_joint", "direct"),
+        ("canvas_joint", "canvas_ink"),
+    ]
+    values = {}
+    for w in weights(groups, reps):
+        for k, scores in recalibrate(features, groups, w).items():
+            values.setdefault(k, []).append(refit_spearman(scores, y, w))
+        for k in ("direct", "overlap"):
+            values.setdefault(k, []).append(weighted_spearman(features[k], y, w))
+    point = {k: weighted_spearman(features[k], y, np.ones((1, len(y))))[0] for k in values}
+    return summary(point, {k: np.concatenate(result) for k, result in values.items()}, differences)
 
 
 def combine(features, old, groups):
@@ -110,7 +194,7 @@ def combine(features, old, groups):
     return predictions, coefficients
 
 
-def features_from_rows(geometry, layout):
+def features_from_rows(geometry, layout, gallery, mass):
     tables = [
         keyed(read_csv(RESULTS / f"{key}.csv"))
         for key in ("development_ablations", "crossfit_pairs", "head_pairs")
@@ -133,12 +217,27 @@ def features_from_rows(geometry, layout):
         (tables[2], ("overlap", "exclusive")),
         (forms, tuple(k for k in forms[ids[0]] if k.startswith("form_"))),
         (families, tuple(k for k in families[ids[0]] if k.startswith("layout_"))),
+        (keyed(gallery), ("gallery_joint", "gallery_ink")),
+        (keyed(mass), ("mass_overlap", "mass_ink", "mass_projection", "mass_exclusive")),
     ]:
         if table.keys() != dev.keys() or any(table[p]["char_id"] != dev[p]["char_id"] for p in ids):
             raise ValueError("Nonmatching characters or pair IDs")
         for k in keys:
             features[k] = np.array([float(table[p][k]) for p in ids])
     derived, coefficients = combine(features, old, groups)
+    folds = np.array([fold_of(c) for c in groups])
+    for suffix, can, key, gal in (
+        ("", "canvas_joint", "mass_overlap", "gallery_joint"),
+        ("_ink", "canvas_ink", "mass_ink", "gallery_ink"),
+        ("_projection", "canvas_projection", "mass_projection", None),
+        ("_exclusive", "canvas_exclusive", "mass_exclusive", None),
+    ):
+        rank = np.empty(len(groups))
+        for f in FOLDS:
+            rank[folds == f] = percentile(features[key], folds != f)[folds == f]
+        derived["mass_blend" + suffix] = (derived[can] + rank) * 0.5
+        if gal is not None:
+            derived["gallery_blend" + suffix] = (derived[can] + features[gal]) * 0.5
     return (
         ids,
         groups,
@@ -159,6 +258,7 @@ def score_panel(features, y, groups, keep, *, reps=REPS):
         "full": paired_spearman(features, y, groups, CONTRASTS, reps=reps),
         "disjoint": paired_spearman(subset, y[keep], groups[keep], CONTRASTS, reps=reps),
         "within": within_character(active, y, groups, CONTRASTS, reps=reps),
+        "recalibrated": sensitivity(features, groups, y, reps=reps),
     }
 
 
@@ -194,8 +294,11 @@ def second_targets(files, ids):
     }, audit
 
 
-def compute(geometry, layout, files=(), reps=REPS):
-    ids, groups, keep, old, features, coefficients = features_from_rows(geometry, layout)
+def compute(geometry, layout, gallery, mass, files=(), reps=REPS):
+    ids, groups, keep, old, features, coefficients = features_from_rows(
+        geometry, layout, gallery, mass
+    )
+    library = keyed(gallery)
     results = {
         "replicates": reps,
         "seed": SEED,
@@ -211,9 +314,25 @@ def compute(geometry, layout, files=(), reps=REPS):
             "char_id": groups[i],
             "fold": fold_of(groups[i]),
             **{
+                k: v
+                for k, v in library[p].items()
+                if k
+                in (
+                    "gallery_n",
+                    "gallery_pairs",
+                    "gallery_form",
+                    "gallery_layout_overlap",
+                    "gallery_layout_ink",
+                    "gallery_asds",
+                )
+            },
+            **{
                 k: float(x[i])
                 for k, x in features.items()
-                if k.startswith(("form_", "layout_")) or k in COMBINATIONS or k in REGRESSIONS
+                if k.startswith(("form_", "layout_"))
+                or k in COMBINATIONS
+                or k in REGRESSIONS
+                or k in CHECKS
             },
         }
         for i, p in enumerate(ids)
@@ -231,6 +350,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--geometry", type=Path)
     p.add_argument("--layout", type=Path)
+    p.add_argument("--gallery", type=Path)
+    p.add_argument("--mass", type=Path)
     p.add_argument("--forms", nargs=3, type=Path)
     p.add_argument("--check", action="store_true")
     args = p.parse_args()
@@ -242,19 +363,25 @@ def main():
         from onestroke_model.revision.verify import compare_nested
 
         saved = read_csv(table)
-        rows, stats = compute(saved, saved, args.forms)
+        rows, stats = compute(saved, saved, saved, saved, args.forms)
         for old, row in zip(saved, rows, strict=True):
             if old["pair_id"] != row["pair_id"] or old["char_id"] != row["char_id"]:
                 raise ValueError("Changed pair key")
             for k in set(row) - {"pair_id", "char_id"}:
-                np.testing.assert_allclose(float(old[k]), row[k], atol=1e-10, rtol=0)
+                np.testing.assert_allclose(float(old[k]), float(row[k]), atol=1e-10, rtol=0)
         original = json.loads(output.read_text(encoding="utf8"))
         compare_nested(stats, {k: original[k] for k in stats})
         print("Verified", "both panels" if args.forms else "public original-panel results")
         return
-    if not args.geometry or not args.layout or not args.forms:
-        p.error("Generation requires both blind feature tables and the private forms")
-    rows, stats = compute(read_csv(args.geometry), read_csv(args.layout), args.forms)
+    if not all((args.geometry, args.layout, args.gallery, args.mass, args.forms)):
+        p.error("Generation requires all four feature tables and the private forms")
+    rows, stats = compute(
+        read_csv(args.geometry),
+        read_csv(args.layout),
+        read_csv(args.gallery),
+        read_csv(args.mass),
+        args.forms,
+    )
     save_csv(table, rows)
     save_json(output, stats)
     print("Saved anonymous summaries only")
