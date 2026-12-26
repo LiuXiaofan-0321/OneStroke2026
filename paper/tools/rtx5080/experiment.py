@@ -15,7 +15,14 @@ import numpy as np
 import torch
 
 from onestroke_model.revision import crossfit as train
-from onestroke_model.revision import gpu_grid, head_scores, ink_support, transfer
+from onestroke_model.revision import (
+    crossfit_eval,
+    external_heads,
+    gpu_grid,
+    head_scores,
+    ink_support,
+    transfer,
+)
 from onestroke_model.revision.common import RESULTS
 from onestroke_model.revision.protocol import digest, read_csv, save_json
 
@@ -176,9 +183,15 @@ def validate_reports():
 
 def package():
     EXPORT.update([LOG / "hardware.json", Path("INPUTS.json"), Path("SOURCE.json")])
-    EXPORT.update((W / "transfer").glob("*.json"))
-    EXPORT.update((W / "external_heads").glob("*.json"))
-    EXPORT.update(Path("figures").glob("crossing_examples.*"))
+    # Never sweep unrelated JSON or PDFs from the working directory into a handoff.
+    EXPORT.update(W / "transfer" / f"{d}.json" for d in ("project", "w", "k"))
+    EXPORT.add(W / "external_heads/inputs.json")
+    EXPORT.update(
+        external_heads.record_path(variant, seed, fold).with_suffix(".json")
+        for variant in external_heads.HEADS
+        for seed, fold in gpu_grid.assigned(0, 1)
+    )
+    EXPORT.update([Path("figures/crossing_examples.json"), Path("figures/crossing_examples.pdf")])
     manifest = {str(p.as_posix()): digest(p) for p in sorted(EXPORT)}
     if any(p.suffix not in {".csv", ".json", ".gz", ".pdf"} for p in EXPORT):
         raise ValueError("Unexpected return file type")
@@ -212,6 +225,12 @@ def run():
     save_json(info, GPU)
     status("Training and held-out prediction")
     invoke("grid", "gpu_grid", ["--device", device, "--slots", "1", "--slot", "0"])
+    # The general --reuse evaluator can infer missing outputs on CPU. This
+    # bundle requires a full CUDA prediction bank before any pooled recount.
+    for seed, fold in gpu_grid.assigned(0, 1):
+        for head in (*train.VARIANTS, crossfit_eval.SINGLE):
+            if not crossfit_eval.prediction_file(head, seed, fold).is_file():
+                raise RuntimeError("Incomplete CUDA predictions. Resume with RUN.cmd --run.")
     status("Checking 90 fitted models")
     invoke(
         "budget",

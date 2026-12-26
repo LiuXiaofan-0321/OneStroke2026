@@ -703,6 +703,129 @@ def check_galleries():
         eq(item["ci95"], d["statistics"][k]["ci95"])
 
 
+def check_repeated_panel(report):
+    """Check the anonymous ICC and retest summaries without any private responses."""
+    audit = report["response_audit"]
+    panel = report["first_presentation"]
+    if (
+        report["presentations"],
+        panel["canonical_n"],
+        panel["character_n"],
+        panel["n_evaluators"],
+        panel["retest"]["n"],
+    ) != (495, 150, 40, 3, 45) or report["replicates"] != 10000:
+        raise ValueError("Unexpected repeated-panel sample")
+    hist = np.asarray(audit["item_sum_histogram"], dtype=int)
+    ratings = np.asarray(audit["first_frequencies_1_to_5"], dtype=int)
+    items = np.repeat(np.arange(16), hist)
+    levels = np.arange(1, 6)
+    if len(items) != 150 or ratings.sum() != 450 or items.min() < 3:
+        raise ValueError("Unexpected panel frequencies")
+    eq(items.sum(), ratings @ levels)
+    single, average = icc_from_aggregates(
+        items / 3, 3, ratings @ (levels**2), audit["sum_of_squared_rater_totals"]
+    )
+    eq(single, panel["icc"]["icc_A1"]["estimate"])
+    eq(average, panel["icc"]["icc_Ak"]["estimate"])
+    table = np.asarray(audit["first_by_second"], dtype=int)
+    if table.shape != (5, 5) or table.min() < 0 or table.sum() != 45:
+        raise ValueError("Invalid retest table")
+    distances = np.abs(levels[:, None] - levels)
+    expected = np.outer(table.sum(1), table.sum(0)) / table.sum()
+    retest = panel["retest"]["agreement"]
+    eq(np.trace(table) / 45, retest["exact"]["estimate"])
+    eq(table[distances <= 1].sum() / 45, retest["within_one"]["estimate"])
+    eq((table * distances).sum() / 45, retest["mad"]["estimate"])
+    eq(
+        1 - (table * distances**2).sum() / (expected * distances**2).sum(),
+        retest["qwk"]["estimate"],
+    )
+    for block in (
+        report["score_comparisons"],
+        report["one_per_distinct_response_vector"],
+        report["legacy_key_sensitivity"]["score_comparisons"],
+        report["median_sensitivity"],
+    ):
+        for key, stat in block.items():
+            if " - " in key:
+                a, b = key.split(" - ")
+                eq(stat["estimate"], block[a]["estimate"] - block[b]["estimate"])
+    for field in ("asds", "direct", "xfit"):
+        compare_nested(panel["mean_rating_spearman"][field], report["score_comparisons"][field])
+
+
+def check_cuda_tables():
+    """Recompute uncertainty from the public counts, including the two new controls."""
+    from onestroke_model.revision import head_scores, ink_support, paired_diagnostics
+    from onestroke_model.revision.pixels import ablation
+
+    hardware = data("cuda_hardware")
+    models = data("crossfit_training") + data("budget_training")
+    if len(models) != 90 or len({r["checkpoint"] for r in models}) != 90:
+        raise ValueError("Missing or duplicated model across the two grids")
+    if len({r["input_sha256"] for r in models}) != 1 or not hardware["device"].startswith("cuda:"):
+        raise ValueError("Inconsistent CUDA cohort")
+    steps = 0
+    for m in models:
+        if (m["device"], m["device_name"], m["torch"], m["epochs"]) != (
+            hardware["device"],
+            hardware["name"],
+            hardware["torch"],
+            40,
+        ):
+            raise ValueError("Mixed training environments")
+        presentations = len(m["epoch_presentations"]) if "per_character" in m else m["train_n"]
+        steps += 40 * ((presentations + 7) // 8)
+    eq(steps, 205440)
+    eq(hardware["updates"], steps)
+    for table, summary, count, reference in (
+        ("character_counts", "crossfit_segmentation", 769, "overlap"),
+        ("character_counts_grouped", "crossfit_grouped", 690, "overlap"),
+        ("budget_counts", "budget_segmentation", 769, "budget_4"),
+    ):
+        # One row per bootstrap unit. Empty endpoint fields mark a removed loss.
+        rows = []
+        for r in read_csv(RESULTS / (table + ".csv")):
+            record = {k: v for k, v in r.items() if v != ""}
+            rows.append({**record, "sample_id": r["cluster"], "seed": int(r["seed"])})
+        report = ablation(rows, reference=reference)
+        saved = data(summary)
+        for v, details in report["variants"].items():
+            eq(details.pop("n"), 40)
+            eq(saved["variants"][v].pop("n"), count)
+        compare_nested(report, saved)
+    compare_nested(head_scores.summarize(read_csv(RESULTS / "head_pairs.csv")), data("head_scores"))
+    for domain, n, m in (("project", 120, 120), ("w", 729, 728), ("k", 937, 936)):
+        counts = read_csv(RESULTS / f"support_counts_{domain}.csv")
+        edits = read_csv(RESULTS / f"support_edits_{domain}.csv")
+        unique(edits, "sample_id", m)
+        pixels = paired_diagnostics.indexed(read_csv(RESULTS / f"pixels_{domain}.csv"))
+        if len(counts) != 3 * n or len(pixels) != n:
+            raise ValueError("Incomplete decoder comparison")
+        by_key = {(r["sample_id"], r["variant"]): r for r in counts}
+        if set(by_key) != {(i, v) for i in pixels for v in ink_support.DECODERS}:
+            raise ValueError("Changed decoder image set")
+        for row in counts:
+            base = pixels[row["sample_id"]]
+            if any(row[k] != base[k] for k in ("cluster", "empty_records")):
+                raise ValueError("Decoder comparison on different images")
+            for k, v in row.items():
+                if k.endswith("_true"):
+                    eq(int(v), int(base["main_" + k]))
+            if row["variant"] == "completed":
+                frozen = by_key[row["sample_id"], "frozen"]
+                restricted = by_key[row["sample_id"], "restricted"]
+                # Completion supplies one family at previously empty ink pixels.
+                # It cannot add a crossing or undo a correct off-ink crossing loss.
+                for field in ("overlap_pred", "overlap_tp", "exact_overlap"):
+                    if row[field] != restricted[field] or int(row[field]) > int(frozen[field]):
+                        raise ValueError("Inconsistent crossing count under ink completion")
+                for field in ("tp", "pred", "true"):
+                    eq(int(row["ink_" + field]), int(base["direct_" + field]))
+        compare_nested(ink_support.report(counts, edits), data("support_" + domain))
+    compare_nested(paired_diagnostics.build(), data("paired_diagnostics"))
+
+
 def main():
     choices = (
         "basic",
@@ -719,7 +842,10 @@ def main():
     )
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
-        "--only", nargs="+", choices=(*choices, "budget", "expanded", "b2-kai"), default=choices
+        "--only",
+        nargs="+",
+        choices=(*choices, "budget", "expanded", "b2-kai", "cuda-tables", "repeated-panel"),
+        default=choices,
     )
     args = p.parse_args()
     for name in args.only:
@@ -731,6 +857,10 @@ def main():
             check_tiles()
         if name == "budget":
             check_budget()
+        if name == "cuda-tables":
+            check_cuda_tables()
+        if name == "repeated-panel":
+            check_repeated_panel(data("repeated_panel"))
         if name == "basic":
             check_original()
             check_scores("development", "development_ablations")

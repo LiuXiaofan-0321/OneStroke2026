@@ -18,6 +18,6 @@
 
 ## 交付标准
 
-确认主命令退出码为 0、`logs/status.json` 最终阶段为 `DONE`，90 份权重均有完整 40 轮记录，分割、预算、外部评估和配对复核均通过。检查 `outputs/OneStroke-results.zip` 的 CRC、内置 `CHECKSUMS.json` 和外部 `outputs/SHA256.txt`。确认不含权重、图片和个人答卷。
+确认主命令退出码为 0、`logs/status.json` 最终阶段为 `DONE`，90 份权重均有完整 40 轮记录，分割、预算、外部评估和配对复核均通过。检查 `outputs/OneStroke-results.zip` 的 CRC、内置 `CHECKSUMS.json` 和外部 `outputs/SHA256.txt`。私下交接的 ZIP 可含脚本生成的 `figures/crossing_examples.pdf` 对比图。确认不含权重、原始图片、预测数组和个人答卷。
 
 向用户报告总耗时、实际显卡、通过的实验数、主要结果与限制，给出结果包的本机绝对路径。只需将这一个小结果包交回原对话继续改稿。模型和预测缓存保留在本机。若确实卡住，报告具体命令、首个有效错误、已完成数量和可恢复位置，不能把未完成的结果当作全量结论。
