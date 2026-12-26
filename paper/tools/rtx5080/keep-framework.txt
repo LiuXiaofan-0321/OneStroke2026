@@ -1,0 +1,4 @@
+# These are constraints only. None of these packages may be installed by the helper.
+torch===do-not-install
+torchvision===do-not-install
+torchaudio===do-not-install
