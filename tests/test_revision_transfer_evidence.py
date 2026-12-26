@@ -241,3 +241,72 @@ def test_cuda_workers_partition_the_complete_paired_grid():
         grid.assigned(2, 2)
     with pytest.raises(ValueError, match="requires CUDA"):
         grid.run(0, 2, "cpu")
+
+
+def test_ink_completion_only_assigns_missing_ink_and_keeps_crossings():
+    from onestroke_model.revision.ink_support import decode
+
+    ink = np.array([[1, 1, 0], [1, 0, 1]], bool)
+    labels = np.zeros((2, 3, 5), bool)
+    labels[0, 0, [1, 4]] = True
+    labels[0, 2, 1] = True
+    top = np.array([[0, 3, 2], [4, 2, 1]], np.uint8)
+    result = decode(ink, labels, top)
+    np.testing.assert_array_equal(result["frozen"], labels)
+    np.testing.assert_array_equal(result["completed"].any(2), ink)
+    assert not result["restricted"][0, 2].any()
+    assert result["completed"][0, 0].tolist() == [False, True, False, False, True]
+    assert result["completed"][0, 1, 3] and result["completed"][1, 0, 4]
+    assert result["completed"].sum() == ink.sum() + 1
+    with pytest.raises(ValueError, match="winner"):
+        decode(ink, labels, top + 1)
+
+
+def test_ink_support_summary_resamples_images_and_counts_both_reversals():
+    from onestroke_model.revision.ink_support import decode, report
+
+    rows, edits = [], []
+    ink = np.ones((3, 3), bool)
+    mask = np.zeros((3, 3, 5), bool)
+    for i in range(5):
+        mask[i // 3, i % 3, i] = True
+    mask[1, 0, 1] = True
+    incomplete = mask.copy()
+    incomplete[0, 0] = False
+    pred = decode(ink, incomplete, np.zeros((3, 3), np.uint8))
+    for index in range(3):
+        keys = {"sample_id": str(index), "cluster": str(index), "empty_records": int(index == 2)}
+        for name, binary in pred.items():
+            rows.append(
+                {**keys, "variant": name, "seed": 9, **counts(binary, mask, endpoint=False)}
+            )
+        frozen = [0, 1, 2][index]
+        edits.append(
+            {**keys, "family": 1, "frozen": frozen, "restricted": frozen, "completed": index + 1}
+        )
+    d = report(rows, edits, reps=20)
+    assert (d["gained"], d["lost"]) == (1, 1)
+    assert d["accuracy"]["completed - frozen"]["estimate"] == 0
+    assert d["without_empty"]["images"] == d["without_empty"]["edits"] == 2
+    assert d["parsing"]["contrasts"]["completed - restricted"]["exact_overlap"]["estimate"] == 0
+    with pytest.raises(ValueError, match="paired"):
+        report(rows[:-1], edits, reps=4)
+
+
+def test_matched_scalar_uses_the_original_human_means_and_whole_identities(monkeypatch):
+    from onestroke_model.revision import head_scores as hs
+
+    dev, base, rows = [], [], []
+    for i in range(150):
+        key, g = str(i), str(i // 4)
+        dev.append({"source_pair_id": key, "char_id": g, "human_mean": i})
+        base.append({"pair_id": key, "char_id": g, "direct": i, "direct_160": i, "xfit": i})
+        rows.append({"pair_id": key, "char_id": g, **{k: i for k in hs.HEADS}})
+    monkeypatch.setattr(hs, "read_csv", lambda path: dev if path == hs.DEV else base)
+    report = hs.summarize(rows[::-1], reps=15)
+    assert report["clusters"] == 38
+    assert report["spearman"]["overlap - direct"]["ci95"] == [0, 0]
+    with pytest.raises(ValueError, match="duplicated"):
+        hs.summarize([rows[1], *rows[1:]], reps=10)
+    with pytest.raises(ValueError, match="identity"):
+        hs.summarize([{**rows[0], "char_id": "10"}, *rows[1:]], reps=10)
