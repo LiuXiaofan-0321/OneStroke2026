@@ -55,3 +55,16 @@ weight to distinct answer vectors. Keep the two panels separate.
 Report paired 95% percentile intervals with 10,000 resamples at the units
 above. Score intervals condition on the computed predictions. They do not
 estimate uncertainty in all conceivable model fits or in reader recruitment.
+
+### Development decisions
+
+Before computing correlations with the second panel, the original-panel
+analysis suggested retaining placement information. We therefore also
+report a canvas-preserving combination of the unaligned direct score, the
+geometry score with the frame term, and the family layout score. It gave
+the largest original-panel correlation among the combinations studied
+here (0.628). This motivates the focus on that candidate for transfer to
+the second panel. The selection makes its original-panel result exploratory.
+Each percentile is calculated against other characters in the training folds.
+The corresponding ink-only control, the initial combination and all
+component results remain in the report.
