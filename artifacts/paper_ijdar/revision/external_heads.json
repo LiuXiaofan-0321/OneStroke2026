@@ -1,0 +1,851 @@
+{
+  "metadata": {
+    "size": 160,
+    "canvas": 512,
+    "content": 448,
+    "sources": {
+      "w": "943afaac6749b82db32df8082557edae3c93812a4f65955c31c2bb389166f3a8",
+      "k": "c49f76249a463c840c3c28ed363e3cdcfa419c5d2a82dc6963f4c0295fdf6eaa"
+    },
+    "kai_shared_with_project": [
+      "k-137",
+      "k-1515",
+      "k-1552",
+      "k-1848",
+      "k-2104",
+      "k-746"
+    ],
+    "kai_shared_without_empty_masks": [
+      "k-137",
+      "k-1515",
+      "k-1552",
+      "k-1848",
+      "k-2104",
+      "k-746"
+    ],
+    "images": {
+      "w": 729,
+      "k": 433
+    }
+  },
+  "fits": [
+    {
+      "variant": "overlap",
+      "seed": 20260811,
+      "fold": 0,
+      "checkpoint": "4f8848e06ce06f37f7f8acd04dc389d940e8744a98021def187852e81ece7b06"
+    },
+    {
+      "variant": "overlap",
+      "seed": 20260811,
+      "fold": 1,
+      "checkpoint": "64f85a4ba1b5413afa558d382e8b8a8b80fe09584eaeebe7cf58266114d09668"
+    },
+    {
+      "variant": "overlap",
+      "seed": 20260811,
+      "fold": 2,
+      "checkpoint": "5d92b85af4795418b1ae30a54c53cf70e7e2aa183389790ceeed4560bcd2affc"
+    },
+    {
+      "variant": "overlap",
+      "seed": 20260811,
+      "fold": 3,
+      "checkpoint": "67dab2f38013aa6a2d494f39b36333df3bf2724dfa59ca91d9963ba7c6b4e1a7"
+    },
+    {
+      "variant": "overlap",
+      "seed": 20260811,
+      "fold": 4,
+      "checkpoint": "d636a6a1a51f1f621177894095a1a9268ba4bd7243a0ceb15640ef06a33ea002"
+    },
+    {
+      "variant": "overlap",
+      "seed": 314159,
+      "fold": 0,
+      "checkpoint": "97d16746cbe9fefbd9bdbb5e8315665e7d1078a183b520921a47b6f91f632d50"
+    },
+    {
+      "variant": "overlap",
+      "seed": 314159,
+      "fold": 1,
+      "checkpoint": "69744d2f218c4a9f95a2f304d012e4a7e152e8f132e7d5e3e4537d60e0a2ea96"
+    },
+    {
+      "variant": "overlap",
+      "seed": 314159,
+      "fold": 2,
+      "checkpoint": "7dcbc2598df5ca94b6cce79151bcac18265e112c2e2ad9ec51461258c2d36e88"
+    },
+    {
+      "variant": "overlap",
+      "seed": 314159,
+      "fold": 3,
+      "checkpoint": "fcfa24d658f72c445c3f375dc59371af0278983f4e0edcf62ad2f81db9b4db53"
+    },
+    {
+      "variant": "overlap",
+      "seed": 314159,
+      "fold": 4,
+      "checkpoint": "e3491cffb3d4f45a3cb57719dcc2a8d7197c08596a07ffa3bfa69c88c58b4dd6"
+    },
+    {
+      "variant": "overlap",
+      "seed": 271828,
+      "fold": 0,
+      "checkpoint": "bbbf74d3f4c68743d3c32433a7381dd3e12029502edbe30f537eb08c5fac2d28"
+    },
+    {
+      "variant": "overlap",
+      "seed": 271828,
+      "fold": 1,
+      "checkpoint": "c8a815dd35ff1a5b6bff488c5e1fef6359037b05b0981da5d570bddc888f03bd"
+    },
+    {
+      "variant": "overlap",
+      "seed": 271828,
+      "fold": 2,
+      "checkpoint": "ae59faa17888ca266452bde32639431239b5e93521928018ea4b5710d9a03c41"
+    },
+    {
+      "variant": "overlap",
+      "seed": 271828,
+      "fold": 3,
+      "checkpoint": "f9c5b0a1c909e5260c7d447feea89ebbb1ae8aae78d93b30d29da75c6415a0df"
+    },
+    {
+      "variant": "overlap",
+      "seed": 271828,
+      "fold": 4,
+      "checkpoint": "3ccd7ff078df390cd0f55710743f1c4c56ec55421999528f2d749a9f6c89cab8"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 20260811,
+      "fold": 0,
+      "checkpoint": "eb01e7b046575a2c525d0e9efd590a99719ee768e4ac2756aa77796561e6af1a"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 20260811,
+      "fold": 1,
+      "checkpoint": "7ca1448439b8c64c5aa17d10519b9ccdf74f04a9421286b66a642a1a56c0e05c"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 20260811,
+      "fold": 2,
+      "checkpoint": "6a9fc174276b5fcfef57d0edf91abbb74f09bd78125bc07a3789dfed4e2723a1"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 20260811,
+      "fold": 3,
+      "checkpoint": "003f61dbb3130fc742056ad6fac4c2af5d9afb47d94c178efdb0eeb12bf29d83"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 20260811,
+      "fold": 4,
+      "checkpoint": "9d615c1ed9bc23272216686ba2ee4df7c33f8203bc53c8e64db5d45f09213dbb"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 314159,
+      "fold": 0,
+      "checkpoint": "6631558fa07fffb7717bbc9659c7a2a76129b22b72e43160de65853422c0f99b"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 314159,
+      "fold": 1,
+      "checkpoint": "e8f0ac68a21ac3521d7cd77f61c0775b68174e524181dd6d2670885d14912bee"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 314159,
+      "fold": 2,
+      "checkpoint": "288c360433c9d9df395d21b8e967bc07d27bd1d1295a85dd7b9b25c89f75653f"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 314159,
+      "fold": 3,
+      "checkpoint": "ac4b3e3f50229c0e29aa4c4a29956c34609e6fbb6f6ab29755278f8fcb9f37cc"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 314159,
+      "fold": 4,
+      "checkpoint": "d0b95404efc57e8023d6f1ed0aa8cc660403667edea15e9a9cb566f9a6f952e3"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 271828,
+      "fold": 0,
+      "checkpoint": "c2b113a7300aa1645678040f8930c2bb31314533f2285ae8bd5c9be37721ce88"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 271828,
+      "fold": 1,
+      "checkpoint": "b47f808be34321e45ad411350e26d4e8161c49e4ee3b01c4bb6e6c18abab6bc4"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 271828,
+      "fold": 2,
+      "checkpoint": "bdc42c179c875712d9c339ea4a8fc079746c899160967f663fe52eb8bee21888"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 271828,
+      "fold": 3,
+      "checkpoint": "5f5165f3b575c4d2aeba86b0f1deec7ddfad3798c1fcf11165526e8322095759"
+    },
+    {
+      "variant": "exclusive",
+      "seed": 271828,
+      "fold": 4,
+      "checkpoint": "950bb550af2a00e4f36d4dc731be50a2c6959feffd6a22db9b3e4f17f3f5984e"
+    }
+  ],
+  "statistics": {
+    "w": {
+      "n": 729,
+      "fits_per_variant": 15,
+      "variants": {
+        "overlap": {
+          "macro": {
+            "estimate": 0.38409492111427773,
+            "ci95": [
+              0.3776368108710425,
+              0.3904557128843925
+            ],
+            "valid_draws": 10000
+          },
+          "ink": {
+            "estimate": 0.6470880675810882,
+            "ci95": [
+              0.6437701098631926,
+              0.6504388654618375
+            ],
+            "valid_draws": 10000
+          },
+          "overlap": {
+            "estimate": 0.17184370466163695,
+            "ci95": [
+              0.16547970008496474,
+              0.1781619459779716
+            ],
+            "valid_draws": 10000
+          },
+          "exact_overlap": {
+            "estimate": 0.06686586019158364,
+            "ci95": [
+              0.06226695875056412,
+              0.07160283624977448
+            ],
+            "valid_draws": 10000
+          },
+          "exact_singleton": {
+            "estimate": 0.2702606218311198,
+            "ci95": [
+              0.2651838126250687,
+              0.2753192112459485
+            ],
+            "valid_draws": 10000
+          },
+          "missing": {
+            "estimate": 0.5159283137713316,
+            "ci95": [
+              0.5123666817341385,
+              0.5194526919878997
+            ],
+            "valid_draws": 10000
+          }
+        },
+        "single_label_decode": {
+          "macro": {
+            "estimate": 0.3750790781701668,
+            "ci95": [
+              0.3685743524351692,
+              0.38143566286459096
+            ],
+            "valid_draws": 10000
+          },
+          "ink": {
+            "estimate": 0.6470880675810882,
+            "ci95": [
+              0.6437701098631926,
+              0.6504388654618375
+            ],
+            "valid_draws": 10000
+          },
+          "overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_singleton": {
+            "estimate": 0.28342987396273184,
+            "ci95": [
+              0.27830820978537774,
+              0.28854099966040786
+            ],
+            "valid_draws": 10000
+          },
+          "missing": {
+            "estimate": 0.5159283137713316,
+            "ci95": [
+              0.5123666817341385,
+              0.5194526919878997
+            ],
+            "valid_draws": 10000
+          }
+        },
+        "exclusive": {
+          "macro": {
+            "estimate": 0.41783863319263426,
+            "ci95": [
+              0.41089634667981345,
+              0.42470123764416146
+            ],
+            "valid_draws": 10000
+          },
+          "ink": {
+            "estimate": 0.7013135821802312,
+            "ci95": [
+              0.6984995014779345,
+              0.7041086885862504
+            ],
+            "valid_draws": 10000
+          },
+          "overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_singleton": {
+            "estimate": 0.32947971905033285,
+            "ci95": [
+              0.3238734388299837,
+              0.33511250908997386
+            ],
+            "valid_draws": 10000
+          },
+          "missing": {
+            "estimate": 0.453614794927698,
+            "ci95": [
+              0.45033917014537256,
+              0.4568745404841007
+            ],
+            "valid_draws": 10000
+          }
+        }
+      },
+      "contrasts": {
+        "overlap - single_label_decode": {
+          "macro": {
+            "estimate": 0.009015842944110952,
+            "ci95": [
+              0.008673672457029019,
+              0.009359424387954833
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.004007116198925409,
+              0.013244526667929746
+            ]
+          },
+          "ink": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 0,
+            "range": [
+              0.0,
+              0.0
+            ]
+          },
+          "overlap": {
+            "estimate": 0.17184370466163695,
+            "ci95": [
+              0.16547970008496474,
+              0.1781619459779716
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.10596992900359081,
+              0.24385101205001297
+            ]
+          },
+          "exact_overlap": {
+            "estimate": 0.06686586019158364,
+            "ci95": [
+              0.06226695875056412,
+              0.07160283624977448
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.02750552147636032,
+              0.12233586744576341
+            ]
+          },
+          "exact_singleton": {
+            "estimate": -0.01316925213161202,
+            "ci95": [
+              -0.013471713341086449,
+              -0.012866131126717927
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 0,
+            "range": [
+              -0.02343701505696516,
+              -0.0031917083978753036
+            ]
+          },
+          "missing": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 0,
+            "range": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "overlap - exclusive": {
+          "macro": {
+            "estimate": -0.033743712078356525,
+            "ci95": [
+              -0.0357042229074999,
+              -0.03177135374786528
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 4,
+            "range": [
+              -0.15080929249131309,
+              0.09501344718896815
+            ]
+          },
+          "ink": {
+            "estimate": -0.05422551459914304,
+            "ci95": [
+              -0.055257514702636526,
+              -0.05320646523074265
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 6,
+            "range": [
+              -0.21351078099517806,
+              0.18203354050333376
+            ]
+          },
+          "overlap": {
+            "estimate": 0.17184370466163695,
+            "ci95": [
+              0.16547970008496474,
+              0.1781619459779716
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.10596992900359081,
+              0.24385101205001297
+            ]
+          },
+          "exact_overlap": {
+            "estimate": 0.06686586019158364,
+            "ci95": [
+              0.06226695875056412,
+              0.07160283624977448
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.02750552147636032,
+              0.12233586744576341
+            ]
+          },
+          "exact_singleton": {
+            "estimate": -0.059219097219213035,
+            "ci95": [
+              -0.06094046399154151,
+              -0.05749112571126767
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 2,
+            "range": [
+              -0.17018509613188648,
+              0.08331094421490556
+            ]
+          },
+          "missing": {
+            "estimate": 0.06231351884363362,
+            "ci95": [
+              0.061252146780279376,
+              0.06338493084624197
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 9,
+            "range": [
+              -0.2028372583289395,
+              0.23363578026897402
+            ]
+          }
+        }
+      }
+    },
+    "k": {
+      "n": 433,
+      "fits_per_variant": 15,
+      "variants": {
+        "overlap": {
+          "macro": {
+            "estimate": 0.5822674053905639,
+            "ci95": [
+              0.5735401883953354,
+              0.5908792548517604
+            ],
+            "valid_draws": 10000
+          },
+          "ink": {
+            "estimate": 0.7629279779547333,
+            "ci95": [
+              0.7572597614393826,
+              0.7684094059130693
+            ],
+            "valid_draws": 10000
+          },
+          "overlap": {
+            "estimate": 0.2535197638032767,
+            "ci95": [
+              0.2429770465141476,
+              0.2641511773220179
+            ],
+            "valid_draws": 10000
+          },
+          "exact_overlap": {
+            "estimate": 0.21593717573813798,
+            "ci95": [
+              0.2047576405122046,
+              0.2273531368740076
+            ],
+            "valid_draws": 10000
+          },
+          "exact_singleton": {
+            "estimate": 0.5358522912653599,
+            "ci95": [
+              0.5285563299056977,
+              0.5431660397974326
+            ],
+            "valid_draws": 10000
+          },
+          "missing": {
+            "estimate": 0.2792165517797397,
+            "ci95": [
+              0.27723892355124646,
+              0.28114877851815634
+            ],
+            "valid_draws": 10000
+          }
+        },
+        "single_label_decode": {
+          "macro": {
+            "estimate": 0.5785153458249798,
+            "ci95": [
+              0.5698000612804842,
+              0.58713137326213
+            ],
+            "valid_draws": 10000
+          },
+          "ink": {
+            "estimate": 0.7629279779547333,
+            "ci95": [
+              0.7572597614393826,
+              0.7684094059130693
+            ],
+            "valid_draws": 10000
+          },
+          "overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_singleton": {
+            "estimate": 0.551170625452105,
+            "ci95": [
+              0.5439406477201857,
+              0.5584224149290543
+            ],
+            "valid_draws": 10000
+          },
+          "missing": {
+            "estimate": 0.2792165517797397,
+            "ci95": [
+              0.27723892355124646,
+              0.28114877851815634
+            ],
+            "valid_draws": 10000
+          }
+        },
+        "exclusive": {
+          "macro": {
+            "estimate": 0.5873126954457205,
+            "ci95": [
+              0.5784308158839208,
+              0.5958933474177106
+            ],
+            "valid_draws": 10000
+          },
+          "ink": {
+            "estimate": 0.7693330862819041,
+            "ci95": [
+              0.7635609084255823,
+              0.7749084053588483
+            ],
+            "valid_draws": 10000
+          },
+          "overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_overlap": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000
+          },
+          "exact_singleton": {
+            "estimate": 0.5697900955472809,
+            "ci95": [
+              0.5624390669533179,
+              0.5769273700742836
+            ],
+            "valid_draws": 10000
+          },
+          "missing": {
+            "estimate": 0.2611883742492038,
+            "ci95": [
+              0.2594310429848592,
+              0.2629129958058325
+            ],
+            "valid_draws": 10000
+          }
+        }
+      },
+      "contrasts": {
+        "overlap - single_label_decode": {
+          "macro": {
+            "estimate": 0.0037520595655841094,
+            "ci95": [
+              0.003341757481007976,
+              0.004158687219914697
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.0017689396486207931,
+              0.005598694596383846
+            ]
+          },
+          "ink": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 0,
+            "range": [
+              0.0,
+              0.0
+            ]
+          },
+          "overlap": {
+            "estimate": 0.2535197638032767,
+            "ci95": [
+              0.2429770465141476,
+              0.2641511773220179
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.2221799505421343,
+              0.2912720757614538
+            ]
+          },
+          "exact_overlap": {
+            "estimate": 0.21593717573813798,
+            "ci95": [
+              0.2047576405122046,
+              0.2273531368740076
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.1798651070653712,
+              0.25268842562022453
+            ]
+          },
+          "exact_singleton": {
+            "estimate": -0.015318334186745108,
+            "ci95": [
+              -0.015716077096858842,
+              -0.014926188608536792
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 0,
+            "range": [
+              -0.020269399441973257,
+              -0.011209301839537722
+            ]
+          },
+          "missing": {
+            "estimate": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 0,
+            "range": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "overlap - exclusive": {
+          "macro": {
+            "estimate": -0.005045290055156637,
+            "ci95": [
+              -0.006851528180653566,
+              -0.0032184757928050978
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 5,
+            "range": [
+              -0.0388045302584743,
+              0.0309227109683744
+            ]
+          },
+          "ink": {
+            "estimate": -0.006405108327170783,
+            "ci95": [
+              -0.0067192134681558265,
+              -0.006098062229658835
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 2,
+            "range": [
+              -0.012759245773530714,
+              0.003370609891959142
+            ]
+          },
+          "overlap": {
+            "estimate": 0.2535197638032767,
+            "ci95": [
+              0.2429770465141476,
+              0.2641511773220179
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.2221799505421343,
+              0.2912720757614538
+            ]
+          },
+          "exact_overlap": {
+            "estimate": 0.21593717573813798,
+            "ci95": [
+              0.2047576405122046,
+              0.2273531368740076
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.1798651070653712,
+              0.25268842562022453
+            ]
+          },
+          "exact_singleton": {
+            "estimate": -0.03393780428192095,
+            "ci95": [
+              -0.0358630307138508,
+              -0.03201129497648022
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 0,
+            "range": [
+              -0.07345262519898421,
+              -0.007928891644576663
+            ]
+          },
+          "missing": {
+            "estimate": 0.01802817753053587,
+            "ci95": [
+              0.017614584601109772,
+              0.01846307020891158
+            ],
+            "valid_draws": 10000,
+            "positive_fits": 15,
+            "range": [
+              0.011608786498434553,
+              0.028668823315999514
+            ]
+          }
+        }
+      }
+    }
+  }
+}
