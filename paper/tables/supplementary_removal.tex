@@ -1,0 +1,18 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Family accuracy by removed family under refined alignment. Balanced accuracy gives each present family equal weight. This sensitivity analysis addresses frequency imbalance.\par\smallskip
+\label{tab:supplementary-removal}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Source & Rule & 1 & 2 & 3 & 4 & 5 & Balanced \\
+\midrule
+Project & SVM & 0.909 & 0.897 & 1.000 & 0.917 & 1.000 & 0.944 \\
+ & Attributed & 1.000 & 0.966 & 1.000 & 1.000 & 1.000 & 0.993 \\
+\midrule
+CCSE-HW & SVM & 0.825 & 0.771 & 0.840 & 0.820 & 0.879 & 0.827 \\
+ & Attributed & 0.825 & 0.660 & 0.625 & 0.662 & 0.897 & 0.734 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

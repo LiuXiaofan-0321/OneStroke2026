@@ -1,0 +1,16 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Exploratory support check. Keep a case if more than half of the residual has a predicted family. The next three columns report accuracy on those same cases and the paired difference. The final columns give accuracies on omitted cases in the same order. Dashes denote empty subsets.\par\smallskip
+\label{tab:supplementary-retained}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Source & Kept & Share & SVM & Difference [95\% CI] & Share out & SVM out \\
+\midrule
+Project & 120 & 0.992 & 0.942 & 0.050 $[0.017, 0.092]$ & -- & -- \\
+CCSE-HW & 492 & 0.793 & 0.862 & $-0.069$ $[-0.107, -0.031]$ & 0.559 & 0.750 \\
+Project, mixed & 120 & 0.733 & 0.158 & 0.575 $[0.492, 0.658]$ & -- & -- \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

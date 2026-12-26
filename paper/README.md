@@ -1,12 +1,29 @@
 # OneStroke IJDAR manuscript workspace
 
+## Current revision
+
+The [Chinese handoff](revision/HANDOFF_zh.md) lists the completed comparisons, GPU options and outstanding author checks.
+
+Build [the manuscript](manuscript.tex) and [Online Resource 1](ESM_1.tex)
+with the [reproduction guide](revision/README.md). The [revision checklist](revision/AUTHOR_CHECKLIST.md)
+lists scientific and administrative checks that remain with the authors.
+The editable archive and the journal upload archive have different roots.
+Only the latter should be placed in a manuscript source slot.
+
+The revision separates recorded masks from character-held-out predictions.
+The sixth mask records coloured markers used as an endpoint proxy.
+The [original panel](revision/README.md#original-150-pair-panel) included two authors and
+one collaborating specialist. All 495 original judgments were checked. Independent follow-up
+materials and analyses are in [the study guide](revision/RATERS_zh.md).
+No result follows from preparing a questionnaire.
+
 ## Target venue
 
 - Journal: *International Journal on Document Analysis and Recognition*
   (IJDAR).
 - Special Issue: *Computer Vision Systems for Document Analysis and
   Recognition*.
-- Current submission deadline: 2026-09-20.
+- The original call closed on 20 September 2026. The decision letter governs revision timing.
 - Official call:
   <https://link.springer.com/collections/jaeiejghgj>
 - Journal instructions:
@@ -60,7 +77,15 @@ The three-author branch and review procedure is documented in
 independently; merge accepted edits into GitHub before starting another
 editing round.
 
-## Current scientific status
+---
+
+## Historical notes for the 17 September submission
+
+The remaining sections describe that version, including its figure numbering,
+early declarations, older uncertainty estimates and proposed follow-up.
+For the active paper, use [the revision guide](revision/README.md).
+
+### Scientific status at original submission
 
 Completed:
 

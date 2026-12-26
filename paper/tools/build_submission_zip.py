@@ -7,7 +7,8 @@ is deliberately excluded: it is uploaded through the separate
 
 Only files that the compile actually needs are included, and every literal
 ``\\input``/``\\includegraphics``/``\\bibliography`` target is validated before
-the archive is written.
+the archive is written. With --with-esm this builds a second, compact package
+for author editing. Only the default single-root ZIP belongs in the manuscript slot.
 """
 
 from __future__ import annotations
@@ -28,9 +29,6 @@ ROOT_FILES = (
     "sn-jnl.cls",
     "sn-basic.bst",
 )
-
-# Fragments pulled in by \input{...}; they are not standalone documents.
-FRAGMENT_PATTERNS = ("sections/*.tex", "tables/*.tex")
 
 DEPENDENCY_PATTERN = re.compile(
     r"\\(input|include|includegraphics|bibliography)\*?\s*"
@@ -58,21 +56,19 @@ def resolve_reference(paper_root: Path, command: str, name: str) -> Path | None:
     return next((p.resolve() for p in candidates if p.is_file()), None)
 
 
-def collect(paper_root: Path) -> list[Path]:
+def collect(paper_root: Path, *, with_esm: bool = False) -> list[Path]:
+    paper_root = paper_root.resolve()
     files: list[Path] = []
     missing: list[str] = []
-    for name in ROOT_FILES:
+    for name in ROOT_FILES + (("ESM_1.tex",) if with_esm else ()):
         path = paper_root / name
         if path.is_file():
             files.append(path)
         else:
             missing.append(name)
-    for pattern in FRAGMENT_PATTERNS:
-        files.extend(sorted(p for p in paper_root.glob(pattern) if p.is_file()))
+    # Unused submission-era tables and unrelated figures never travel with either root.
     if missing:
-        raise FileNotFoundError(
-            "Missing required submission files: " + ", ".join(missing)
-        )
+        raise FileNotFoundError("Missing required submission files: " + ", ".join(missing))
 
     # Resolve every referenced dependency and pull it into the archive.
     seen = {p.resolve() for p in files}
@@ -104,29 +100,21 @@ def collect(paper_root: Path) -> list[Path]:
         raise FileNotFoundError("\n".join(errors))
 
     # Guard the main-document contract the submission system relies on.
-    roots = [
-        p
-        for p in seen
-        if p.parent == paper_root.resolve() and p.name not in {"ESM_1.tex"}
-    ]
+    roots = [p for p in seen if p.parent == paper_root.resolve()]
     tex_roots = sorted(p.name for p in roots if p.suffix == ".tex")
-    if tex_roots != ["manuscript.tex"]:
-        raise RuntimeError(
-            "Archive must contain exactly one root-level .tex file named "
-            f"manuscript.tex, found: {tex_roots}"
-        )
+    required = ["ESM_1.tex", "manuscript.tex"] if with_esm else ["manuscript.tex"]
+    if tex_roots != required:
+        raise RuntimeError(f"Expected root files {required}, found {tex_roots}")
     return sorted(files, key=lambda p: p.relative_to(paper_root).as_posix())
 
 
-def build(paper_root: Path, output: Path) -> None:
+def build(paper_root: Path, output: Path, *, with_esm: bool = False) -> None:
     paper_root = paper_root.resolve()
-    files = collect(paper_root)
+    files = collect(paper_root, with_esm=with_esm)
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
         for path in files:
-            info = ZipInfo(
-                path.relative_to(paper_root).as_posix(), date_time=FIXED_TIMESTAMP
-            )
+            info = ZipInfo(path.relative_to(paper_root).as_posix(), date_time=FIXED_TIMESTAMP)
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, path.read_bytes())
@@ -141,12 +129,13 @@ def build(paper_root: Path, output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--paper-root", type=Path, default=Path(__file__).resolve().parents[1]
-    )
+    parser.add_argument("--paper-root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--with-esm", action="store_true", help="Bundle both LaTeX roots for editing only"
+    )
     args = parser.parse_args()
-    build(args.paper_root.resolve(), args.output.resolve())
+    build(args.paper_root.resolve(), args.output.resolve(), with_esm=args.with_esm)
 
 
 if __name__ == "__main__":

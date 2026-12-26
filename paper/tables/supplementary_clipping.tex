@@ -1,0 +1,18 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Clipping audit. Out is the original excluded row count, Loss is the number of retained rows with observed raster loss, and Refs counts complete references. Columns 1--4 give mean original loss by increasing severity on these references only.\par\smallskip
+\label{tab:supplementary-clipping}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Transform & Out & Loss & Refs & 1 & 2 & 3 & 4 \\
+\midrule
+Translation & 0 & 0 & 200 & 0.000 & 0.000 & 0.000 & 0.000 \\
+Rotation & 80 & 0 & 167 & 5.251 & 5.503 & 5.401 & -- \\
+Scale up & 392 & 0 & 32 & 13.556 & 12.175 & 12.439 & 11.108 \\
+Scale down & 0 & 0 & 200 & 15.802 & 15.200 & 17.350 & 17.073 \\
+Compound & 324 & 0 & 29 & 8.576 & 6.811 & 7.631 & -- \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

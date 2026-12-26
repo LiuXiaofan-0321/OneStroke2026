@@ -1,0 +1,16 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Additional measures after refined alignment. Hit uses the largest cell. Exact compares the 90\% proposal to all affected cells. Joint requires the correct family and a hit. Unassigned is the mean fraction of unexplained ink. Full counts each active family at a crossing and reports family accuracy.\par\smallskip
+\label{tab:supplementary-support}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Source & Cases & Hit & Exact & Joint & Unassigned & Full & Pixel IoU [95\% CI] \\
+\midrule
+Project & 120 & 1.000 & 0.658 & 0.992 & 0.079 & 0.992 & 1.000 $[1.000, 1.000]$ \\
+CCSE-HW & 728 & 1.000 & 0.512 & 0.717 & 0.432 & 0.717 & 1.000 $[1.000, 1.000]$ \\
+Project, mixed & 120 & 0.950 & 0.025 & 0.708 & 0.240 & 0.733 & 0.286 $[0.255, 0.317]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

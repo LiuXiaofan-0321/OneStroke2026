@@ -31,6 +31,15 @@ artifacts/paper_ijdar/character_disjoint/*
 !artifacts/paper_ijdar/spatial_score_development/**
 !artifacts/paper_ijdar/direct_ink_asds/
 !artifacts/paper_ijdar/direct_ink_asds/**
+# Only derived, non-image revision tables. Raw inputs, model outputs and returns
+# are kept under artifacts/revision_work outside this release directory.
+!artifacts/paper_ijdar/revision/
+artifacts/paper_ijdar/revision/*
+!artifacts/paper_ijdar/revision/*.json
+!artifacts/paper_ijdar/revision/*.csv
+!artifacts/paper_ijdar/revision/mask_observations.csv.gz
+!artifacts/paper_ijdar/revision/external_head_counts.csv.gz
+!artifacts/paper_ijdar/revision/external_projection_counts.csv.gz
 data/legacy_gt_v1/
 paper/*.log
 paper/*.aux

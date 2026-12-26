@@ -1,0 +1,157 @@
+{
+  "decisions": {
+    "edits": 120,
+    "assigned_majority": {
+      "retained": {
+        "n": 120,
+        "both_correct": 17,
+        "parser_only": 71,
+        "svm_only": 2,
+        "neither": 30
+      },
+      "omitted": {
+        "n": 0,
+        "both_correct": 0,
+        "parser_only": 0,
+        "svm_only": 0,
+        "neither": 0
+      }
+    },
+    "parser_correct_only": 71,
+    "svm_correct_only": 2,
+    "no_parser_label": 0,
+    "confusion_parser": [
+      [
+        0,
+        14,
+        0,
+        1,
+        3,
+        4
+      ],
+      [
+        0,
+        5,
+        19,
+        0,
+        2,
+        3
+      ],
+      [
+        0,
+        1,
+        1,
+        20,
+        2,
+        2
+      ],
+      [
+        0,
+        1,
+        1,
+        3,
+        18,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0,
+        17
+      ]
+    ],
+    "confusion_svm": [
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        21
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        27
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        25
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        23
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0,
+        17
+      ]
+    ],
+    "statistics": {
+      "coverage": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "retained_parser": {
+        "estimate": 0.7333333333333333,
+        "ci95": [
+          0.6583333333333333,
+          0.8083333333333333
+        ],
+        "valid_draws": 10000
+      },
+      "retained_svm": {
+        "estimate": 0.15833333333333333,
+        "ci95": [
+          0.09166666666666666,
+          0.23333333333333334
+        ],
+        "valid_draws": 10000
+      },
+      "retained_difference": {
+        "estimate": 0.575,
+        "ci95": [
+          0.49166666666666664,
+          0.6583333333333333
+        ],
+        "valid_draws": 10000
+      },
+      "omitted_parser": {
+        "estimate": null,
+        "ci95": null,
+        "valid_draws": 0
+      },
+      "omitted_svm": {
+        "estimate": null,
+        "ci95": null,
+        "valid_draws": 0
+      },
+      "omitted_difference": {
+        "estimate": null,
+        "ci95": null,
+        "valid_draws": 0
+      }
+    }
+  }
+}

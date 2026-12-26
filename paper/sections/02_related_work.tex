@@ -1,73 +1,65 @@
-\section{Related Work}
+\section{Related work}
 \label{sec:related}
 
-\subsection{Recognition, document segmentation, and stroke parsing}
+\subsection{What is being assessed?}
 
-Large databases such as CASIA-HWDB established benchmarks for online and
-offline handwritten Chinese character recognition \cite{liu2013casia}.
-Recognition assigns character identities; assessing local structure
-additionally requires spatially resolved outputs. Dense prediction provides
-a basis for representing the regions that compose a document image.
-U-Net introduced an encoder--decoder with skip connections
-\cite{ronneberger2015unet};
-DeepLabV3+ combines atrous spatial pyramids with a decoder
-\cite{chen2018deeplabv3plus}; and SegFormer pairs hierarchical transformer
-features with a lightweight multilayer-perceptron decoder
-\cite{xie2021segformer}. In document analysis, dhSegment showed that one generic
-segmentation formulation can serve many page-level tasks
-\cite{oliveira2018dhsegment}. A recent IJDAR study found that label
-scarcity, source--target mismatch, and pretraining protocol affect handwritten
-document segmentation \cite{baloun2025selfsupervision}. Standard semantic segmentation assigns
-each pixel one class \cite{chen2018deeplabv3plus,xie2021segformer}.
+Character recognition and calligrapher classification assign identities
+to images \cite{liu2013casia,gao2017calligraphic,zhang2026callinet}.
+Reference-based methods can instead isolate stylistic regions
+\cite{wang2018artistic} or guide the beautification of handwriting
+\cite{xia2009beautification}. A survey of Chinese handwriting evaluation
+distinguishes geometric rules, template matching and learned measures
+\cite{chen2024qualitysurvey}. Recent examples include SiamHCC for
+pairwise quality estimation \cite{chen2025siamhcc} and a shared task
+that combines grading with comments \cite{liu2025calligraphyeval}.
+The latter considers stroke execution and pressure variation alongside
+structural proportions. The HCSU benchmark \cite{yao2026hcsu} separates
+historical ink manuscripts from stone rubbings for style understanding.
+We use this medium contrast to test whether a comparison retains
+information about the character across hands.
 
-Stroke-Seg addresses stroke-level analysis through a multi-label framework
-compatible with several segmentation backbones \cite{gong2024strokeseg}.
-Its output assigns intersection pixels to multiple strokes, and a prior
-vector supplies character-specific stroke-composition information. The
-framework is evaluated by true stroke rate on a brush-calligraphy
-stroke-segmentation dataset \cite{gong2024strokeseg}.
+SRAFE is especially close to our setting. It assesses calligraphic
+copies by combining twelve designed features with a Siamese regression
+network trained on aesthetic judgments \cite{sun2023srafe}. A copy may
+preserve layout while differing in brushwork. Our rating instruction
+isolates relative position and proportion, so a score on the aesthetic
+task would not be directly comparable. We instead evaluate multiple
+descriptors against the same structural judgments.
 
-\subsection{Computational calligraphy and handwriting-quality evaluation}
+\subsection{What does a stroke representation preserve?}
 
-Early computational calligraphy work represented style with local and
-global shape features
-\cite{zhang2015calligraphic,gao2017calligraphic}; CalliNet advances style
-classification with metric learning and triplet supervision
-\cite{zhang2026callinet}. Other systems extract artistic regions relative
-to a reference image \cite{wang2018artistic} or beautify handwritten glyphs
-toward a Kai-style template \cite{xia2009beautification}. Designed aesthetic
-features have also been used to evaluate robotic writing
-\cite{ma2017aesthetics}. Large recent resources such as
-UniCalli support column-level generation and recognition
-\cite{xu2026unicalli}.
+Dense document segmentation can share a network architecture across
+tasks \cite{oliveira2018dhsegment}, although sparse labels and changes of
+source affect transfer \cite{baloun2025selfsupervision}. When the target
+is an individual handwritten stroke, Wang et al.~\cite{wang2022query}
+start at query pixels on a skeleton and match the extracted strokes
+to a character model. The Chinese
+Character Stroke Extraction (CCSE) benchmark represents strokes as
+instances and evaluates detection and mask precision
+\cite{liu2022ccse}. Stroke-Seg explicitly permits overlapping labels
+and supplies a character-specific composition vector to guide stroke
+segmentation \cite{gong2024strokeseg}. Overlapping prediction itself
+thus has clear precedent.
 
-A survey groups handwritten Chinese character quality evaluation into
-rule-based geometric measures, template comparison, and learned methods
-\cite{chen2024qualitysurvey}. Defining quality labels and explaining model
-decisions remain open problems \cite{chen2024qualitysurvey}. Siamese networks learn pairwise quality from
-labelled examples \cite{chen2025siamhcc}, and a recent shared task combined
-writing-quality grading with comment generation on an expert-annotated
-dataset \cite{liu2025calligraphyeval}. Across these studies, quality spans
-several constructs, including legibility, geometric correctness, reference
-similarity, brushwork, and artistic appeal. These constructs can disagree,
-making the assessment target consequential for its interpretation.
+Our units are five direction families. Two intersecting strokes from
+different families may both occupy a pixel. Two strokes of the same
+family merge, even if a reader can distinguish them. The parser needs
+no character-specific composition at inference. This trade-off allows
+one fixed output vocabulary across identities, at the cost of stroke
+instance identity. It also rules out comparing our family Dice directly
+with instance average precision or true stroke rate.
 
-\subsection{Registration, shape description, and human validation}
+\subsection{Registration and spatial description}
 
-Image registration ranges from parametric geometric alignment to learned
-spatial transformers \cite{zitova2003registration,jaderberg2015stn}.
-Registration surveys distinguish rigid, similarity, and affine models from
-elastic and deformable models by the shape differences they can absorb
-\cite{zitova2003registration}. Shape contexts describe the
-spatial distribution of contour points in log-polar bins
-\cite{belongie2002shapecontext}, and spatial pyramids retain coarse layout
-that an orderless representation would discard
-\cite{lazebnik2006spatialpyramid}. Distributions of this kind can be compared
-with the bounded, symmetric Jensen--Shannon divergence \cite{lin1991jensen}.
-
-Assessment against human judgment requires both a measure of association
-and an account of rater reliability. Two-way random-effects,
-absolute-agreement intraclass correlations quantify agreement among raters
-\cite{mcgraw1996icc,koo2016icc}, while bootstrap resampling estimates
-uncertainty in score--rating associations
-\cite{efron1993bootstrap}.
+Registration determines which geometric differences a comparison can
+absorb \cite{zitova2003registration}. Flexible warps risk explaining
+away the component displacement of interest. For bounded global
+registration, remaining differences can be described by contour distances
+\cite{borgefors1988chamfer}, image structure \cite{wang2004ssim}, or
+histograms of oriented gradients (HOG) \cite{dalal2005hog}.
+Shape contexts use log-polar distributions around contour points
+\cite{belongie2002shapecontext}, and spatial pyramids preserve location
+through partitions \cite{lazebnik2006spatialpyramid}. We compare a
+single centroid-based distribution of all foreground pixels, a coarse
+grid and projection profiles. Our evaluation asks how much the parser,
+registration and descriptor each contribute under matched comparisons.

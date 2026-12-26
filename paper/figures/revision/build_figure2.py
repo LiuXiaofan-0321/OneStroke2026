@@ -1,7 +1,7 @@
 """Recompose manuscript Figure 2 from the frozen PDF's embedded images.
 
-Contract: independently acquired strokes give five overlapping direction
-channels and one endpoint channel. A crossing retains both direction labels.
+The September layout is retained for provenance. Separate stroke rasters
+supply direction masks and a marker-based endpoint proxy. A crossing retains both direction labels.
 Archetype: schematic-led composite, with overlap as the visual focus.
 All raster tiles are extracted without recolouring, segmentation, or inference.
 The frozen tile resolution is retained. Text and callouts are vector objects.
@@ -133,7 +133,7 @@ def main():
     plt.close(fig)
     report = {
         "manuscript_figure": 2,
-        "core_claim": "Five independently composed direction masks preserve overlapping labels; the sixth mask marks stroke termini.",
+        "core_claim": "Five direction masks preserve overlapping labels. The sixth channel records detected markers.",
         "archetype": "schematic-led composite",
         "source": str(SOURCE.relative_to(HERE.parents[1])),
         "source_sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),

@@ -1,0 +1,15 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Allocation on the same 120 unedited pairs, training without each test identity. Visible and Full are mean cell-histogram intersections and Top is dominant-family accuracy. Pixels and Crossings give per-pixel agreement over all changed ink and over recorded multi-family changes, respectively. Across uses the visible target on the 80 pairs from different groups.\par\smallskip
+\label{tab:supplementary-heldout}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Output & Visible & Full & Top & Pixels & Crossings [95\% CI] & Across \\
+\midrule
+Overlapping & 0.823 & 0.743 & 0.733 & 0.725 & 0.581 $[0.524, 0.644]$ & 0.821 \\
+Single-label decoding & 0.823 & 0.744 & 0.728 & 0.723 & 0.406 $[0.375, 0.434]$ & 0.821 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

@@ -1,0 +1,109 @@
+{
+  "checkpoint": "64df27aafc0eeecc07c0ac52c6ff00eef6b290ae7baf964cd5cf786262f395ce",
+  "cells": "zero-based row-major",
+  "rows": [
+    {
+      "image": "project-14-20",
+      "edit": {
+        "stroke": 3,
+        "family": 2,
+        "category": 0,
+        "dx": 0,
+        "dy": 12
+      },
+      "scale": 1.0,
+      "rotation_degrees": 0.0,
+      "selected_fit": {
+        "scale": 1.0,
+        "degrees": 0.0,
+        "dx": 0,
+        "dy": 12
+      },
+      "predicted": 5,
+      "pixel_iou": 1.0,
+      "grid_iou": 1.0,
+      "true_cells": [
+        4
+      ],
+      "predicted_cells": [
+        4
+      ],
+      "peak": 4,
+      "reason": "Only wrong family under translation",
+      "source_sha256": "088c921a229e59de2be15b3acd5a5e2a885a442a9716fcd988d9d92ff1179c00"
+    },
+    {
+      "image": "project-1-20",
+      "edit": {
+        "stroke": 4,
+        "family": 3,
+        "category": 0,
+        "dx": 12,
+        "dy": 0
+      },
+      "scale": 0.975,
+      "rotation_degrees": -1.5,
+      "selected_fit": {
+        "scale": 1.0,
+        "degrees": 0.0,
+        "dx": 9,
+        "dy": 0
+      },
+      "predicted": 3,
+      "pixel_iou": 0.13769645789350224,
+      "grid_iou": 0.125,
+      "true_cells": [
+        1,
+        2
+      ],
+      "predicted_cells": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "peak": 4,
+      "reason": "First off-grid peak miss in the original case order",
+      "source_sha256": "15a29a3a6d6f4e801675d02e29ef4efc2682684ec0c23cdc5d9f1730d9281f87"
+    },
+    {
+      "image": "project-33-18",
+      "edit": {
+        "stroke": 8,
+        "family": 2,
+        "category": 0,
+        "dx": 12,
+        "dy": 0
+      },
+      "scale": 0.975,
+      "rotation_degrees": -1.5,
+      "selected_fit": {
+        "scale": 1.0,
+        "degrees": 0.0,
+        "dx": 12,
+        "dy": 2
+      },
+      "predicted": 2,
+      "pixel_iou": 0.1851039260969977,
+      "grid_iou": 0.3333333333333333,
+      "true_cells": [
+        4,
+        6,
+        7
+      ],
+      "predicted_cells": [
+        1,
+        4,
+        5,
+        7,
+        8
+      ],
+      "peak": 4,
+      "reason": "Same sample as Figure 1 under the off-grid transform",
+      "source_sha256": "7be49a9ce596efdde194841404cb0ed1e3a7855507c850833f1b316ef76491b6"
+    }
+  ]
+}

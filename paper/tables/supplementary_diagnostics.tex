@@ -1,0 +1,26 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Diagnostic rates under the original rules. Rotation and compound edits have no required finding. Fragment shifts have no unique sign. Each interval resamples references.\par\smallskip
+\label{tab:supplementary-diagnostics}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Criterion & Cases & Value & 95\% CI \\
+\midrule
+Required type in top three & 6,808 & 0.701 & $[0.691, 0.710]$ \\
+Required type ranked first & 6,808 & 0.582 & $[0.568, 0.594]$ \\
+No finding on rotation or compound & 796 & 0.344 & $[0.295, 0.392]$ \\
+Local proposal returned & 4,000 & 0.821 & $[0.805, 0.836]$ \\
+Exact cell set & 4,000 & 0.109 & $[0.086, 0.132]$ \\
+Any changed cell & 4,000 & 0.657 & $[0.630, 0.683]$ \\
+Mean cell-set IoU & 4,000 & 0.268 & $[0.248, 0.289]$ \\
+Correct family & 4,000 & 0.599 & $[0.564, 0.632]$ \\
+Correct family and cell hit & 4,000 & 0.576 & $[0.543, 0.607]$ \\
+Correct missing/extra sign & 3,200 & 0.714 & $[0.684, 0.743]$ \\
+Sign, family and cell hit & 3,200 & 0.567 & $[0.529, 0.604]$ \\
+Cell hit, one true cell & 962 & 0.452 & $[0.401, 0.502]$ \\
+Cell hit, multiple true cells & 3,038 & 0.722 & $[0.694, 0.749]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

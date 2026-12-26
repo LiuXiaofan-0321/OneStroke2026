@@ -1,0 +1,18 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Intersection on the same natural residuals at pixel and signed-cell resolutions. The last row optimizes one-label answers separately at each resolution using the recorded targets. Intervals resample 40 characters.\par\smallskip
+\label{tab:supplementary-granularity}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Rule & Pixel & Cell & Cell $-$ pixel \\
+\midrule
+Cell prior & 0.218 $[0.210, 0.227]$ & 0.506 $[0.477, 0.534]$ & 0.287 $[0.261, 0.313]$ \\
+Local moments & 0.508 $[0.479, 0.537]$ & 0.697 $[0.670, 0.722]$ & 0.189 $[0.168, 0.210]$ \\
+B2 allocation & 0.940 $[0.928, 0.950]$ & 0.974 $[0.963, 0.981]$ & 0.033 $[0.030, 0.037]$ \\
+\midrule
+One-label ceiling & 0.992 $[0.990, 0.994]$ & 0.99992 $[0.99991, 0.99994]$ & 0.008 $[0.006, 0.010]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

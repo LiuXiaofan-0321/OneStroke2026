@@ -1,150 +1,123 @@
-\section{Data Resources}
+\section{Data and targets}
 \label{sec:data}
 
-The experiments use a project corpus with manual ground truth (GT), an
-external reference library, and a human-rating cohort selected from the
-quality-controlled (QC) project corpus. Table~\ref{tab:cohorts} distinguishes
-their annotation sources and the research questions they support.
+Table~\ref{tab:cohorts} distinguishes the samples used to measure
+parsing, score association and attribution. Only recorded annotations
+supply segmentation targets. Predicted masks enter the comparison
+as model outputs.
 
 \input{tables/data_cohorts}
 
-\subsection{Project-collected corpus and six-channel annotation contract}
+\subsection{Digital writing and label provenance}
 \label{sec:data-corpus}
 
-The segmentation corpus was collected in an earlier phase of the project and
-recovered from its acquisition archive for this study. It was commissioned from contributors described as calligraphy-trained,
-although no record of individual training survives, who wrote complete
-characters and, separately, each of their component strokes on a direct
-digital canvas, marking the two endpoints of every isolated stroke. The six-channel target is composed from these captured components
-(Fig.~\ref{fig:channel-definition}): a fixed, character-specific mapping
-assigns each isolated stroke to one of five direction families, and the
-pixels of strokes in the same family are merged into one mask. Because the
-strokes were acquired independently, a crossing or adhesion can occupy the
-same pixel in two families, so the composed masks overlap and a crossing
-pixel legitimately carries more than one direction label. The sixth
-channel is the union of the manually marked endpoints of all isolated
-strokes. It encodes stroke termini only, not junctions, turning points,
-stroke order, or generic salient points. No label in the corpus is produced
-by any model evaluated in this paper.
+Contributors wrote the project characters on a digital canvas. The
+archive pairs each full rendering with a separate raster for each
+stroke (Fig.~\ref{fig:channel-definition}). A character-specific
+lookup table assigns the component strokes to five families. In order,
+these cover vertical strokes and related hooks, left-falling or rising
+strokes, horizontal strokes, right-falling strokes and dots, and remaining
+compound forms. The assignment describes a whole stroke. A segment of
+a compound stroke can locally look horizontal.
 
-\begin{figure*}[!t]
+We call the sixth channel the \emph{endpoint proxy}. It is the union
+of coloured marker detections on the isolated strokes. Replaying the
+detector reproduced all 840 complete marker masks. The archived
+collection program can render both the glyph and its individual
+strokes from the same paths and place markers automatically. Some
+images predate the first archived version of this program. The files
+do not establish the capture procedure for each batch, whether each
+marker was placed by a person, or how close it was to an actual pen
+contact. Reconstructing direction labels from the stroke JPEGs gives
+a pooled family IoU of 0.9947 with the stored masks in the QC cohort,
+but only 80 glyphs match exactly. We use the stored arrays in the
+main analyses. Online Resource~1, Note~S1 reports the differences and
+their effect on the estimates.
+
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/revision/figure2_channel_definition.pdf}
-  \caption{Six-channel overlapping annotation contract on one project
-  sample (33/18). (a)~The complete character and one independently acquired
-  stroke with two manually marked termini; cyan circles are display outlines.
-  (b)~The composed annotation and an enlarged crossing of \(\mathrm{vec1}\)
-  and \(\mathrm{vec3}\). Black pixels retain both direction labels rather
-  than an exclusive class. (c)~The five direction channels and the endpoint
-  channel, shown on a shared crop. The \(\mathrm{vec5}\) family includes
-  compound, curved, and other non-cardinal strokes; the endpoint channel is
-  the union of manually marked stroke termini, with dilation for display only.
-  The software schema stores the channels as
-  \((\mathrm{vec1},\ldots,\mathrm{vec5},\mathtt{keypoint})\); the last
-  identifier is retained for backward compatibility and denotes this endpoint
-  channel.}
+  \includegraphics[width=\textwidth]{figures/revision/acquisition.pdf}
+  \caption{Composition of the targets for sample 33/18. (a) Complete
+  rendering and the first isolated stroke with the detected markers circled.
+  (b) The enlarged crossing belongs to both the vertical and horizontal
+  families. Black denotes multiple labels. The small white square
+  marks pixel \((315,256)\) in zero-based \((x,y)\) coordinates.
+  (c) Five family masks and the endpoint proxy. Only the proxy is
+  dilated for display. The software retains the
+  name \texttt{keypoint} for channel six.}
   \label{fig:channel-definition}
 \end{figure*}
 
-The archive records preserve neither a trustworthy mapping from samples to
-writers nor a standardized measure of contributor expertise, so the paper
-makes no professional-calligrapher, different-writer, or writer-disjoint
-claim.
+Of 894 recovered samples covering 43 identities, 54 lacked complete
+labels. Among the 840 complete samples, a frozen quality-control (QC)
+procedure excluded 12 image--mask mismatches and 59 non-canonical exact
+duplicates. The remaining 769 samples cover 40 identities. At least two
+families coincide in 731 samples, accounting for 631,106 of 14,556,253
+labelled ink pixels (4.34\%). An aggregate overlap score can therefore
+hide substantial errors at crossings.
 
-\subsection{Quality control and split protocols}
+\subsection{Splits and external sources}
 \label{sec:data-qc}
 
-Recovery of the acquisition archive yielded 894 sample directories across 43
-character identities. Complete six-channel ground truth is available for 840
-samples from identities 0--39; the 54 samples of identities 40--42 lack the
-character-specific direction mapping and are excluded rather than
-pseudo-labelled. A frozen semantic quality-control pass then identified 12
-source-image/ground-truth mismatches and 59 non-canonical members of exact
-image-and-mask duplicate groups. The two exclusion sets do not overlap,
-leaving 769 unique QC-clean observations of 40 identities
-(Fig.~\ref{fig:data-resources}a,b). All exclusion decisions were fixed before
-the formal model comparison.
+The standard split holds out sample indices within each identity. The
+character-disjoint split holds out entire identities. Both assignments
+precede QC, and filtering leaves no exact image--mask duplicate group
+across either partition. Writer identities and individual training
+histories are unavailable. A sample index is not evidence of writer
+identity.
 
-\begin{figure*}[!t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/revision/figure3_dataset_overview.pdf}
-  \caption{Data resources and quality control. (a)~Recovery and exclusion
-  audit: 54 of 894 recovered samples lack a direction mapping, leaving
-  840 with complete six-channel ground truth. Removing 12 image/GT mismatches
-  and 59 non-canonical exact duplicates yields 769 QC-clean observations of
-  40 identities. No exact-duplicate group crosses either frozen split.
-  (b)~One deterministic QC-clean observation per identity (IDs 0--39).
-  (c)~All seven natural same-character cross-style pairs in the external
-  library, represented by cached v1 parser masks, not segmentation ground
-  truth. Source images: Calli-Tongji open subset \cite{yunmo_jixin_2025},
-  CC~BY-NC~4.0.}
-  \label{fig:data-resources}
-\end{figure*}
+Different rasters can still have highly similar shapes. In 95 of
+7,070 same-character pairs, at least 95\% of the smaller ink mask
+lies inside the other, without registration. These pairs concentrate
+in specific sample indices and may reflect re-rendering at different
+widths. We retain the frozen splits and repeat key comparisons with
+690 conservative groups defined by character and index pattern
+(Online Resource~1, Note~S1). No such group crosses either split.
 
-Figure~\ref{fig:data-resources} shows the same audit graphically:
-panel~(a) gives the exclusion flow and the retained identity count,
-panel~(b) one deterministic QC-clean observation per retained identity so
-that the character coverage of the corpus is visible at a glance, and
-panel~(c) the seven natural cross-style pairs of the separate reference
-library, whose cached masks are parser outputs rather than annotated ground
-truth.
-
-Two split protocols are used. The \emph{standard} assignment was frozen
-before quality control by per-character sample index, with the same index
-ranges in every identity, and contains 600/120/120 train/validation/test
-samples before quality control and 530/119/120 after it; it measures
-in-corpus generalization to new instances of seen identities. The
-\emph{character-disjoint} assignment was frozen at the identity level before
-any formal evaluation, with 28/6/6 disjoint identities and 588/126/126
-samples before quality control and 539/114/116 after it; it measures
-transfer to identities never seen in training. No exact-duplicate group
-crosses either split.
-
-\subsection{External reference library and derived cohorts}
 \label{sec:data-references}
+We use three sources of external data. From the Calli-Tongji open
+subset \cite{yunmo_jixin_2025}, we use the Ouyang Xun regular-script and
+Wang Xizhi running-script categories. A frozen SegFormer-B2 model
+(version v1) produced the 200 cached reference stacks before project QC.
+They allow repeated tests of the scoring rules with the perception stage
+held fixed. Only seven characters appear in both categories.
 
-The reference-conditioned experiments use 200 approved images from the
-publicly downloadable open subset of Calli-Tongji \cite{yunmo_jixin_2025}
-(50 calligrapher--script categories with 100 samples each, released under
-CC~BY-NC~4.0): the 100 images of the Ouyang Xun regular-script category and
-the 100 images of the Wang Xizhi running-script category. Each
-reference is parsed once by a frozen SegFormer-B2 checkpoint (version v1,
-trained with the recipe of Sect.~\ref{sec:setup-parser} on the
-pre-quality-control standard assignment and frozen before the formal
-three-seed comparison), and the resulting six binary masks are cached with their provenance. These cached masks are model-derived reference
-representations; they are never treated as segmentation ground truth and
-never enter parser training.
+We audit the official CCSE-HW and CCSE-Kai test annotations
+\cite{liu2022ccse}. CCSE-HW contains stroke-separable handwriting
+selected from CASIA and annotated manually. We use all 729 images.
+CCSE-Kai uses a standard typeface with automatic annotations. In 498
+of 937 images at least one record is empty under COCO rasterization.
+Of the remaining 439 images, six share a character with the project.
+We use the other 433 for the auxiliary transfer comparison.
+We map 25 categories to five families (Online Resource~1, Note~S2).
+Neither dataset supplies endpoint targets or similarity ratings.
 
-Two cohorts are derived deterministically from the cached masks. The
-\emph{perturbation cohort} applies the nuisance and structural edits of
-Sect.~\ref{sec:setup-registration} to every reference, so that registration
-and score behaviour can be studied without a second parser inference. The
-\emph{cross-reference cohort} contains all seven natural
-same-character cross-style pairs that the library supports
-(Fig.~\ref{fig:data-resources}c) and 50 different-character negatives selected independently of any model score; the
-library contains no same-style, different-instance reference pair. The perturbation cohort also serves as the diagnostic cohort of
-Sect.~\ref{sec:setup-diagnostic}, where each known intervention is the
-ground truth.
+Finally, we construct galleries from the HCSU Tie (ink manuscript)
+and Bei (stone rubbing) collections \cite{yao2026hcsu}. We select
+22 pairs of calligraphers, each pair sharing 2--10 characters. No
+calligrapher or selected identity recurs in another group. This gives
+139 manuscript queries with a corresponding rubbing. We use only
+identity labels to evaluate the ranking. There are no judgments of
+pairwise structural similarity in this test.
 
-\subsection{Human-rating development cohort}
+\subsection{Human judgments}
 \label{sec:data-human}
 
-Before any rating was collected, 150 natural same-character,
-different-instance pairs were selected from the 769 QC-clean project samples,
-three or four per identity, excluding mismatches, exact and suspected near
-duplicates, and repeated instances. Pair roles, asset hashes, blinded
-identifiers, and display order were frozen, and all automated scores and
-source identifiers were hidden from the raters.
+The original study constructed ten candidate pairs per character from
+QC-retained images. Within each character it ranked the ten by the
+pre-existing production score and selected ranks 1, 5 and 10 for ten
+characters and 1, 4, 7 and 10 for the remaining thirty. Replaying the
+algorithm reproduced all 150 selected pairs. This design spans a range of
+scores and changes their distribution relative to random pairing.
+The 300 positions contain 280 distinct glyphs, of which 20 appear twice.
 
-Three adult raters independently judged structural similarity on
-a five-point ordinal scale, each rating the 150 canonical pairs plus 15
-interspersed hidden repeats. The panel comprised two author-raters
-with prior calligraphy study, one of whom holds a Level-9 calligraphy
-certificate, and one non-author rater with master's-level training in Fine
-Arts (Calligraphy). The panel is small, domain-qualified, and partly
-author-involved; it is not an independent expert cohort. The main score
-comparisons use the annotated masks of both instances, and the paired
-direct-ink control uses thresholded source rasters. Neither includes parser
-inference, so these comparisons assess score validity without parser error.
-The ratings are the ASDS development data of
-Sect.~\ref{sec:setup-human}, not an external test set.
+Three adults scored every pair independently on a five-point ordinal
+scale, plus 15 hidden repeats each. They compared components, proportions
+and relative placement. Stroke thickness and style mattered only when
+they changed those relationships. The interface hid source identifiers
+and automated scores. According to the study records, two raters were
+authors with calligraphy training, one with a Level-9 certificate.
+The third was a collaborating non-author with master's-level training
+in Fine Arts (Calligraphy). All three contributed to the development
+panel. The collaborator had a role in the project and cannot provide
+an independent replication.

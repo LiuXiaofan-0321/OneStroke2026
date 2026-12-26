@@ -1,0 +1,876 @@
+{
+  "valid": 7604,
+  "required": {
+    "n": 6808,
+    "references": 200,
+    "statistics": {
+      "required": {
+        "estimate": 0.7006462984723855,
+        "ci95": [
+          0.6912364897402803,
+          0.7099440174352399
+        ],
+        "valid_draws": 10000
+      },
+      "first": {
+        "estimate": 0.5815217391304348,
+        "ci95": [
+          0.5684980932824875,
+          0.5944006486610324
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "no_primary": {
+    "n": 796,
+    "references": 180,
+    "statistics": {
+      "silent": {
+        "estimate": 0.3442211055276382,
+        "ci95": [
+          0.295369211514393,
+          0.3918600636771644
+        ],
+        "valid_draws": 10000
+      },
+      "reported": {
+        "estimate": 0.621859296482412,
+        "ci95": [
+          0.5677647783251232,
+          0.6767305126739088
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "cell_count_distribution": {
+    "1": 962,
+    "2": 1082,
+    "3": 472,
+    "4": 491,
+    "5": 356,
+    "6": 235,
+    "7": 238,
+    "8": 123,
+    "9": 41
+  },
+  "edits": {
+    "n": 4000,
+    "references": 200,
+    "statistics": {
+      "reported": {
+        "estimate": 0.8205,
+        "ci95": [
+          0.80475,
+          0.836
+        ],
+        "valid_draws": 10000
+      },
+      "exact": {
+        "estimate": 0.10875,
+        "ci95": [
+          0.08649375,
+          0.13175
+        ],
+        "valid_draws": 10000
+      },
+      "hit": {
+        "estimate": 0.65725,
+        "ci95": [
+          0.63,
+          0.683
+        ],
+        "valid_draws": 10000
+      },
+      "family": {
+        "estimate": 0.59875,
+        "ci95": [
+          0.5635,
+          0.63225
+        ],
+        "valid_draws": 10000
+      },
+      "family_hit": {
+        "estimate": 0.57575,
+        "ci95": [
+          0.543,
+          0.60725
+        ],
+        "valid_draws": 10000
+      },
+      "family_exact": {
+        "estimate": 0.106,
+        "ci95": [
+          0.084,
+          0.129
+        ],
+        "valid_draws": 10000
+      },
+      "iou": {
+        "estimate": 0.26812410714285817,
+        "ci95": [
+          0.24824304563492064,
+          0.28875235119047615
+        ],
+        "valid_draws": 10000
+      },
+      "set_f1": {
+        "estimate": 0.34650972222222337,
+        "ci95": [
+          0.3264064037698413,
+          0.3669011706349207
+        ],
+        "valid_draws": 10000
+      },
+      "uniform_hit": {
+        "estimate": 0.35319444444443315,
+        "ci95": [
+          0.33477777777777795,
+          0.3718888888888888
+        ],
+        "valid_draws": 10000
+      },
+      "uniform_exact": {
+        "estimate": 0.02672222222222273,
+        "ci95": [
+          0.022500000000000013,
+          0.03105555555555556
+        ],
+        "valid_draws": 10000
+      },
+      "uniform_iou": {
+        "estimate": 0.11111111111110196,
+        "ci95": [
+          0.11111111111111129,
+          0.11111111111111134
+        ],
+        "valid_draws": 10000
+      },
+      "all_cells_iou": {
+        "estimate": 0.35319444444443315,
+        "ci95": [
+          0.33477777777777795,
+          0.3718888888888888
+        ],
+        "valid_draws": 10000
+      },
+      "hit - uniform_hit": {
+        "estimate": 0.30405555555556685,
+        "ci95": [
+          0.27583333333333326,
+          0.3313888888888888
+        ],
+        "valid_draws": 10000
+      },
+      "iou - uniform_iou": {
+        "estimate": 0.15701299603175622,
+        "ci95": [
+          0.1371319345238093,
+          0.1776412400793649
+        ],
+        "valid_draws": 10000
+      },
+      "exact - uniform_exact": {
+        "estimate": 0.08202777777777727,
+        "ci95": [
+          0.06338819444444442,
+          0.10172222222222221
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "signed": {
+    "n": 3200,
+    "references": 200,
+    "statistics": {
+      "sign": {
+        "estimate": 0.7140625,
+        "ci95": [
+          0.68375,
+          0.7428125
+        ],
+        "valid_draws": 10000
+      },
+      "joint": {
+        "estimate": 0.5671875,
+        "ci95": [
+          0.5290625,
+          0.60375
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "singleton": {
+    "n": 962,
+    "references": 140,
+    "statistics": {
+      "reported": {
+        "estimate": 0.682952182952183,
+        "ci95": [
+          0.6412600486711145,
+          0.7231535647614687
+        ],
+        "valid_draws": 10000
+      },
+      "hit": {
+        "estimate": 0.4521829521829522,
+        "ci95": [
+          0.4006685105266092,
+          0.5018159783833381
+        ],
+        "valid_draws": 10000
+      },
+      "family_hit": {
+        "estimate": 0.4407484407484408,
+        "ci95": [
+          0.3896207928113656,
+          0.49089300906107786
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "multi": {
+    "n": 3038,
+    "references": 191,
+    "statistics": {
+      "reported": {
+        "estimate": 0.8640552995391705,
+        "ci95": [
+          0.8482666777777402,
+          0.8794989991865
+        ],
+        "valid_draws": 10000
+      },
+      "hit": {
+        "estimate": 0.7221856484529295,
+        "ci95": [
+          0.6942228326573265,
+          0.7491829333855295
+        ],
+        "valid_draws": 10000
+      },
+      "family_hit": {
+        "estimate": 0.6184990125082291,
+        "ci95": [
+          0.5819853548188145,
+          0.6535564735688799
+        ],
+        "valid_draws": 10000
+      },
+      "iou": {
+        "estimate": 0.20984082573121435,
+        "ci95": [
+          0.19668643943130282,
+          0.22319522142110387
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "by_style": {
+    "ouyang_xun_regular_calli_tongji_beta": {
+      "n": 2000,
+      "references": 100,
+      "statistics": {
+        "reported": {
+          "estimate": 0.822,
+          "ci95": [
+            0.7985,
+            0.8445
+          ],
+          "valid_draws": 10000
+        },
+        "exact": {
+          "estimate": 0.099,
+          "ci95": [
+            0.0705,
+            0.1305
+          ],
+          "valid_draws": 10000
+        },
+        "hit": {
+          "estimate": 0.6505,
+          "ci95": [
+            0.611,
+            0.6875
+          ],
+          "valid_draws": 10000
+        },
+        "family_hit": {
+          "estimate": 0.5535,
+          "ci95": [
+            0.505,
+            0.601
+          ],
+          "valid_draws": 10000
+        },
+        "iou": {
+          "estimate": 0.26062281746031796,
+          "ci95": [
+            0.23430579365079368,
+            0.28859836309523823
+          ],
+          "valid_draws": 10000
+        },
+        "uniform_hit": {
+          "estimate": 0.3523888888888863,
+          "ci95": [
+            0.32766666666666666,
+            0.3766125
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "wang_xizhi_running_calli_tongji_beta": {
+      "n": 2000,
+      "references": 100,
+      "statistics": {
+        "reported": {
+          "estimate": 0.819,
+          "ci95": [
+            0.797,
+            0.8405
+          ],
+          "valid_draws": 10000
+        },
+        "exact": {
+          "estimate": 0.1185,
+          "ci95": [
+            0.0855,
+            0.155
+          ],
+          "valid_draws": 10000
+        },
+        "hit": {
+          "estimate": 0.664,
+          "ci95": [
+            0.6275,
+            0.698
+          ],
+          "valid_draws": 10000
+        },
+        "family_hit": {
+          "estimate": 0.598,
+          "ci95": [
+            0.5544875,
+            0.639
+          ],
+          "valid_draws": 10000
+        },
+        "iou": {
+          "estimate": 0.2756253968253972,
+          "ci95": [
+            0.24669136408730163,
+            0.3064051091269842
+          ],
+          "valid_draws": 10000
+        },
+        "uniform_hit": {
+          "estimate": 0.3539999999999953,
+          "ci95": [
+            0.32683194444444447,
+            0.3811125
+          ],
+          "valid_draws": 10000
+        }
+      }
+    }
+  },
+  "by_edit": {
+    "compound_allowed_transform": {
+      "n": 276,
+      "references": 156,
+      "statistics": {
+        "silent": {
+          "estimate": 0.036231884057971016,
+          "ci95": [
+            0.015151515151515152,
+            0.05947955390334572
+          ],
+          "valid_draws": 10000
+        },
+        "reported": {
+          "estimate": 0.8659420289855072,
+          "ci95": [
+            0.8090277777777778,
+            0.9176510878323931
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "direction_terminal_deletion": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.81,
+          "ci95": [
+            0.78,
+            0.83875
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.635,
+          "ci95": [
+            0.6,
+            0.67
+          ],
+          "valid_draws": 10000
+        },
+        "exact": {
+          "estimate": 0.1575,
+          "ci95": [
+            0.1225,
+            0.1925
+          ],
+          "valid_draws": 10000
+        },
+        "hit": {
+          "estimate": 0.47125,
+          "ci95": [
+            0.4275,
+            0.515
+          ],
+          "valid_draws": 10000
+        },
+        "family": {
+          "estimate": 0.49625,
+          "ci95": [
+            0.44875,
+            0.54125
+          ],
+          "valid_draws": 10000
+        },
+        "family_hit": {
+          "estimate": 0.4325,
+          "ci95": [
+            0.38875,
+            0.47625
+          ],
+          "valid_draws": 10000
+        },
+        "iou": {
+          "estimate": 0.2792321428571431,
+          "ci95": [
+            0.24619300595238094,
+            0.3120839285714285
+          ],
+          "valid_draws": 10000
+        },
+        "uniform_hit": {
+          "estimate": 0.2200000000000028,
+          "ci95": [
+            0.2072222222222221,
+            0.23333333333333323
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "direction_width_dilate": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.965,
+          "ci95": [
+            0.9525,
+            0.97625
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.72875,
+          "ci95": [
+            0.69,
+            0.7675
+          ],
+          "valid_draws": 10000
+        },
+        "exact": {
+          "estimate": 0.03375,
+          "ci95": [
+            0.0125,
+            0.05875
+          ],
+          "valid_draws": 10000
+        },
+        "hit": {
+          "estimate": 0.88,
+          "ci95": [
+            0.84375,
+            0.91375
+          ],
+          "valid_draws": 10000
+        },
+        "family": {
+          "estimate": 0.7275,
+          "ci95": [
+            0.675,
+            0.7762812499999996
+          ],
+          "valid_draws": 10000
+        },
+        "family_hit": {
+          "estimate": 0.7275,
+          "ci95": [
+            0.675,
+            0.7762812499999996
+          ],
+          "valid_draws": 10000
+        },
+        "iou": {
+          "estimate": 0.21844246031745945,
+          "ci95": [
+            0.19570083085317458,
+            0.24359665178571427
+          ],
+          "valid_draws": 10000
+        },
+        "uniform_hit": {
+          "estimate": 0.5512500000000005,
+          "ci95": [
+            0.5202777777777778,
+            0.5824999999999999
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "direction_width_erode": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.97375,
+          "ci95": [
+            0.9625,
+            0.98375
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.8075,
+          "ci95": [
+            0.76875,
+            0.845
+          ],
+          "valid_draws": 10000
+        },
+        "exact": {
+          "estimate": 0.03375,
+          "ci95": [
+            0.0125,
+            0.06
+          ],
+          "valid_draws": 10000
+        },
+        "hit": {
+          "estimate": 0.85875,
+          "ci95": [
+            0.81625,
+            0.8975
+          ],
+          "valid_draws": 10000
+        },
+        "family": {
+          "estimate": 0.695,
+          "ci95": [
+            0.63875,
+            0.7475
+          ],
+          "valid_draws": 10000
+        },
+        "family_hit": {
+          "estimate": 0.695,
+          "ci95": [
+            0.63875,
+            0.7475
+          ],
+          "valid_draws": 10000
+        },
+        "iou": {
+          "estimate": 0.2192941468253959,
+          "ci95": [
+            0.19631463293650794,
+            0.2450655505952382
+          ],
+          "valid_draws": 10000
+        },
+        "uniform_hit": {
+          "estimate": 0.533888888888889,
+          "ci95": [
+            0.5027777777777779,
+            0.5650000000000001
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "extra_direction_fragment": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.72125,
+          "ci95": [
+            0.6825,
+            0.76
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.65875,
+          "ci95": [
+            0.62125,
+            0.6975
+          ],
+          "valid_draws": 10000
+        },
+        "exact": {
+          "estimate": 0.15625,
+          "ci95": [
+            0.125,
+            0.18875
+          ],
+          "valid_draws": 10000
+        },
+        "hit": {
+          "estimate": 0.46375,
+          "ci95": [
+            0.42,
+            0.5075
+          ],
+          "valid_draws": 10000
+        },
+        "family": {
+          "estimate": 0.475,
+          "ci95": [
+            0.4275,
+            0.5225
+          ],
+          "valid_draws": 10000
+        },
+        "family_hit": {
+          "estimate": 0.42375,
+          "ci95": [
+            0.37875,
+            0.4675
+          ],
+          "valid_draws": 10000
+        },
+        "iou": {
+          "estimate": 0.2786785714285715,
+          "ci95": [
+            0.2469607886904762,
+            0.3098784226190477
+          ],
+          "valid_draws": 10000
+        },
+        "uniform_hit": {
+          "estimate": 0.21583333333333607,
+          "ci95": [
+            0.20236111111111096,
+            0.22986111111111096
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "global_rotation": {
+      "n": 520,
+      "references": 180,
+      "statistics": {
+        "silent": {
+          "estimate": 0.5076923076923077,
+          "ci95": [
+            0.43494931741249115,
+            0.5776536053917292
+          ],
+          "valid_draws": 10000
+        },
+        "reported": {
+          "estimate": 0.49230769230769234,
+          "ci95": [
+            0.42234639460827084,
+            0.5650506825875088
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "global_scale_down": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.75,
+          "ci95": [
+            0.75,
+            0.75
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.5175,
+          "ci95": [
+            0.475,
+            0.5575
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "global_scale_up": {
+      "n": 408,
+      "references": 170,
+      "statistics": {
+        "required": {
+          "estimate": 0.5833333333333334,
+          "ci95": [
+            0.5538057742782152,
+            0.6091954022988506
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.3333333333333333,
+          "ci95": [
+            0.28608906972968584,
+            0.3788235294117647
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "global_translation": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.25,
+          "ci95": [
+            0.25,
+            0.25
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.25,
+          "ci95": [
+            0.25,
+            0.25
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "keypoint_shift": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.5625,
+          "ci95": [
+            0.5475,
+            0.5775
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.5625,
+          "ci95": [
+            0.5475,
+            0.5775
+          ],
+          "valid_draws": 10000
+        }
+      }
+    },
+    "local_fragment_shift": {
+      "n": 800,
+      "references": 200,
+      "statistics": {
+        "required": {
+          "estimate": 0.6325,
+          "ci95": [
+            0.59625,
+            0.6675
+          ],
+          "valid_draws": 10000
+        },
+        "first": {
+          "estimate": 0.61875,
+          "ci95": [
+            0.58,
+            0.65625
+          ],
+          "valid_draws": 10000
+        },
+        "exact": {
+          "estimate": 0.1625,
+          "ci95": [
+            0.1225,
+            0.205
+          ],
+          "valid_draws": 10000
+        },
+        "hit": {
+          "estimate": 0.6125,
+          "ci95": [
+            0.57375,
+            0.65
+          ],
+          "valid_draws": 10000
+        },
+        "family": {
+          "estimate": 0.6,
+          "ci95": [
+            0.56125,
+            0.6375
+          ],
+          "valid_draws": 10000
+        },
+        "family_hit": {
+          "estimate": 0.6,
+          "ci95": [
+            0.56125,
+            0.6375
+          ],
+          "valid_draws": 10000
+        },
+        "iou": {
+          "estimate": 0.3449732142857143,
+          "ci95": [
+            0.31129940476190476,
+            0.3788758928571428
+          ],
+          "valid_draws": 10000
+        },
+        "uniform_hit": {
+          "estimate": 0.24500000000000333,
+          "ci95": [
+            0.2281944444444443,
+            0.2624999999999998
+          ],
+          "valid_draws": 10000
+        }
+      }
+    }
+  },
+  "success_counts": {
+    "exact": 435,
+    "hit": 2629,
+    "family": 2395,
+    "family_hit": 2303,
+    "family_exact": 424,
+    "reported": 3282
+  }
+}

@@ -1,159 +1,171 @@
-\section{Experimental Setup}
+\section{Experimental design}
 \label{sec:setup}
 
-This section states how each research question is tested; the cohorts
-themselves are defined in Sect.~\ref{sec:data}.
-
-\subsection{Parser training and evaluation (RQ1)}
+\subsection{Parsing and transfer}
 \label{sec:setup-parser}
 
-Three architectures are compared: a U-Net with 32 base channels, a ResNet-50
-DeepLabV3+, and SegFormer-B2. U-Net has no external pretraining; all of its parameters are randomly
-initialized. DeepLabV3+ loads the torchvision default ImageNet-1K weights for
-its ResNet-50 encoder, while its atrous spatial pyramid pooling (ASPP)
-module, low-level projection, decoder,
-and six-channel output head are randomly initialized. SegFormer-B2 is
-initialized from \texttt{nvidia/segformer-b2-finetuned-}\allowbreak
-\texttt{ade-512-512}: the compatible Mix Transformer (MiT-B2) encoder and decode-head
-parameters are loaded from the ADE20K-fine-tuned checkpoint, the incompatible
-150-class classifier is replaced by a randomly initialized six-channel
-classifier, and all layers are then fine-tuned. Each architecture is trained
-with seeds 20260811, 314159, and 271828 on both split protocols, giving 18
-formal runs.
+\paragraph{Original comparisons.}
+We compare U-Net \cite{ronneberger2015unet}, DeepLabV3+
+\cite{chen2018deeplabv3plus} and SegFormer-B2 \cite{xie2021segformer}
+on each project split with three seeds. U-Net starts from random
+weights, DeepLabV3+ from an ImageNet-1K ResNet-50 encoder and
+SegFormer-B2 from an ADE20K-fine-tuned checkpoint. These comparisons
+include pretraining and optimization choices. The 18 archived runs
+use AdamW \cite{loshchilov2019decoupled}, \(512\times512\) inputs and validation-selected thresholds.
+Online Resource~1, Note~S3 gives training details and the audit of the
+test records.
 
-Inputs are letterboxed to \(512\times512\) and normalized, and masks are
-resized by nearest-neighbour interpolation. Batch size is 8 for U-Net and 4 for the two
-larger models. Label-safe augmentation comprises translation up to 12
-pixels, isotropic scale 0.9--1.1, brightness 0.85--1.15, contrast 0.9--1.1,
-and Gaussian blur with probability 0.15. All models use AdamW with weight
-decay 0.01, automatic mixed precision, gradient clipping at 1.0, three
-warm-up epochs, cosine decay to \(10^{-6}\), at most 120 epochs, and early
-stopping with patience 15. U-Net uses learning rate \(3\times10^{-4}\);
-DeepLabV3+ uses encoder/decoder rates \(10^{-4}/10^{-3}\); SegFormer-B2 uses
-\(3\times10^{-5}/3\times10^{-4}\). Positive BCE weights are estimated from at
-most 200 training samples and capped at 100. Per-channel thresholds are
-calibrated on the validation split only, and the test split is evaluated
-once per run.
+We pool pixel counts within each channel before computing Dice, IoU and
+boundary F1, then average the five family values. Boundaries use the
+gradient of a \(3\times3\) morphological neighbourhood. Endpoint-proxy F1
+uses exact pixel matches unless a tolerance is indicated. We summarize
+the seed mean and sample standard deviation. Three runs describe training
+variation poorly and cannot establish a reliable architecture ranking.
 
-Direction quality is reported as five-direction Macro Dice and Macro IoU
-between thresholded predictions and ground truth, and as Boundary F1, the F1
-between the one-pixel morphological boundaries of prediction and ground
-truth averaged over the five direction channels; endpoint quality is
-reported as strict endpoint F1, the pixel-exact F1 on the endpoint channel,
-unlike the three-pixel-tolerant term inside the production score. Test results are summarized as the mean and sample standard deviation
-over the three seeds. The standard protocol measures in-corpus instance
-generalization; the character-disjoint protocol measures transfer to unseen
-characters.
+\paragraph{Paired decoding ablation.}
+We train a smaller U-Net for 40 epochs in each of five character
+folds with three seeds. We compare two readings of the same logits.
+The first retains all active families. As a decoding control we keep
+only the largest active family logit at each pixel. This fixes the
+ink union, end markers and training history. We measure mean family
+Dice, F1 for detecting pixels with several families and exact set
+recovery on those pixels. The comparison isolates a decoding decision.
+It cannot show whether exclusive training would learn better features.
 
-\subsection{Registration and score-behaviour experiments (RQ2)}
+\paragraph{Frozen transfer.}
+The released B2 v1 model uses the pre-QC standard assignment and
+differs from the three QC-trained models. We use its original
+thresholds on the project test images and CCSE-HW. The long side
+occupies 448 pixels on a white 512-pixel canvas. We check sensitivity
+to removing an ambiguous category and to scoring only four simple
+stroke types. For the two auxiliary decodings we resize the same
+canvas to 160 pixels on CCSE-HW and the CCSE-Kai subset. No external
+image enters training or calibration.
+
+\subsection{Registration controls}
 \label{sec:setup-registration}
 
-Controlled perturbations are applied directly to the 200 cached reference
-masks. The nuisance family, for which a useful registration should show
-little sensitivity, comprises translation, rotation, scale up, scale down,
-and a compound transform. The structural family, for which the score should
-decrease with severity, comprises terminal deletion, added direction
-fragment, local fragment shift, direction dilation, direction erosion, and
-endpoint shift. Each perturbation is applied at four severity levels, except
-rotation and the compound transform, which use three, so a perturbation with
-no invalid case contributes 800 rows from the 200 references. The affected channel and axis are selected by stable hashes, never by model
-error or manual choice. A transformed case that risks canvas clipping is
-marked invalid with a recorded reason and excluded from valid-score
-summaries; its fraction is reported. For every perturbation we report valid
-\(N\), mean drop with a 95\% reference-level bootstrap confidence
-interval (CI), invalid
-fraction, and adjacent-severity monotonicity, the fraction of adjacent
-severity steps at which the score does not increase; median, standard
-deviation,
-percentiles, and severity correlations are given in Online Resource~1,
-Table~S1.
+On the 200 Calli-Tongji reference stacks we apply five global transforms
+and six structural edits at three or four levels each. Each observation
+has an unperturbed baseline of 100 under Eq.~\eqref{eq:prod}. We measure
+the reduction in score. A modest penalty is desirable for a placement
+change. A larger penalty for an edit is only evidence of sensitivity,
+since misregistration can amplify it.
 
-The identical reference/perturbation/severity tuples are then scored under
-three alignment policies: no alignment, the production constrained search of
-Sect.~\ref{sec:alignment-method}, and a wider similarity search with the same
-number of grid points (nine scales and seven rotations), spanning
-\(s\in[0.6,1.4]\) and \(\phi\in[-12^\circ,12^\circ]\), fixed in the
-frozen experiment contract before any result was computed. The wider grid
-therefore also has coarser spacing (0.10 in scale and \(4^\circ\) in rotation,
-versus 0.05 and \(1^\circ\) in the production grid); this comparison does not
-isolate search range from discretization.
-Comparisons are paired by reference. Confidence intervals resample
-references; Wilcoxon signed-rank tests \cite{wilcoxon1945} and rank-biserial
-correlation (RBC) effect sizes use per-reference mean paired differences. Family-level
-comparisons are the primary ablation; perturbation-level results are
-descriptive and unadjusted (Online Resource~1, Table~S2).
+We compare no alignment, centroid translation, the original 63-candidate
+search and a wider 63-candidate search spanning scales 0.6--1.4 and
+angles \(\pm12^\circ\). To isolate range from spacing we add a wider grid
+with the original steps (0.05 and \(1^\circ\)), hence \(17\times25=425\)
+candidates. We also examine the additional translation of
+Sect.~\ref{sec:alignment-method}. All policies use paired observations.
+We retain the original clipping screen for comparability and check it
+by replaying both the input and fitted transforms on a larger canvas. Online Resource~1, Note~S4
+gives the levels and complete-case analyses.
 
-Two semantic audits accompany the ablation. The inactive-channel audit
-counts references with empty direction channels and recomputes the
-coverage-aware score of Sect.~\ref{sec:scores} on every valid perturbation
-row (Online Resource~1, Table~S3). The cross-reference test scores the seven
-same-character cross-style pairs and the 50 different-character negatives
-with \(S_{\mathrm{prod}}\) and summarizes their separation with Cliff's
-\(\delta\) \cite{cliff1993dominance}; self-pairs are prohibited.
-
-\subsection{Human-association study and ASDS development (RQ3)}
+\subsection{Human association and scalar controls}
 \label{sec:setup-human}
 
-Each score is compared with the three-rater mean on the 150 canonical pairs
-by Spearman correlation, with 95\% intervals from 10,000 bootstrap resamples
-clustered by target character \cite{efron1993bootstrap}. The two frozen
-scores also have nominal, unclustered two-sided Spearman \(p\) values for
-\(\rho=0\); interpretation emphasizes the character-cluster intervals.
-Inter-rater
-reliability uses two-way random-effects, absolute-agreement intraclass
-correlation coefficients ICC(2,1) and ICC(2,\(k\))
-\cite{mcgraw1996icc,koo2016icc}. Hidden repeats are excluded from
-correlation and ICC and are used only for exact agreement, agreement within
-one point, mean absolute difference (MAD), and quadratic weighted kappa
-(QWK).
+We correlate scores with the mean ordinal rating per canonical pair
+using Spearman's \(\rho\) with midranks. Within each character,
+concordance is the fraction of pair orderings consistent with
+untied human means, giving half credit to a score tie. We average
+concordance over characters. We repeat the correlations on maximum
+sets without reuse of rasters or of groups from Note~S1, selected
+without consulting ratings.
 
-\medskip
-\noindent\textbf{Post-rating ASDS development.}
-The original ratings are the ASDS development set. Three fixed distribution
-families (polar, grid, projection) are considered, and a coarse non-negative
-simplex search evaluates component weights against the ratings. The
-search-selected polar weight is retained, and the remaining weight is split
-equally between grid and projection to reduce sample-specific tuning; the full candidate search is reported in Online Resource~1, Note~S5. Five-fold
-internal validation groups pairs by character identity and selects the
-weights of each fold on the other characters only, giving a
-character-grouped out-of-fold estimate. Character-cluster bootstrap intervals are reported for the frozen score,
-the out-of-fold predictions, the components, and paired differences from
-the production and coverage-aware scores; these comparisons are exploratory
-and not multiplicity-adjusted.
+We verified the three original returns against their archived hashes
+and reproduced all 150 means. We calculate two-way absolute-agreement
+intraclass correlations, ICC(2,1) and ICC(2,3)
+\cite{mcgraw1996icc,koo2016icc}, and quadratic weighted kappa
+\cite{cohen1968weighted}.
+Hidden repeats contribute only to within-rater agreement.
+We repeat the score comparison for each reader, the author mean
+and the three-reader median.
 
-\medskip
-\noindent\textbf{Paired direct-ink control.}
-To test whether the ASDS scalar itself requires six-channel masks, ASDS is
-recomputed on the same 150 pairs with foreground taken directly from the
-original rasters instead of from the union of the annotated direction
-masks: grayscale pixels with intensity below 240, the threshold
-already frozen for dataset quality control, define ink, with no learned
-preprocessing. Direct-ink masks pass through the same constrained
-registration and frozen formula; nothing is selected against the ratings for
-this comparison. We report the Spearman association of the annotated-mask-union variant
-(the ``parsed union'' of the frozen artifact) and the direct-ink variant with the
-ratings, their
-paired difference, and their mutual rank association, with 10,000 paired
-resamples clustered by character. Because the control reuses the development
-pairs, it measures implementation dependence within the same retrospective
-cohort, not external validity.
+For ASDS development we evaluated all 861 nonnegative weight triples
+summing to one in steps of 0.025. The best triple in polar, grid,
+projection order was \((0.700,0.225,0.075)\). We retained the polar
+weight and split the remainder equally. In five-fold internal validation
+we reselect the full triple on the other characters and pool held-out
+predictions. We repeat this selection within each bootstrap draw.
+As a separate sensitivity check, we use only the two authors' ratings
+on the training characters to select weights and evaluate the
+collaborator's ratings on the held-out characters. The feature design
+itself remains informed by the full set of judgments.
 
-\subsection{Diagnostic evaluation (RQ4)}
+For the direct-ink control we apply the same formula and registration
+to \(B(I)\). We also remove registration or individual components,
+reverse the image roles and compare ink IoU, contour distances, HOG
+cosine similarity and the structural similarity index (SSIM). A frozen
+DINOv2-S/14 encoder \cite{oquab2023dinov2} supplies an additional
+comparison using global and corresponding patch features on the same
+silhouettes. Only one of the 150 pairs has both images in the v1 test partition. To assess
+parser error we instead use the majority of the three overlapping
+U-Nets trained without the pair's character. Both images use the same
+held-out models. This experiment holds the ASDS formula fixed, separately
+from cross-validation of the weights.
+
+\paragraph{Identity check across media.}
+For each HCSU manuscript query we score every rubbing in its gallery
+using direct ink or the unchanged B2 v1 parser. We measure how often
+the correct character outranks a different one, giving half credit
+for ties. We average over alternatives, then queries, then pairs of
+calligraphers. This tests a prerequisite for comparison across sources,
+independent of the rating scale.
+
+\subsection{Spatial support and family assignment}
 \label{sec:setup-diagnostic}
 
-The diagnostic cohort applies every severity level of the 11 perturbations
-to the 200 references; the known perturbation of each case supplies
-deterministic ground truth for the direction channel, the missing/extra
-type, and the affected \(3\times3\) cells. The required finding is the centre-offset
-finding for translation, the ink-scale finding for scale changes, a local
-direction finding for the five direction edits, and the endpoint-relation
-finding for endpoint shifts; rotation and compound cases have no required
-finding. We report required Recall@3, the fraction of cases whose required
-finding appears among the top three returned findings, and exact grid
-localization, which counts a case as
-correct only when the returned cell equals the truth cell set and is scored
-on the cases whose perturbation edits a direction channel. Each exact-localization failure is assigned one primary cause in the fixed
-order local finding absent from the top three, wrong direction channel,
-wrong missing/extra type, multi-cell or grid-boundary truth, and alignment
-residual shift; direction and type errors are characterized only through
-this classification, and language-model realization is disabled.
+\paragraph{Controlled masks.}
+The original rules rank up to three findings about position, scale,
+endpoint agreement or local direction differences. Required Recall@3
+asks whether the appropriate finding type appears, regardless of its
+location. For five local edits the true region is the set of all
+\(3\times3\) cells touching a changed pixel in the edited family.
+We compare exact set recovery, any-cell hit and set IoU. An absent local
+finding scores zero. We apply the new extent rule both with this original
+trigger and as a forced proposal when a change is known to exist.
+
+\paragraph{Edits before inference.}
+A deterministic hash selects one stroke per eligible project
+or CCSE-HW test image. We whiten its exclusive ink, preserve shared ink,
+shift the edited image 12 pixels along a signed axis and run B2 on
+each raster independently. The visible deletion in the candidate frame
+defines pixel truth. No method receives the true shift. We compare
+Eq.~\eqref{eq:allocation} with the largest family-mask difference and
+a support vector machine (SVM) \cite{cortes1995svm} on HOG and shape
+features of the same ink residual, trained on 3,535 isolated supports
+from the 530 QC training glyphs. Other controls use the principal
+axis and local ink moments. An exploratory test on the 120 project
+images adds scale and rotation halfway between search steps and
+a matched placement-only control.
+
+\paragraph{Natural pairs.}
+The three test glyphs per identity yield 120 unordered pairs,
+80 across distinct rendering groups. We fix the original ink
+transform and signed support, using recorded family labels in
+Eq.~\eqref{eq:allocation} as targets. For a training-set spatial
+prior, extremely randomized trees \cite{geurts2006trees} on local
+ink moments and B2, we measure agreement at both resolutions
+(Eq.~\ref{eq:aggregation}). A second target uses all signed family
+differences, including changes hidden in common ink. Both targets
+measure agreement with the annotation convention.
+We repeat this comparison with the auxiliary models trained without
+the character, including pixelwise agreement at crossings. Online
+Resource~1, Note~S6 specifies the controls.
+
+\subsection{Statistical units}
+\label{sec:stats}
+
+New 95\% percentile intervals use 10,000 paired bootstrap draws
+\cite{efron1993bootstrap}. We resample whole characters for project
+comparisons, references for mask interventions, images for CCSE and whole pairs
+of calligraphers for HCSU.
+We preserve repeated appearances and recompute pooled ratios and ranks
+within each draw. The original perturbation summaries use 5,000
+reference draws. We report descriptive contrasts across related controls
+and distinguish them from the four original family-level registration
+comparisons. Those tests use two-sided signed ranks
+\cite{wilcoxon1945} on per-reference mean differences with Holm correction \cite{holm1979}.
+Intervals condition on the fitted parsers and observed panel. They
+cannot quantify variation across unobserved writers or teachers.

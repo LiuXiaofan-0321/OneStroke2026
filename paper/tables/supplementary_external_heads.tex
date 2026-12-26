@@ -1,0 +1,18 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Auxiliary models on CCSE at 160 pixels. HW uses all test images. Kai excludes incomplete annotations and characters in the project. Ink is union Dice. Miss is the unlabelled fraction of true foreground. Multi is overlap F1. Exact and Single give set recovery on crossings and single-family pixels.\par\smallskip
+\label{tab:supplementary-external-heads}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Source & Output & Family Dice & Ink & Miss & Multi & Exact & Single \\
+\midrule
+HW 729 & Overlapping & 0.375 $[0.369, 0.382]$ & 0.633 & 0.530 & 0.161 & 0.058 & 0.265 \\
+ & One label & 0.367 $[0.360, 0.373]$ & 0.633 & 0.530 & 0.000 & 0.000 & 0.277 \\
+\midrule
+Kai 433 & Overlapping & 0.582 $[0.573, 0.590]$ & 0.764 & 0.278 & 0.252 & 0.221 & 0.536 \\
+ & One label & 0.578 $[0.569, 0.587]$ & 0.764 & 0.278 & 0.000 & 0.000 & 0.552 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

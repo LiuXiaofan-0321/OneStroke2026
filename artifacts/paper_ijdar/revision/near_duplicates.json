@@ -1,0 +1,36 @@
+{
+  "render_groups": 690,
+  "linked_cases": 98,
+  "test_links": 40,
+  "validation_links": 58,
+  "test_min_containment": 0.9315837378640777,
+  "val_min_containment": 0.9774175924239665,
+  "containment_ge_095": 95,
+  "ungrouped_ge_095": 0,
+  "ungrouped_ge_090": 4,
+  "within_character_pairs": {
+    "all": 7070,
+    "train_test": 1590,
+    "natural": 120
+  },
+  "max_raw_dice": {
+    "all": 0.9061083986090133,
+    "train_test": 0.7199728029916709,
+    "natural": 0.754741219025726
+  },
+  "at_max": {
+    "all": [
+      "35/15",
+      "35/17"
+    ],
+    "train_test": [
+      "9/0",
+      "9/19"
+    ],
+    "natural": [
+      "37/19",
+      "37/20"
+    ]
+  },
+  "suspects": []
+}

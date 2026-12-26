@@ -1,0 +1,41 @@
+{
+  "opencv": "5.1.0",
+  "complete": {
+    "strokes": 5754,
+    "zero": 8,
+    "one": 335,
+    "two": 5197,
+    "more": 214,
+    "families_recorded": 17571361,
+    "families_missing": 68826,
+    "families_excess": 23122,
+    "marker_recorded": 197076,
+    "marker_missing": 0,
+    "marker_excess": 0,
+    "unmatched_at_one": 29129,
+    "glyphs": 840,
+    "families_exact_glyphs": 80,
+    "families_micro_iou": 0.9947740436590266,
+    "marker_exact_glyphs": 840,
+    "marker_micro_iou": 1.0
+  },
+  "qc": {
+    "strokes": 5174,
+    "zero": 6,
+    "one": 289,
+    "two": 4690,
+    "more": 189,
+    "families_recorded": 15196525,
+    "families_missing": 60922,
+    "families_excess": 20412,
+    "marker_recorded": 175950,
+    "marker_missing": 0,
+    "marker_excess": 0,
+    "unmatched_at_one": 25811,
+    "glyphs": 769,
+    "families_exact_glyphs": 80,
+    "families_micro_iou": 0.9946550347155936,
+    "marker_exact_glyphs": 769,
+    "marker_micro_iou": 1.0
+  }
+}

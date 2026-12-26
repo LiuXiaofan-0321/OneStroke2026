@@ -1,6 +1,28 @@
 # Manuscript provenance and integrity gate
 
-Paper-eligible result sources:
+## Active revision
+
+The revised paper adds the [evidence directory](../../artifacts/paper_ijdar/revision/)
+and [code](../../src/onestroke_model/revision/) documented in
+[the reproduction guide](../revision/README.md). The guide identifies external
+snapshots and separates source labels, model predictions, controlled targets,
+rated outcomes and prospective materials. The historical reference cache is
+never a segmentation target. A pairing key or form is never a human result.
+The study-specific figures have builders under `paper/figures/revision`.
+The paper source records model-assisted preparation.
+
+The study lead provided all three original CSVs during revision and
+confirmed the non-author role. The raw byte hashes recorded below, all
+495 keys and characters, the 150 stored means and the original rounded
+reliability statistics were verified. The qualifications in the text
+follow the [cohort note](RATER_QUALIFICATION_NOTE.md), which documents
+the limitations of the short export fields. Only aggregate statistics
+from the returns are released. The three-person cohort is unchanged.
+
+## Original evidence
+
+The following paths refer to the September workflow. Some large intermediate
+files are local products of the reconstruction commands in the guide.
 
 - `artifacts/paper_ijdar/controlled_perturbation/run_manifest.json`
 - `artifacts/paper_ijdar/structure_score_audit/run_manifest.json`

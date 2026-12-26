@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Original single-cell output on 800 cases per edit. Exact requires the entire truth set. Hit requires any true cell. Uniform is the expected hit of one random cell. Both requires a hit and the correct family. IoU compares cell sets.}
+\label{tab:localized}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Edit & Exact & Hit & Uniform & Both & IoU \\
+\midrule
+Deletion & 0.158 & 0.471 & 0.220 & 0.432 & 0.279 \\
+Addition & 0.156 & 0.464 & 0.216 & 0.424 & 0.279 \\
+Shift & 0.163 & 0.613 & 0.245 & 0.600 & 0.345 \\
+Dilation & 0.034 & 0.880 & 0.551 & 0.728 & 0.218 \\
+Erosion & 0.034 & 0.859 & 0.534 & 0.695 & 0.219 \\
+\midrule
+All & 0.109 & 0.657 & 0.353 & 0.576 & 0.268 \\
+\bottomrule
+\end{tabular*}
+\end{table}

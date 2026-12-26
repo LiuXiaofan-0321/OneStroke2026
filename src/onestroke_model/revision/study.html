@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>汉字结构比较 · 离线盲评</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:light;--ink:#142a29;--muted:#49615f;--rule:#d1dbd7;--green:#135b50;--cinnabar:#9f3727}
+body{margin:0;background:#f5f5ef;color:var(--ink);font:16px/1.7 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:880px;margin:auto;padding:0 24px 40px}
+header,.row,.actions,.between{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{padding:18px 0;margin-bottom:20px;border-bottom:1px solid #bbc9c3;letter-spacing:.05em}
+header b{font-size:18px}header small,.muted{color:var(--muted);font-size:14px}
+.seal{display:inline-grid;place-items:center;border:2px solid var(--cinnabar);color:var(--cinnabar);width:32px;height:32px;font:bold 22px serif;margin-right:10px;vertical-align:middle}
+h1,h2{line-height:1.4;font-family:"Noto Serif CJK SC","Songti SC",serif;margin:0 0 12px}
+h1{font-size:clamp(24px,4vw,32px)}h2{font-size:21px}p{margin:8px 0 15px}
+.panel{background:white;border:1px solid var(--rule);border-radius:8px;padding:24px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{border-top:1px solid #e2e7e4;padding:7px 0}td:first-child{width:112px;font-weight:650;color:var(--green)}
+button,select,.button{font:inherit;min-height:44px;padding:8px 15px;border:1px solid #b3c6bf;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover,.button:hover{border-color:var(--green);background:#eef6f1}
+button.primary,button[aria-pressed=true],.primary:hover{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{cursor:default;opacity:.46}
+:focus-visible{outline:3px solid #b4581f;outline-offset:3px}
+label.check{display:flex;align-items:start;gap:10px;margin:15px 0}
+input[type=checkbox]{width:19px;height:19px;flex:none;margin:5px 0;accent-color:var(--green)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}select{display:block;width:100%;margin-top:5px}
+.actions{margin:15px 0;gap:10px}.actions button,.actions label{font-size:14px}
+.progress{height:5px;background:#dde5e0;margin:10px 0 16px;border-radius:4px;overflow:hidden}
+#bar{height:100%;background:var(--green);transition:width .12s}
+.images{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0;border:1px solid var(--rule);background:white;border-radius:6px;overflow:hidden;text-align:center;padding:5px 0 0}
+.frame{margin:auto;width:min(100%,43vh,374px);position:relative;line-height:0}
+.frame img{width:100%;aspect-ratio:1;display:block;user-select:none}
+figcaption{font-size:14px;letter-spacing:.15em;color:var(--muted)}
+#grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:1px solid #526461}
+#grid button{min-height:0;background:transparent;border:1px solid rgba(14,68,60,.49);border-radius:0;line-height:1;padding:0;color:transparent}
+#grid button[aria-pressed=true]{background:#03756840;box-shadow:inset 0 0 0 3px #006c5e;color:white}
+#grid button[aria-pressed=true]::after{content:"✓";display:inline-grid;place-items:center;background:var(--green);border-radius:50%;height:26px;width:26px}
+#scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+#scale button{padding:7px 1px;font-size:14px}
+#scale button b{display:block;font-size:20px;line-height:1.25}
+#note{border-left:4px solid #c27030;background:#fbe6cd;padding:10px;margin:8px 0;color:#5e321a}
+#result{color:var(--green)}.danger{color:var(--cinnabar)}summary{cursor:pointer;padding:4px 0}
+@media(max-width:550px){body{font-size:15px}main{padding:0 12px 28px}header{padding:11px 0;margin-bottom:14px}header small{font-size:12px}header b{font-size:16px}.seal{height:27px;width:27px;font-size:17px;margin-right:6px}
+.panel{padding:16px}.fields{grid-template-columns:1fr}.images{gap:6px}#scale{gap:4px}#scale button{font-size:12px;letter-spacing:-.03em}
+td{font-size:14px}td:first-child{width:96px}.actions{gap:6px}.actions button,.actions label,button{padding:7px 11px}
+#task h2{font-size:18px}#now{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><b><span class="seal">字</span>汉字结构比较</b><small id="code"></small></header>
+<noscript>请用电脑上的浏览器打开原文件，并启用 JavaScript。无需联网。</noscript>
+<div role="alert" id="note" hidden></div>
+<section id="intro">
+<div class="panel">
+<h1>两个字的结构有多相似？</h1>
+<p>左边是待评字，右边是参照字。请比较主要部件、比例和相对位置。粗细或书写风格只有在改变结构关系时才影响评分。请独立作答，无需判断美感、作品真伪或书写者水平。</p>
+<div id="guide"></div>
+<p class="muted">分组作答，第一组共 110 题。部分题目会重复，用于检查判断的一致性。请按当下观察回答，不要回忆或查找以前的答案。每组结束后均可保存结果并休息。</p>
+</div>
+<div class="panel">
+<h2>参加前请确认</h2>
+<p>本研究用于学术分析。请先阅读邀请人提供的研究说明，了解资料用途、保存期限、撤回办法和联系方式。您可以随时停止。页面不上传数据，答案保存在本机，您自行决定是否交回结果文件。</p>
+<div class="fields">
+<label>书法相关背景<select id="background">
+<option value="">请选择</option><option value="teacher">书法教师</option><option value="specialist">书法相关专业学习或研究</option><option value="practitioner">长期书法学习者</option><option value="other">其他相关背景</option>
+</select></label>
+<label>学习或实践时间<select id="experience">
+<option value="">请选择</option><option value="lt3">不足 3 年</option><option value="3to9">3 至 9 年</option><option value="10plus">10 年及以上</option>
+</select></label>
+</div>
+<label class="check"><input type="checkbox" id="independent"><span>我未参与本项目的开发、论文撰写或前次评分，未看过系统分数、其他人的答案或研究结果。</span></label>
+<label class="check"><input type="checkbox" id="agree"><span>我已满 18 岁，已阅读研究说明，自愿独立参与，知晓可以退出并了解交回匿名编号结果的方式。</span></label>
+<div class="row"><button class="primary" id="start">开始第一组</button><button id="restore">从备份继续</button></div>
+<input type="file" accept=".json" id="load" hidden>
+</div>
+</section>
+<section id="task" hidden>
+<div class="between"><strong id="label"></strong><span id="now"></span></div>
+<div class="progress"><div id="bar"></div></div>
+<h2 id="question"></h2>
+<div class="images">
+<figure><figcaption>待评字</figcaption><div class="frame"><img id="left" alt="待评字"><div id="grid" hidden></div></div></figure>
+<figure><figcaption>参照字</figcaption><div class="frame"><img id="right" alt="参照字"></div></figure>
+</div>
+<div id="scale"></div>
+<div class="actions" id="location" hidden><button id="none">没有明确的局部差异</button><span class="muted">点击左图选择 1 至 3 格，重复点击可取消。</span></div>
+<div class="between"><button id="prev">上一题</button><span id="status" class="muted" aria-live="polite"></span><button id="next" class="primary" disabled>下一题</button></div>
+<details id="help"><summary>查看评分标准和快捷键</summary><div id="guide2"></div><p class="muted">数字键 1 到 5 选择分数，按回车确认。可用左右方向键返回或继续。</p></details>
+</section>
+<section id="done" class="panel" hidden>
+<h1 id="finish"></h1><p id="total"></p><p id="nextInfo"></p>
+<div class="actions"><button id="export" class="primary">导出已完成的结果</button>
+<button id="continue">继续下一组</button></div>
+<p class="muted">请把最新的 results 文件单独交回邀请人。无需发送网页、进度备份或其他个人资料。</p>
+</section>
+<footer>
+<div class="actions"><button id="backup" hidden>备份进度</button><button id="partial" hidden>导出当前结果并暂停</button><button id="clear" class="danger" hidden>清除本机记录</button></div>
+<div class="muted" id="result" role="status"></div>
+<small class="muted">离线使用 · 请勿转发题目或与他人讨论</small>
+</footer>
+</main>
+<script>
+"use strict";
+const D=/*STUDY_DATA*/;
+const $=id=>document.getElementById(id), key=[D.version,D.rater,D.fingerprint].join("-");
+const groups=["A","B","C"].map(b=>D.items.filter(i=>i.block===b));
+const desc=["完全不相似","较不相似","中等相似","较相似","高度相似"];
+const detail=["主要部件、比例或相对位置明显不同。","能看出是同一个字，但存在多处主要结构差异。","整体结构基本对应，同时有若干明显差异。","主要部件和相对位置一致，仅有局部比例或位置差异。","主要部件、比例和相对位置均高度一致。"];
+$("code").textContent=D.rater+"　离线盲评";
+$("guide").innerHTML=$("guide2").innerHTML="<table>"+desc.map((d,i)=>"<tr><td>"+(i+1)+"　"+d+"</td><td>"+detail[i]+"</td></tr>").join("")+"</table>";
+let state={version:D.version,rater:D.rater,fingerprint:D.fingerprint,block:0,index:0,answers:{},profile:null};
+let stored=false;
+const notify=t=>{$("note").textContent=t;$("note").hidden=!t};
+const current=()=>groups[state.block][state.index];
+const valid=(it,v)=>it.block==="C" ? Array.isArray(v)&&v.length<=3&&new Set(v).size===v.length&&v.every(n=>Number.isInteger(n)&&n>=1&&n<=9) : Number.isInteger(v)&&v>=1&&v<=5;
+const complete=g=>g.every(it=>valid(it,state.answers[it.id]));
+const count=g=>g.filter(it=>valid(it,state.answers[it.id])).length;
+function validate(s){
+ const p=s.profile;
+ if(s.version!==D.version||s.rater!==D.rater||s.fingerprint!==D.fingerprint||!Number.isInteger(s.block)||!groups[s.block]||!Number.isInteger(s.index)||!groups[s.block][s.index]||!p||p.consent!==true||p.independent!==true||!["teacher","specialist","practitioner","other"].includes(p.background)||!["lt3","3to9","10plus"].includes(p.experience)) throw Error("文件与当前编号、研究版本或参与信息不符。");
+ const items=new Map(D.items.map(it=>[it.id,it]));
+ for(const [id,v] of Object.entries(s.answers)){
+   if(!items.has(id)||!valid(items.get(id),v)) throw Error("进度中存在无法识别的题目或答案。");
+ }
+ for(let b=0;b<s.block;b++) if(!groups[b].every(it=>valid(it,s.answers[it.id]))) throw Error("前一组尚未完成。");
+ return s;
+}
+try{const s=localStorage.getItem(key); if(s){state=validate(JSON.parse(s));stored=true}}catch(e){notify("本机存储不可用或已有记录无法读取。请保留进度备份，使用备份文件恢复。")}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state));stored=true}catch(e){stored=false;notify("本机存储不可用，请在暂停前点击“备份进度”。")}
+ $("clear").hidden=false;
+}
+function resume(){
+ const p=state.profile;
+ if(!p)return;
+ $("background").value=p.background;$("experience").value=p.experience;
+ $("independent").checked=p.independent;$("agree").checked=p.consent;
+ $("start").textContent="继续已保存的进度";$("clear").hidden=false;
+ $("result").textContent="本机已完成 "+count(D.items)+" 题。";
+}
+resume();
+$("start").onclick=()=>{
+ if(!$("agree").checked||!$("independent").checked||!$("background").value||!$("experience").value){
+  notify("请先选择背景和实践时间，并阅读两项确认。若情况不符，请停止并联系邀请人。");return
+ }
+ notify("");state.profile={consent:true,independent:true,background:$("background").value,experience:$("experience").value};
+ save();$("intro").hidden=true;$("backup").hidden=false;$("result").textContent="";
+ if(complete(groups[state.block])) finish(); else render();
+};
+$("restore").onclick=()=>$("load").click();
+$("load").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const s=validate(JSON.parse(await f.text()));
+ if(!s.kind||s.kind!=="backup")throw Error("请选择文件名中带 backup 的进度文件。");
+ if(count(D.items)>0&&!confirm("是否用备份替换目前的进度？"))return;
+ delete s.kind;state=s;notify("");save();resume()}catch(e){notify("恢复失败。"+e.message)}finally{$("load").value=""}
+};
+function answer(v){state.answers[current().id]=v;save();showAnswer()}
+for(let i=0;i<5;i++){
+ const btn=document.createElement("button");btn.innerHTML="<b>"+(i+1)+"</b>"+desc[i];btn.onclick=()=>answer(i+1);$("scale").append(btn)
+}
+for(let i=1;i<=9;i++){
+ const btn=document.createElement("button");btn.setAttribute("aria-label","第"+Math.ceil(i/3)+"行第"+((i-1)%3+1)+"列");
+ btn.onclick=()=>{
+ const cells=state.answers[current().id]||[];
+ if(cells.includes(i)){
+ const v=cells.filter(k=>k!==i);
+ if(v.length)answer(v);else{delete state.answers[current().id];save();showAnswer()}
+ }else if(cells.length<3)answer([...cells,i].sort());
+ else $("status").textContent="最多选三格";
+ };$("grid").append(btn)
+}
+$("none").onclick=()=>answer([]);
+function showAnswer(){
+ const g=groups[state.block],v=state.answers[current().id],ok=valid(current(),v);
+ $("next").disabled=!ok;$("status").textContent=ok?(stored?"已保存":"已选择"):"请选择";
+ $("now").textContent=(state.index+1)+" / "+g.length+"　已答 "+count(g);
+ $("bar").style.width=(100*count(g)/g.length)+"%";
+ [...$("scale").children].forEach((x,i)=>x.setAttribute("aria-pressed",v===i+1));
+ [...$("grid").children].forEach((x,i)=>x.setAttribute("aria-pressed",Array.isArray(v)&&v.includes(i+1)));
+ $("none").setAttribute("aria-pressed",Array.isArray(v)&&v.length===0);
+}
+function render(){
+ const it=current(),loc=it.block==="C";
+ $("done").hidden=true;$("task").hidden=false;$("partial").hidden=false;
+ $("label").textContent="第"+["一","二","三"][state.block]+"组　"+it.char;
+ $("question").textContent=loc?"相对参照字，待评字最明显的结构差异在哪里？":"这两个字的结构有多相似？";
+ for(const side of ["left","right"])$(side).src="data:image/jpeg;base64,"+D.assets[it[side]];
+ $("grid").hidden=$("location").hidden=!loc;$("help").hidden=$("scale").hidden=loc;
+ $("prev").disabled=state.index===0;
+ $("next").textContent=state.index===groups[state.block].length-1?"完成本组":"下一题";
+ $("result").textContent="";showAnswer();window.scrollTo(0,0)
+}
+$("prev").onclick=()=>{if(state.index>0){state.index--;save();render()}};
+$("next").onclick=()=>{
+ if(!valid(current(),state.answers[current().id]))return;
+ const g=groups[state.block];
+ if(state.index===g.length-1){
+  if(complete(g)){save();finish();return}
+  state.index=g.findIndex(it=>!valid(it,state.answers[it.id]));
+ }else state.index++;
+ save();render();
+};
+function finish(){
+ $("task").hidden=$("partial").hidden=true;$("done").hidden=false;$("continue").hidden=state.block===2;
+ $("finish").textContent=state.block===2?"全部完成，谢谢您！":"本组已完成";
+ $("total").textContent="已完成 "+count(D.items)+" 题。请先导出当前结果。您可以休息，使用备份在同一编号的网页上继续。";
+ $("nextInfo").textContent=["下一组为 165 道结构相似度判断，评分标准不变。","最后一组共 40 题，请在左图标出最明显的局部结构差异，整字平移和整体大小变化不单独标记。","感谢您的独立判断。"][state.block];
+ window.scrollTo(0,0)
+}
+$("continue").onclick=()=>{if(state.block<2&&complete(groups[state.block])){state.block++;state.index=0;save();render()}};
+function download(kind){
+ const data={...state,kind};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=D.rater+"_"+kind+"_"+count(D.items)+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+ $("result").textContent="请检查下载的 "+a.download+"。"+(kind==="backup"?"进度文件仅供自己恢复。":"只需交回最新的结果文件。");
+}
+$("export").onclick=$("partial").onclick=()=>download("results");
+$("backup").onclick=()=>download("backup");
+$("clear").onclick=()=>{if(confirm("清除本机进度后无法恢复，下载的文件需自行删除。确认清除吗？")){try{localStorage.removeItem(key)}catch(e){}location.reload()}};
+document.addEventListener("keydown",e=>{
+ if($("task").hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ if(/^[1-5]$/.test(e.key)&&state.block<2){e.preventDefault();answer(Number(e.key));$("next").focus({preventScroll:true})}
+ if(e.key==="ArrowLeft"){e.preventDefault();$("prev").click()}
+ if(e.key==="ArrowRight"){e.preventDefault();$("next").click()}
+});
+</script>
+</body>
+</html>

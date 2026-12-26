@@ -1,26 +1,21 @@
-\begin{table}[t]
-\caption{Calligraphy-domain-rater reliability. ICC uses only the 150 canonical
-presentations. Repeat statistics use the 15 hidden repeats per rater: Exact
-and Within \(\pm1\) are agreement fractions between canonical and repeat
-ratings, MAD the mean absolute difference, and QWK the quadratic weighted
-kappa; E01--E03 are blinded rater codes and POOLED aggregates all repeats.}
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Between-reader agreement on canonical pairs (top) and same-reader agreement on hidden repeats (bottom). Exact and within one point give counts. MAD is mean absolute difference. Quadratic weighted kappa has a 95\% character interval.\par\smallskip
 \label{tab:rater-reliability}
-\centering
-\small
-\begin{tabular}{lrrrr}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Rater & Exact & Within $\pm 1$ & MAD & QWK \\
+Readers & $n$ & Exact & Within $\pm1$ & MAD & Weighted $\kappa$ \\
 \midrule
-E01 & 0.600 & 1.000 & 0.400 & 0.559 \\
-E02 & 0.467 & 1.000 & 0.533 & 0.721 \\
-E03 & 0.400 & 0.800 & 0.800 & 0.591 \\
-POOLED & 0.489 & 0.933 & 0.578 & 0.634 \\
+Author A and Author B & 150 & 53 & 117 & 0.907 & $0.384\;[0.260, 0.493]$ \\
+Author A and Collaborator & 150 & 57 & 137 & 0.713 & $0.548\;[0.402, 0.662]$ \\
+Author B and Collaborator & 150 & 65 & 120 & 0.820 & $0.425\;[0.284, 0.556]$ \\
+\midrule
+Author A & 15 & 9 & 15 & 0.400 & $0.559\;[0.000, 0.836]$ \\
+Author B & 15 & 6 & 12 & 0.800 & $0.591\;[0.260, 0.810]$ \\
+Collaborator & 15 & 7 & 15 & 0.533 & $0.721\;[0.379, 0.876]$ \\
+Pooled & 45 & 22 & 42 & 0.578 & $0.634\;[0.317, 0.795]$ \\
 \bottomrule
-\end{tabular}
-\vspace{2pt}
-\begin{minipage}{0.96\columnwidth}\footnotesize
-Canonical ICC(2,1)=0.448 and
-ICC(2,$k$)=0.709 for
-150 pairs and 3 raters.
-\end{minipage}
-\end{table}
+\end{tabular*}
+\end{minipage}\end{center}

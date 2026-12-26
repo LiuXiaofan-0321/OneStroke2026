@@ -1,0 +1,14 @@
+\begin{table*}[t]
+\caption{Frozen pre-QC B2 on the project and handwritten test sets. All inputs share the padded evaluation canvas. Exact is conditional on true overlap. The last two columns compare predicted union and thresholded ink against the annotated union by Dice. Intervals resample characters for the project and images for CCSE.}
+\label{tab:transfer}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Source & Images & Family Dice [95\% CI] & Overlap F1 [95\% CI] & Exact & Union & Ink \\
+\midrule
+Project test & 120 & 0.958 $[0.943, 0.970]$ & 0.823 $[0.794, 0.848]$ & 0.789 & 0.977 & 0.965 \\
+CCSE-HW & 729 & 0.493 $[0.483, 0.503]$ & 0.206 $[0.194, 0.217]$ & 0.084 & 0.706 & 0.924 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

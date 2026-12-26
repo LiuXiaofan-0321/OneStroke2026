@@ -978,7 +978,7 @@ def figure3_channel_definition() -> tuple[Path, Path]:
     FIGURE_MANIFEST["figures"]["figure3_channel_definition"] = {
         "sample_id": sample_id,
         "source": "recovered project GT",
-        "endpoint_definition": "union of manually marked isolated-stroke endpoints only",
+        "endpoint_definition": "union of marker detections on isolated stroke exports (an endpoint proxy)",
         "display_note": "endpoint dilation/outlines are visualization-only",
     }
     return save_figure(figure, "figure3_channel_definition")

@@ -1,0 +1,1026 @@
+{
+  "local": {
+    "n": 4000,
+    "references": 200,
+    "statistics": {
+      "k": {
+        "estimate": 3.17875,
+        "ci95": [
+          3.013,
+          3.347
+        ],
+        "valid_draws": 10000
+      },
+      "reported": {
+        "estimate": 0.8205,
+        "ci95": [
+          0.80475,
+          0.836
+        ],
+        "valid_draws": 10000
+      },
+      "old_iou": {
+        "estimate": 0.26812410714285817,
+        "ci95": [
+          0.24824304563492064,
+          0.28875235119047615
+        ],
+        "valid_draws": 10000
+      },
+      "old_exact": {
+        "estimate": 0.10875,
+        "ci95": [
+          0.08649375,
+          0.13175
+        ],
+        "valid_draws": 10000
+      },
+      "hidden_share": {
+        "estimate": 0.20776225112812055,
+        "ci95": [
+          0.1829341988441891,
+          0.23479979478675503
+        ],
+        "valid_draws": 10000
+      },
+      "change_warp": {
+        "estimate": 0.75225,
+        "ci95": [
+          0.71925,
+          0.784
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_family": {
+        "estimate": 0.52,
+        "ci95": [
+          0.48,
+          0.55975
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_family": {
+        "estimate": 0.54725,
+        "ci95": [
+          0.50674375,
+          0.5865
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_pixel": {
+        "estimate": 0.2609828478420089,
+        "ci95": [
+          0.2434523894242962,
+          0.2795164045317185
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_pixel": {
+        "estimate": 0.3740361223454214,
+        "ci95": [
+          0.345602055416314,
+          0.4037146059701974
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_empty": {
+        "estimate": 0.009,
+        "ci95": [
+          0.003,
+          0.01725
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_exact": {
+        "estimate": 0.17525,
+        "ci95": [
+          0.14999375,
+          0.20225
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_hit": {
+        "estimate": 0.9895,
+        "ci95": [
+          0.98125,
+          0.9955
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou": {
+        "estimate": 0.5459437500000013,
+        "ci95": [
+          0.5295848635912697,
+          0.5627115500992065
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_f1": {
+        "estimate": 0.6583553319229772,
+        "ci95": [
+          0.6439305424069398,
+          0.672942213358537
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_n": {
+        "estimate": 4.9965,
+        "ci95": [
+          4.81124375,
+          5.1765
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_single": {
+        "estimate": 0.75575,
+        "ci95": [
+          0.72875,
+          0.783
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_exact": {
+        "estimate": 0.1965,
+        "ci95": [
+          0.16775,
+          0.22625
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_hit": {
+        "estimate": 0.9285,
+        "ci95": [
+          0.90675,
+          0.9485
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_iou": {
+        "estimate": 0.5387259920634954,
+        "ci95": [
+          0.5189179737103173,
+          0.5590053869047619
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_f1": {
+        "estimate": 0.6428162981626167,
+        "ci95": [
+          0.6233816677236163,
+          0.662220141645528
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_n": {
+        "estimate": 3.836,
+        "ci95": [
+          3.6892437499999997,
+          3.98275
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_channel_single": {
+        "estimate": 0.71575,
+        "ci95": [
+          0.68425,
+          0.74625
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou80": {
+        "estimate": 0.5307806547619113,
+        "ci95": [
+          0.514478888888889,
+          0.547452450396825
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou95": {
+        "estimate": 0.5491070436507947,
+        "ci95": [
+          0.533126324404762,
+          0.565331535218254
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_iou": {
+        "estimate": 0.4161136904761915,
+        "ci95": [
+          0.3999623214285715,
+          0.43250020089285707
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_exact": {
+        "estimate": 0.0795,
+        "ci95": [
+          0.061,
+          0.09975
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_family": {
+        "estimate": 0.991,
+        "ci95": [
+          0.98275,
+          0.997
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "extra_pixel": {
+        "estimate": 0.792237748871878,
+        "ci95": [
+          0.7652002052132452,
+          0.8170658011558113
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_pixel": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "extra_empty": {
+        "estimate": 0.009,
+        "ci95": [
+          0.003,
+          0.01725
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_exact": {
+        "estimate": 0.483,
+        "ci95": [
+          0.44325,
+          0.5225
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_hit": {
+        "estimate": 0.991,
+        "ci95": [
+          0.98275,
+          0.997
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou": {
+        "estimate": 0.79923273809524,
+        "ci95": [
+          0.7796741889880955,
+          0.8180646378968253
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_f1": {
+        "estimate": 0.8680710217070444,
+        "ci95": [
+          0.8534164870484905,
+          0.8817152511867214
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_n": {
+        "estimate": 2.3325,
+        "ci95": [
+          2.2195,
+          2.44700625
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_single": {
+        "estimate": 0.991,
+        "ci95": [
+          0.98275,
+          0.997
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_exact": {
+        "estimate": 0.518,
+        "ci95": [
+          0.47875,
+          0.5565
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_hit": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_iou": {
+        "estimate": 0.831943551587304,
+        "ci95": [
+          0.8160413070436512,
+          0.8472271825396825
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_f1": {
+        "estimate": 0.8942857463206664,
+        "ci95": [
+          0.8837141212953716,
+          0.9044748339599539
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_n": {
+        "estimate": 2.437,
+        "ci95": [
+          2.325,
+          2.55175
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_single": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou80": {
+        "estimate": 0.7172955357142863,
+        "ci95": [
+          0.6953862698412699,
+          0.738576222718254
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou95": {
+        "estimate": 0.8549837301587347,
+        "ci95": [
+          0.8369750496031748,
+          0.8718869345238098
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_iou": {
+        "estimate": 0.6480802579365096,
+        "ci95": [
+          0.62703498015873,
+          0.6686259424603178
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_exact": {
+        "estimate": 0.361,
+        "ci95": [
+          0.32699375,
+          0.39525
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_iou - old_iou": {
+        "estimate": 0.14798958333333334,
+        "ci95": [
+          0.12197249503968254,
+          0.17291369047619046
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_iou - old_iou": {
+        "estimate": 0.3799561507936514,
+        "ci95": [
+          0.3542580282738093,
+          0.40564338293650787
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou - frozen_visible_iou": {
+        "estimate": 0.2532889880952387,
+        "ci95": [
+          0.2294243328373014,
+          0.2772766468253971
+        ],
+        "valid_draws": 10000
+      },
+      "extra_pixel - frozen_pixel": {
+        "estimate": 0.531254901029869,
+        "ci95": [
+          0.5024307018270091,
+          0.5594044112583167
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou - extra_channel_iou": {
+        "estimate": -0.03271081349206406,
+        "ci95": [
+          -0.044470310019841426,
+          -0.022572695932539875
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_family - extra_channel_family": {
+        "estimate": -0.009000000000000008,
+        "ci95": [
+          -0.017249999999999988,
+          -0.0030000000000000027
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "nuisance": {
+    "n": 2804,
+    "references": 200,
+    "statistics": {
+      "old_drop": {
+        "estimate": 8.454989839704567,
+        "ci95": [
+          8.079465971388693,
+          8.874808578178344
+        ],
+        "valid_draws": 10000
+      },
+      "new_drop": {
+        "estimate": 8.41611987583833,
+        "ci95": [
+          8.046804111774662,
+          8.825354337233824
+        ],
+        "valid_draws": 10000
+      },
+      "change_warp": {
+        "estimate": 0.10021398002853067,
+        "ci95": [
+          0.09201991147492901,
+          0.1087649230773851
+        ],
+        "valid_draws": 10000
+      },
+      "new_drop - old_drop": {
+        "estimate": -0.038869963866236645,
+        "ci95": [
+          -0.0585047762343542,
+          -0.02043235433508351
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "structural": {
+    "n": 4800,
+    "references": 200,
+    "statistics": {
+      "old_drop": {
+        "estimate": 14.865302067918467,
+        "ci95": [
+          13.713739751700553,
+          16.051005677371712
+        ],
+        "valid_draws": 10000
+      },
+      "new_drop": {
+        "estimate": 3.6766402233881674,
+        "ci95": [
+          3.5827904191731017,
+          3.7723055565867143
+        ],
+        "valid_draws": 10000
+      },
+      "change_warp": {
+        "estimate": 0.626875,
+        "ci95": [
+          0.599375,
+          0.6533333333333333
+        ],
+        "valid_draws": 10000
+      },
+      "new_drop - old_drop": {
+        "estimate": -11.1886618445303,
+        "ci95": [
+          -12.314327165813273,
+          -10.093671969859372
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "direction_terminal_deletion": {
+    "n": 800,
+    "references": 200,
+    "statistics": {
+      "old_iou": {
+        "estimate": 0.2792321428571431,
+        "ci95": [
+          0.24619300595238094,
+          0.3120839285714285
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou": {
+        "estimate": 0.3891850198412691,
+        "ci95": [
+          0.35957434275793654,
+          0.4196829365079365
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou": {
+        "estimate": 0.8238392857142857,
+        "ci95": [
+          0.7941930803571428,
+          0.8511885416666666
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_iou": {
+        "estimate": 0.8676964285714281,
+        "ci95": [
+          0.846082738095238,
+          0.8881671875
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_family": {
+        "estimate": 0.9775,
+        "ci95": [
+          0.9575,
+          0.9925
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "hidden_share": {
+        "estimate": 0.23816707439474544,
+        "ci95": [
+          0.20000553900271664,
+          0.2787730781686913
+        ],
+        "valid_draws": 10000
+      },
+      "old_exact": {
+        "estimate": 0.1575,
+        "ci95": [
+          0.1225,
+          0.1925
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_exact": {
+        "estimate": 0.03125,
+        "ci95": [
+          0.0175,
+          0.0475
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_exact": {
+        "estimate": 0.515,
+        "ci95": [
+          0.4675,
+          0.5625
+        ],
+        "valid_draws": 10000
+      },
+      "extra_pixel": {
+        "estimate": 0.7618329256052547,
+        "ci95": [
+          0.7212269218313085,
+          0.7999944609972839
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_pixel": {
+        "estimate": 0.1550575672882014,
+        "ci95": [
+          0.12917545742337022,
+          0.18333850861103768
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "direction_width_dilate": {
+    "n": 800,
+    "references": 200,
+    "statistics": {
+      "old_iou": {
+        "estimate": 0.21844246031745945,
+        "ci95": [
+          0.19570083085317458,
+          0.24359665178571427
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou": {
+        "estimate": 0.6289444444444453,
+        "ci95": [
+          0.601908916170635,
+          0.6556946800595239
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou": {
+        "estimate": 0.7476225198412705,
+        "ci95": [
+          0.7271244791666664,
+          0.7684742187499999
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_iou": {
+        "estimate": 0.7850243055555559,
+        "ci95": [
+          0.7659963293650791,
+          0.8042538938492065
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "hidden_share": {
+        "estimate": 0.20204833639975678,
+        "ci95": [
+          0.18148745923578766,
+          0.22354225503351563
+        ],
+        "valid_draws": 10000
+      },
+      "old_exact": {
+        "estimate": 0.03375,
+        "ci95": [
+          0.0125,
+          0.05875
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_exact": {
+        "estimate": 0.06625,
+        "ci95": [
+          0.04125,
+          0.095
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_exact": {
+        "estimate": 0.205,
+        "ci95": [
+          0.15625,
+          0.2575
+        ],
+        "valid_draws": 10000
+      },
+      "extra_pixel": {
+        "estimate": 0.7979516636002438,
+        "ci95": [
+          0.7764577449664845,
+          0.8185125407642121
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_pixel": {
+        "estimate": 0.18536072373439594,
+        "ci95": [
+          0.17060594669771365,
+          0.2011710922384182
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "direction_width_erode": {
+    "n": 800,
+    "references": 200,
+    "statistics": {
+      "old_iou": {
+        "estimate": 0.2192941468253959,
+        "ci95": [
+          0.19631463293650794,
+          0.2450655505952382
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou": {
+        "estimate": 0.6067748015873022,
+        "ci95": [
+          0.5778555183531744,
+          0.635388640873016
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou": {
+        "estimate": 0.7162822420634924,
+        "ci95": [
+          0.6918741691468251,
+          0.7413368427579362
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_iou": {
+        "estimate": 0.7466041666666671,
+        "ci95": [
+          0.7238452132936505,
+          0.7696348958333331
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "hidden_share": {
+        "estimate": 0.2343442038734587,
+        "ci95": [
+          0.20835767067719932,
+          0.26167731127652
+        ],
+        "valid_draws": 10000
+      },
+      "old_exact": {
+        "estimate": 0.03375,
+        "ci95": [
+          0.0125,
+          0.06
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_exact": {
+        "estimate": 0.06625,
+        "ci95": [
+          0.0375,
+          0.1
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_exact": {
+        "estimate": 0.195,
+        "ci95": [
+          0.14375,
+          0.24875
+        ],
+        "valid_draws": 10000
+      },
+      "extra_pixel": {
+        "estimate": 0.7656557961265422,
+        "ci95": [
+          0.7383226887234798,
+          0.7916423293228011
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_pixel": {
+        "estimate": 0.15812247959376174,
+        "ci95": [
+          0.13958577725085222,
+          0.1785094384754998
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "extra_direction_fragment": {
+    "n": 800,
+    "references": 200,
+    "statistics": {
+      "old_iou": {
+        "estimate": 0.2786785714285715,
+        "ci95": [
+          0.2469607886904762,
+          0.3098784226190477
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou": {
+        "estimate": 0.4265902777777775,
+        "ci95": [
+          0.3956323164682539,
+          0.4583273313492061
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou": {
+        "estimate": 0.8474077380952381,
+        "ci95": [
+          0.8210825892857143,
+          0.8715865327380953
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_iou": {
+        "estimate": 0.8811577380952381,
+        "ci95": [
+          0.8612704613095238,
+          0.9003665922619047
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_family": {
+        "estimate": 0.9825,
+        "ci95": [
+          0.96625,
+          0.995
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "hidden_share": {
+        "estimate": 0.1602284360295477,
+        "ci95": [
+          0.12883344381549158,
+          0.1932414999166862
+        ],
+        "valid_draws": 10000
+      },
+      "old_exact": {
+        "estimate": 0.15625,
+        "ci95": [
+          0.125,
+          0.18875
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_exact": {
+        "estimate": 0.035,
+        "ci95": [
+          0.02,
+          0.05125
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_exact": {
+        "estimate": 0.475,
+        "ci95": [
+          0.43125,
+          0.52
+        ],
+        "valid_draws": 10000
+      },
+      "extra_pixel": {
+        "estimate": 0.8397715639704525,
+        "ci95": [
+          0.8067585000833135,
+          0.871166556184508
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_pixel": {
+        "estimate": 0.21295042264844116,
+        "ci95": [
+          0.18132031048699604,
+          0.24602420252093662
+        ],
+        "valid_draws": 10000
+      }
+    }
+  },
+  "local_fragment_shift": {
+    "n": 800,
+    "references": 200,
+    "statistics": {
+      "old_iou": {
+        "estimate": 0.3449732142857143,
+        "ci95": [
+          0.31129940476190476,
+          0.3788758928571428
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_visible_iou": {
+        "estimate": 0.678224206349205,
+        "ci95": [
+          0.6469706101190474,
+          0.7086345734126982
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_iou": {
+        "estimate": 0.8610119047619048,
+        "ci95": [
+          0.8314818452380952,
+          0.8890002976190475
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_iou": {
+        "estimate": 0.8792351190476194,
+        "ci95": [
+          0.8528746279761903,
+          0.9036845982142857
+        ],
+        "valid_draws": 10000
+      },
+      "extra_visible_family": {
+        "estimate": 0.995,
+        "ci95": [
+          0.985,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "extra_channel_family": {
+        "estimate": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "valid_draws": 10000
+      },
+      "hidden_share": {
+        "estimate": 0.20402320494309734,
+        "ci95": [
+          0.17405177662752624,
+          0.23707403791022053
+        ],
+        "valid_draws": 10000
+      },
+      "old_exact": {
+        "estimate": 0.1625,
+        "ci95": [
+          0.1225,
+          0.205
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_gated_exact": {
+        "estimate": 0.19875,
+        "ci95": [
+          0.15621875000000002,
+          0.2425
+        ],
+        "valid_draws": 10000
+      },
+      "extra_gated_exact": {
+        "estimate": 0.415,
+        "ci95": [
+          0.365,
+          0.46375
+        ],
+        "valid_draws": 10000
+      },
+      "extra_pixel": {
+        "estimate": 0.7959767950569026,
+        "ci95": [
+          0.7629259620897794,
+          0.8259482233724741
+        ],
+        "valid_draws": 10000
+      },
+      "frozen_pixel": {
+        "estimate": 0.5934230459452424,
+        "ci95": [
+          0.5556111221036522,
+          0.6297339930591784
+        ],
+        "valid_draws": 10000
+      }
+    }
+  }
+}

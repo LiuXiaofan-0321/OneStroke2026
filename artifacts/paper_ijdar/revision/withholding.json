@@ -1,0 +1,138 @@
+{
+  "edits": 120,
+  "controls": 120,
+  "clusters": 40,
+  "percentile": 95,
+  "threshold_ranges": {
+    "standard": [
+      0.2816850039511276,
+      0.2819534155412018
+    ],
+    "extra": [
+      0.2816850039511276,
+      0.2819534155412018
+    ]
+  },
+  "statistics": {
+    "standard_fpr": {
+      "estimate": 0.05,
+      "ci95": [
+        0.05,
+        0.075
+      ],
+      "valid_draws": 10000
+    },
+    "standard_sensitivity": {
+      "estimate": 0.875,
+      "ci95": [
+        0.8,
+        0.9416666666666667
+      ],
+      "valid_draws": 10000
+    },
+    "standard_iou": {
+      "estimate": 0.33246031746031746,
+      "ci95": [
+        0.29111111111111115,
+        0.3756949404761905
+      ],
+      "valid_draws": 10000
+    },
+    "standard_joint": {
+      "estimate": 0.16666666666666666,
+      "ci95": [
+        0.1,
+        0.24166666666666667
+      ],
+      "valid_draws": 10000
+    },
+    "standard_auc": {
+      "estimate": 0.9706944444444444,
+      "ci95": [
+        0.9488888888888889,
+        0.9875
+      ],
+      "valid_draws": 10000
+    },
+    "extra_fpr": {
+      "estimate": 0.05,
+      "ci95": [
+        0.05,
+        0.075
+      ],
+      "valid_draws": 10000
+    },
+    "extra_sensitivity": {
+      "estimate": 0.6916666666666667,
+      "ci95": [
+        0.5833333333333334,
+        0.825
+      ],
+      "valid_draws": 10000
+    },
+    "extra_iou": {
+      "estimate": 0.34589285714285717,
+      "ci95": [
+        0.2879362599206349,
+        0.4095359623015873
+      ],
+      "valid_draws": 10000
+    },
+    "extra_joint": {
+      "estimate": 0.5166666666666667,
+      "ci95": [
+        0.4166666666666667,
+        0.6583333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_auc": {
+      "estimate": 0.9459027777777778,
+      "ci95": [
+        0.9210399305555556,
+        0.9681267361111111
+      ],
+      "valid_draws": 10000
+    },
+    "extra_fpr - standard_fpr": {
+      "estimate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "valid_draws": 10000
+    },
+    "extra_sensitivity - standard_sensitivity": {
+      "estimate": -0.18333333333333335,
+      "ci95": [
+        -0.2833333333333333,
+        -0.07500000000000007
+      ],
+      "valid_draws": 10000
+    },
+    "extra_iou - standard_iou": {
+      "estimate": 0.013432539682539713,
+      "ci95": [
+        -0.03950446428571437,
+        0.06891914682539681
+      ],
+      "valid_draws": 10000
+    },
+    "extra_joint - standard_joint": {
+      "estimate": 0.3500000000000001,
+      "ci95": [
+        0.22499999999999998,
+        0.4916666666666667
+      ],
+      "valid_draws": 10000
+    },
+    "extra_auc - standard_auc": {
+      "estimate": -0.024791666666666656,
+      "ci95": [
+        -0.037986111111111054,
+        -0.013124999999999942
+      ],
+      "valid_draws": 10000
+    }
+  }
+}

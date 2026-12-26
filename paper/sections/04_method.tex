@@ -1,175 +1,170 @@
-\section{Method}
+\section{From visible differences to stroke evidence}
 \label{sec:method}
 
-\subsection{Overview and relation to prior formulations}
-
-Let \(I_u\) be a learner image and \(I_r\) an approved reference image of
-the same target character, one that passed the licence and quality review
-of the reference library (Sect.~\ref{sec:data-references}); in deployment the system never scores images of different characters. The system parses both images into overlapping
-structural masks, registers the reference to the learner with a restricted
-global transform, and returns (i)~six masks per image, (ii)~a scalar
-structural-agreement score, and (iii)~localized evidence
-(Fig.~\ref{fig:pipeline}). The learner image is called the candidate in the
-figures and \texttt{user} in the software contract; the terms denote the
-same image. Three decisions distinguish this
-formulation from the work of Sect.~\ref{sec:related}. Unlike Stroke-Seg
-\cite{gong2024strokeseg}, which recovers individual strokes with a
-character-specific composition prior supplied as input, the parser predicts
-five direction families that may overlap plus a separate endpoint channel,
-uses no per-character prior at inference, and feeds a reference-conditioned
-comparison rather than a stroke inventory. The comparison is not a learned
-pairwise similarity network \cite{chen2025siamhcc}; every score is a fixed,
-decomposable function of aligned masks whose semantics can be audited.
-Registration is a bounded similarity transform rather than a learned or
-deformable warp \cite{jaderberg2015stn,zitova2003registration}
-(Sect.~\ref{sec:alignment-method}).
-
-\subsection{Overlapping six-channel parser}
+\subsection{Three sources of ink}
 \label{sec:parser}
 
-For an RGB character image \(I\), a parser \(f_\theta\) predicts
-\[
-P=f_\theta(I)\in[0,1]^{H\times W\times 6},
-\]
-whose channels follow the annotation contract of
-Sect.~\ref{sec:data-corpus}: five direction families and the endpoint
-channel. Because a crossing pixel may carry several direction labels, each
-channel is activated by an independent sigmoid rather than by a mutually
-exclusive softmax; the five direction outputs may therefore overlap, exactly
-as the composed ground truth does. For direction channel \(c\), the loss combines class-weighted
-binary cross entropy (BCE) and soft Dice, averaged over the five channels,
-\[
-\mathcal{L}_{\mathrm{dir}}
-=\frac{1}{5}\sum_{c=1}^{5}
-\left(
-\mathcal{L}_{\mathrm{BCE}}^{(c)}
-+\mathcal{L}_{\mathrm{Dice}}^{(c)}
-\right).
-\]
-The sparse endpoint target uses focal loss with \(\gamma=2\) and
-\(\alpha=0.75\) plus Dice loss, and a boundary term derived from the masks is
-weighted by \(0.2\):
-\[
-\mathcal{L}
-=\mathcal{L}_{\mathrm{dir}}
-+\mathcal{L}_{\mathrm{focal,end}}
-+\mathcal{L}_{\mathrm{Dice,end}}
-+0.2\,\mathcal{L}_{\mathrm{boundary}}.
-\]
-Binary masks are obtained from \(P\) with per-channel thresholds calibrated
-on validation data only (Sect.~\ref{sec:setup-parser}).
+For a raster image \(I\), let \(B(I)\) be the binary foreground obtained
+by thresholding grayscale intensity below 240 on a 0--255 scale. We use
+the threshold fixed in the QC procedure. For a stack \(X\) let
+\(M(X)=\bigvee_{c=1}^5 X_c\). The three possible silhouettes are
+\(B(I)\), the union \(M(Y)\) of the recorded families, and the union
+\(M(P)\) of the predicted families. Only the first and third are
+available on an unlabelled raster. This distinction applies to both
+members of every pair.
 
-\subsection{Reference cache and constrained registration}
+The parser predicts six logits per pixel. Independent sigmoids followed
+by channel thresholds produce five family masks and the endpoint proxy.
+The training loss is
+\begin{align}
+ \mathcal L &= \tfrac15\textstyle\sum_{c=1}^5
+   (\mathcal L_{\mathrm{BCE},c}+\mathcal L_{\mathrm{Dice},c}) \notag\\
+ &\quad +\mathcal L_{\mathrm{focal},6}+\mathcal L_{\mathrm{Dice},6}
+   +0.2\mathcal L_{\mathrm{boundary}} .
+ \label{eq:loss}
+\end{align}
+The original training runs use class-weighted binary cross entropy
+(BCE), focal loss \cite{lin2017focal} with parameters \(\gamma=2\), \(\alpha=0.75\) and a boundary
+loss on the morphological gradients of all six outputs. Inference takes
+only image pixels. Character identity is used to pair images outside the
+parser.
+
+\subsection{Registration and the effect of a local edit}
 \label{sec:alignment-method}
 
-Let \(U\) and \(R\) denote the learner and cached reference binary stacks
-(Sect.~\ref{sec:data-references}) and let
-\[
-M(X)=\bigvee_{c=1}^{5}X_c
-\]
-be the union of direction ink. For each candidate isotropic scale \(s\) and
-rotation \(\phi\), the transformed reference is translated so that its
-foreground centroid approaches the learner centroid. The production search
-evaluates nine evenly spaced scales and seven evenly spaced rotations in
-\[
-s\in[0.8,1.2],\qquad \phi\in[-3^\circ,3^\circ],
-\]
-and selects the candidate maximizing the foreground intersection over union
-(IoU) \(J\bigl(M(U),M(T_{s,\phi,t}(R))\bigr)\). Non-uniform scale, shear,
-thin-plate splines, and deformable warping are disallowed. This bounded
-search is a conservative compensation policy: it can absorb page placement
-and modest global size or rotation differences while leaving local
-proportion and stroke-region errors available for diagnosis; it implies no
-invariance within the nominal range, and residual sensitivity is measured in
-Sect.~\ref{sec:rq2}.
+Let \(U\) denote candidate ink and \(R\) reference ink from the same
+source. The original registration searches nine scales from 0.8 to 1.2
+and seven rotations from \(-3^\circ\) to \(3^\circ\), uniformly spaced.
+At each scale and rotation it translates the transformed reference by the
+rounded difference of foreground centroids. The selected transform \(T\)
+maximizes the intersection over union (IoU) of \(U\) and \(T R\). We
+resample masks by nearest neighbour and apply the selected transform
+to every reference channel. No local deformation is allowed.
 
-\subsection{Structural agreement scores}
+This procedure has a predictable failure mode. Suppose the reference
+contains \(n\) ink pixels with centroid \(\mu\). Deleting \(m<n\) pixels
+with centroid \(\nu\) changes the centroid by
+\begin{equation}
+  \mu_{\mathrm{after}}-\mu =
+         \frac{m}{n-m}(\mu-\nu).
+  \label{eq:drift}
+\end{equation}
+An edit far from the centre can therefore induce an apparent displacement
+of every intact stroke. The original search has only one translation at
+each scale--angle setting, including the unit scale and zero angle.
+
+For localization we add one translation candidate. At unit scale and
+zero angle we find the integer displacement maximizing the intersection
+of the two ink masks within \(\pm32\) pixels on each axis of the
+\(512\times512\) canvas. We use zero-padded cross-correlation and prefer
+the shortest displacement on an intersection tie. We accept the extra
+candidate only if its IoU strictly exceeds the original maximum.
+This refinement uses no information about the edit. It is evaluated
+separately and does not change any historical score or the registration
+used for human comparisons.
+
+\subsection{Scalar comparisons}
 \label{sec:scores}
 
-Three scores are studied. Each is a fixed function of the aligned masks and
-uses no character identity, writer identity, style identity, or human rating
-at inference.
+\paragraph{Overlap measures.}
+The pre-existing production score combines the mean Dice \(\bar D\)
+across five aligned direction masks, their union IoU \(J\), and the
+endpoint-proxy F1 \(F_3\) with three-pixel tolerance,
+\begin{equation}
+  S_{\mathrm{prod}}=100(0.55\bar D+0.25J+0.20F_3).
+  \label{eq:prod}
+\end{equation}
+Precision and recall for \(F_3\) allow matches within a square of radius
+three in the opposite mask. Dice assigns one to two empty masks.
+The coverage variant \(S_{\mathrm{cov}}\) instead averages over families
+present on at least one side before registration. It gives zero credit
+for a family lost entirely to clipping when absent on the other side.
+If both endpoint masks are empty, it renormalizes the remaining weights.
 
-\medskip
-\noindent\textbf{Frozen production score.}
-After alignment, let \(D_c\) be Dice agreement in direction channel \(c\),
-\(\overline{D}=\tfrac{1}{5}\sum_{c=1}^{5}D_c\), let \(J_{\mathrm{ink}}\) be
-union-ink IoU, and let \(F_{\mathrm{end}}^{(3)}\) be endpoint-mask F1 with a
-three-pixel tolerance. The deployed score is
-\[
-S_{\mathrm{prod}}
-=100\left(
-0.55\,\overline{D}
-+0.25\,J_{\mathrm{ink}}
-+0.20\,F_{\mathrm{end}}^{(3)}
-\right).
-\]
-It was frozen before the controlled experiments and is never retuned in
-this paper.
+\paragraph{Spatial distributions.}
+For each aligned silhouette, we compute three descriptions of ink mass.
+The polar histogram has four radial and eight angular bins. Each
+silhouette has its own origin at its centroid and its own radial scale
+given by the 95th percentile of foreground radius. Larger radii enter the
+outer bin. The second histogram partitions the canvas into \(3\times3\)
+cells. Row and column sums give two one-dimensional projection profiles.
+Every histogram has unit mass.
 
-\medskip
-\noindent\textbf{Coverage-aware score.}
-The production Dice convention returns 1 for a channel that is empty in both
-images, so a character that uses fewer direction families can receive credit
-for structure that is absent. The coverage-aware score keeps the same
-evidence families and weights but averages Dice only over direction channels
-active in at least one image, and treats both-empty endpoint masks as
-unavailable evidence with the remaining weights renormalized. It is reported alongside \(S_{\mathrm{prod}}\) as an audit variant and does
-not replace it.
+For two histograms \(p,q\), set \(m=(p+q)/2\). We use the similarity
+\begin{equation}
+ s(p,q)=1-\sqrt{\tfrac12\{D_{\rm KL}(p\Vert m)+D_{\rm KL}(q\Vert m)\}},
+ \label{eq:jss}
+\end{equation}
+with base-two logarithms \cite{lin1991jensen}. Let \(s_p,s_g\) denote
+polar and grid similarities and \(s_a\) the mean of the two projection
+similarities. Our aligned spatial-distribution similarity is
+\begin{equation}
+  S_{\asds}=100(0.70s_p+0.15s_g+0.15s_a).
+  \label{eq:asds}
+\end{equation}
+We chose the components and weights after inspecting the ratings.
+Section~\ref{sec:setup-human} describes the search. All three components
+depend only on the silhouette, so even complete reassignment of the
+direction labels leaves Eq.~\eqref{eq:asds} unchanged if the union is
+preserved.
 
-\medskip
-\noindent\textbf{Aligned spatial-distribution similarity (ASDS).}
-Pixel- and channel-overlap terms say little about how ink mass is organized
-across the canvas. ASDS therefore compares three spatial distributions of
-the union silhouette \(M(\cdot)\) after the same frozen registration. \emph{Polar occupancy} centres the foreground at
-its ink centroid, divides radius by the 95th percentile of foreground radius
-(clipped to \([0,1)\)), and assigns pixels to four radial and eight angular
-bins, giving a normalized 32-bin histogram \(h_p\). Centroid and radius
-normalization reduce sensitivity to residual translation and isotropic
-scale, although rasterization and bin boundaries can still affect the
-histogram; this component's invariance is not separately measured here.
-\emph{Grid occupancy} \(h_g\) counts normalized foreground over a
-\(3\times3\) partition of the canvas and retains coarse location and
-balance. \emph{Projection profiles} \(h_x\) and \(h_y\) are the normalized
-column and row sums. For distributions \(p\) and \(q\) with \(m=(p+q)/2\), the
-Jensen--Shannon divergence and the Jensen--Shannon similarity (JSS) are
-\[
-D_{\mathrm{JS}}(p,q)
-=\tfrac{1}{2}D_{\mathrm{KL}}(p\Vert m)
-+\tfrac{1}{2}D_{\mathrm{KL}}(q\Vert m),
-\]
-\[
-\operatorname{JSS}(p,q)=1-\sqrt{D_{\mathrm{JS}}(p,q)},
-\]
-with base-2 logarithms, so that \(\operatorname{JSS}\in[0,1]\)
-\cite{lin1991jensen}. With
-\(s_p=\operatorname{JSS}(h_p(U),h_p(R))\),
-\(s_g=\operatorname{JSS}(h_g(U),h_g(R))\), and
-\(s_{\mathrm{proj}}\) the mean of the column and row similarities, the
-frozen specification is
-\[
-S_{\asds}=100\bigl(
-0.70\,s_p+0.15\,s_g+0.15\,s_{\mathrm{proj}}
-\bigr).
-\]
-ASDS was developed after the ratings of Sect.~\ref{sec:data-human} were
-available and its weights were selected on them
-(Sect.~\ref{sec:setup-human}). Because it consumes only the union silhouette, it does not use the direction
-semantics of the six-channel masks; whether those masks contribute anything
-to this scalar beyond their silhouette is tested by the direct-ink control
-(Sect.~\ref{sec:rq3}).
-
-\subsection{Localized evidence and feedback}
+\subsection{Attributing a fixed spatial discrepancy}
 \label{sec:evidence}
 
-Alongside the scores, the system preserves the selected transform, the
-pre-alignment centre distance and ink-area ratio, per-direction Dice, and
-endpoint agreement. Difference masks between the aligned stacks are
-summarized by direction channel, by type (reference ink missing from the
-learner versus extra learner ink), and by a \(3\times3\) region set;
-connected components are exposed as direction-classified regions, not as
-recovered strokes or stroke order.
-Deterministic rules rank centre, scale, endpoint, and local-direction
-findings. An optional text model receives only this structured contract; it may
-improve fluency but cannot change the score or add brushwork or stroke-order
-claims the evidence does not contain.
+We now separate visible change from its explanation. For aligned binary
+ink define the signed supports
+\begin{equation}
+ D^-=(TR)\setminus U, \qquad D^+=U\setminus(TR).
+ \label{eq:support}
+\end{equation}
+The superscripts denote missing reference ink and extra candidate ink.
+For a pixel \(x\in D^s\), take its five family indicators \(z_c^s(x)\)
+from the side carrying the ink, the transformed reference for \(-\)
+and the candidate for \(+\). Write \(k^s(x)=\sum_{c=1}^5 z_c^s(x)\). For a
+grid cell \(b\), we assign
+\begin{align}
+ A^s_{bc} &= \sum_{x\in b\cap D^s}
+                \frac{z_c^s(x)}{\max(1,k^s(x))},\quad c=1,\ldots,5,\notag\\
+ A^s_{b0} &= \sum_{x\in b\cap D^s}\mathbf{1}\{k^s(x)=0\}.
+ \label{eq:allocation}
+\end{align}
+Bin zero holds unassigned ink. Summing over \(c=0,\ldots,5\) gives
+\(\lvert b\cap D^s\rvert\) exactly. A pixel at a two-family crossing
+thus contributes half a unit to each. Once inactive families receive
+zero and active labels are treated symmetrically, the unit-sum
+constraint fixes this share uniquely. Equal shares do not imply equal
+model confidence. A missed prediction leaves a
+visible discrepancy in the unassigned bin. No parser can improve the
+location metric simply by changing how many labels it emits on this
+fixed support.
+
+We report the family with the largest total assigned mass over signs
+and cells, breaking ties by family index and abstaining if there is no
+assigned mass. For spatial extent
+we sort cells by their total changed ink, retaining the shortest prefix
+covering 90\% of the mass. Ties follow row-major order. This threshold
+produces a compact region proposal and we also test 80\% and 95\%.
+The location rule can run on ink alone. An important limitation follows
+from Eq.~\eqref{eq:support}. An exchange of labels inside ink common to
+both images is invisible. We therefore also evaluate differences of the
+individual family masks directly.
+
+\paragraph{What pooling can hide.}
+Let \(p_x,q_x\) be the predicted and recorded six-bin shares at
+each of \(N>0\) changed pixels. Histogram intersection
+\cite{swain1991indexing} is \(H(p,q)=\sum_c\min(p_c,q_c)\).
+Write \(e_x=p_x-q_x\) and group pixels by sign and cell.
+Both share vectors have unit mass. The triangle inequality gives
+\begin{align}
+ H_{\rm pixel}
+ &=1-\frac{1}{2N}\sum_x\|e_x\|_1 \notag\\
+ &\leq 1-\frac{1}{2N}\sum_g\left\|\sum_{x\in g}e_x\right\|_1
+ =H_{\rm cell}.
+ \label{eq:aggregation}
+\end{align}
+For example, two pixels in the same group each shared by families
+1 and 2 can be assigned to family 1 at the first pixel and family
+2 at the second. Cell agreement is perfect, yet each pixel earns
+only half credit. We therefore test both resolutions and derive the
+best agreement attainable by a single label at each resolution
+(Online Resource~1, Note~S6).

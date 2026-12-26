@@ -1,0 +1,117 @@
+{
+  "n": 120,
+  "statistics": {
+    "standard_orientation": {
+      "estimate": 0.14166666666666666,
+      "ci95": [
+        0.08333333333333333,
+        0.20833333333333334
+      ],
+      "valid_draws": 10000
+    },
+    "standard_local": {
+      "estimate": 0.2916666666666667,
+      "ci95": [
+        0.2,
+        0.38333333333333336
+      ],
+      "valid_draws": 10000
+    },
+    "standard_svm": {
+      "estimate": 0.175,
+      "ci95": [
+        0.1,
+        0.25833333333333336
+      ],
+      "valid_draws": 10000
+    },
+    "standard_attributed": {
+      "estimate": 0.30833333333333335,
+      "ci95": [
+        0.20833333333333334,
+        0.4083333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_orientation": {
+      "estimate": 0.18333333333333332,
+      "ci95": [
+        0.10833333333333334,
+        0.26666666666666666
+      ],
+      "valid_draws": 10000
+    },
+    "extra_local": {
+      "estimate": 0.5833333333333334,
+      "ci95": [
+        0.48333333333333334,
+        0.6833333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_svm": {
+      "estimate": 0.15833333333333333,
+      "ci95": [
+        0.09166666666666666,
+        0.23333333333333334
+      ],
+      "valid_draws": 10000
+    },
+    "extra_attributed": {
+      "estimate": 0.7333333333333333,
+      "ci95": [
+        0.6583333333333333,
+        0.8083333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "standard_attributed - standard_orientation": {
+      "estimate": 0.16666666666666669,
+      "ci95": [
+        0.05833333333333335,
+        0.275
+      ],
+      "valid_draws": 10000
+    },
+    "standard_attributed - standard_local": {
+      "estimate": 0.016666666666666663,
+      "ci95": [
+        -0.07500000000000001,
+        0.10833333333333334
+      ],
+      "valid_draws": 10000
+    },
+    "standard_attributed - standard_svm": {
+      "estimate": 0.13333333333333336,
+      "ci95": [
+        0.033333333333333326,
+        0.23333333333333336
+      ],
+      "valid_draws": 10000
+    },
+    "extra_attributed - extra_orientation": {
+      "estimate": 0.5499999999999999,
+      "ci95": [
+        0.43333333333333335,
+        0.6583333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_attributed - extra_local": {
+      "estimate": 0.1499999999999999,
+      "ci95": [
+        0.05833333333333335,
+        0.25
+      ],
+      "valid_draws": 10000
+    },
+    "extra_attributed - extra_svm": {
+      "estimate": 0.575,
+      "ci95": [
+        0.49166666666666664,
+        0.6583333333333333
+      ],
+      "valid_draws": 10000
+    }
+  }
+}

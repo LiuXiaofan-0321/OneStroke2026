@@ -1,0 +1,293 @@
+{
+  "n": 120,
+  "statistics": {
+    "standard_pixel_iou": {
+      "estimate": 0.07815545835389998,
+      "ci95": [
+        0.06498464606320895,
+        0.0931992683033823
+      ],
+      "valid_draws": 10000
+    },
+    "standard_grid_iou": {
+      "estimate": 0.3757936507936508,
+      "ci95": [
+        0.34295585317460314,
+        0.4120639880952381
+      ],
+      "valid_draws": 10000
+    },
+    "standard_grid_exact": {
+      "estimate": 0.016666666666666666,
+      "ci95": [
+        0.0,
+        0.05
+      ],
+      "valid_draws": 10000
+    },
+    "standard_top_cell": {
+      "estimate": 0.8333333333333334,
+      "ci95": [
+        0.7583333333333333,
+        0.9083333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "standard_unassigned": {
+      "estimate": 0.16510180892954862,
+      "ci95": [
+        0.148444622412627,
+        0.1828031016622472
+      ],
+      "valid_draws": 10000
+    },
+    "standard_svm": {
+      "estimate": 0.175,
+      "ci95": [
+        0.1,
+        0.25833333333333336
+      ],
+      "valid_draws": 10000
+    },
+    "standard_ungated": {
+      "estimate": 0.2833333333333333,
+      "ci95": [
+        0.19166666666666668,
+        0.375
+      ],
+      "valid_draws": 10000
+    },
+    "standard_duplicated": {
+      "estimate": 0.30833333333333335,
+      "ci95": [
+        0.20833333333333334,
+        0.4083333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "standard_attributed": {
+      "estimate": 0.30833333333333335,
+      "ci95": [
+        0.20833333333333334,
+        0.4083333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "standard_joint": {
+      "estimate": 0.21666666666666667,
+      "ci95": [
+        0.14166666666666666,
+        0.3
+      ],
+      "valid_draws": 10000
+    },
+    "standard_svm_joint": {
+      "estimate": 0.14166666666666666,
+      "ci95": [
+        0.075,
+        0.21666666666666667
+      ],
+      "valid_draws": 10000
+    },
+    "standard_residual": {
+      "estimate": 0.5851038090883592,
+      "ci95": [
+        0.5433636657573143,
+        0.6275934124587036
+      ],
+      "valid_draws": 10000
+    },
+    "standard_control": {
+      "estimate": 0.18688920901527667,
+      "ci95": [
+        0.17671578602075871,
+        0.1966483534264679
+      ],
+      "valid_draws": 10000
+    },
+    "standard_larger": {
+      "estimate": 0.9916666666666667,
+      "ci95": [
+        0.975,
+        1.0
+      ],
+      "valid_draws": 10000
+    },
+    "extra_pixel_iou": {
+      "estimate": 0.28611671207219763,
+      "ci95": [
+        0.25496682443922053,
+        0.31737803338134973
+      ],
+      "valid_draws": 10000
+    },
+    "extra_grid_iou": {
+      "estimate": 0.45521825396825416,
+      "ci95": [
+        0.41984871031746035,
+        0.4925600198412698
+      ],
+      "valid_draws": 10000
+    },
+    "extra_grid_exact": {
+      "estimate": 0.025,
+      "ci95": [
+        0.0,
+        0.058333333333333334
+      ],
+      "valid_draws": 10000
+    },
+    "extra_top_cell": {
+      "estimate": 0.95,
+      "ci95": [
+        0.9,
+        0.9916666666666667
+      ],
+      "valid_draws": 10000
+    },
+    "extra_unassigned": {
+      "estimate": 0.23966230067680402,
+      "ci95": [
+        0.22612411653739745,
+        0.2528948507815683
+      ],
+      "valid_draws": 10000
+    },
+    "extra_svm": {
+      "estimate": 0.15833333333333333,
+      "ci95": [
+        0.09166666666666666,
+        0.23333333333333334
+      ],
+      "valid_draws": 10000
+    },
+    "extra_ungated": {
+      "estimate": 0.6333333333333333,
+      "ci95": [
+        0.55,
+        0.7166666666666667
+      ],
+      "valid_draws": 10000
+    },
+    "extra_duplicated": {
+      "estimate": 0.7333333333333333,
+      "ci95": [
+        0.6583333333333333,
+        0.8083333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_attributed": {
+      "estimate": 0.7333333333333333,
+      "ci95": [
+        0.6583333333333333,
+        0.8083333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_joint": {
+      "estimate": 0.7083333333333334,
+      "ci95": [
+        0.625,
+        0.7833333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_svm_joint": {
+      "estimate": 0.15833333333333333,
+      "ci95": [
+        0.09166666666666666,
+        0.23333333333333334
+      ],
+      "valid_draws": 10000
+    },
+    "extra_residual": {
+      "estimate": 0.3438157098102724,
+      "ci95": [
+        0.32674957307828517,
+        0.3620193391424028
+      ],
+      "valid_draws": 10000
+    },
+    "extra_control": {
+      "estimate": 0.18665566606751893,
+      "ci95": [
+        0.1765838449247594,
+        0.19638840924805012
+      ],
+      "valid_draws": 10000
+    },
+    "extra_larger": {
+      "estimate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "valid_draws": 10000
+    },
+    "changed_warp": {
+      "estimate": 0.85,
+      "ci95": [
+        0.775,
+        0.925
+      ],
+      "valid_draws": 10000
+    },
+    "extra_pixel_iou - standard_pixel_iou": {
+      "estimate": 0.20796125371829766,
+      "ci95": [
+        0.1763861094870619,
+        0.23978421187658672
+      ],
+      "valid_draws": 10000
+    },
+    "extra_attributed - standard_attributed": {
+      "estimate": 0.42499999999999993,
+      "ci95": [
+        0.3166666666666667,
+        0.5333333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "extra_grid_iou - standard_grid_iou": {
+      "estimate": 0.07942460317460337,
+      "ci95": [
+        0.04369022817460321,
+        0.11618080357142868
+      ],
+      "valid_draws": 10000
+    },
+    "extra_residual - standard_residual": {
+      "estimate": -0.24128809927808686,
+      "ci95": [
+        -0.27175449098238785,
+        -0.21085692449463284
+      ],
+      "valid_draws": 10000
+    },
+    "extra_larger - standard_larger": {
+      "estimate": 0.008333333333333304,
+      "ci95": [
+        0.0,
+        0.025000000000000022
+      ],
+      "valid_draws": 10000
+    },
+    "extra_attributed - extra_svm": {
+      "estimate": 0.575,
+      "ci95": [
+        0.49166666666666664,
+        0.6583333333333333
+      ],
+      "valid_draws": 10000
+    },
+    "standard_attributed - standard_svm": {
+      "estimate": 0.13333333333333336,
+      "ci95": [
+        0.033333333333333326,
+        0.23333333333333336
+      ],
+      "valid_draws": 10000
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "archive_sha256": "b9924007099033cc8b62128dc2139ea9cb04a66a48e56c46518407677254450d",
+  "total_sample_count": 894,
+  "complete_gt_sample_count": 840,
+  "incomplete_sample_count": 54,
+  "fully_array_verified_sample_count": 840,
+  "binary_masks_for_all_complete_samples": true,
+  "stacked_equals_independent_for_all_complete_samples": true,
+  "excluded_character_ids": [
+    "40",
+    "41",
+    "42"
+  ],
+  "matched_contract_rows": {
+    "standard_splits_qc_v1.csv": 769,
+    "character_disjoint_splits_qc_v1.csv": 769,
+    "manifest_qc_v1.csv": 769,
+    "dataset_qc_exclusion_contract_v1.csv": 71
+  },
+  "same_mask_digests": 840,
+  "same_qc_decisions": 840,
+  "same_image_digests": 838,
+  "decoder_changes": [
+    {
+      "sample_id": "37/10",
+      "old_iou": 0.9871716179720108,
+      "decoded_iou": 0.9866183782456571,
+      "old_hash": "6e639db9fdd65d23dd1ec1673f8086008c6fd5931be820a711ee95abc872867a",
+      "decoded_hash": "61dca3bbddb6a4e7ec8c1441d351520ae4589a45ed3094c86323eec8799f83c6",
+      "decision": "KEEP"
+    },
+    {
+      "sample_id": "37/11",
+      "old_iou": 0.9871716179720108,
+      "decoded_iou": 0.9866183782456571,
+      "old_hash": "6e639db9fdd65d23dd1ec1673f8086008c6fd5931be820a711ee95abc872867a",
+      "decoded_hash": "61dca3bbddb6a4e7ec8c1441d351520ae4589a45ed3094c86323eec8799f83c6",
+      "decision": "EXCLUDE"
+    }
+  ]
+}

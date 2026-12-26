@@ -1,0 +1,234 @@
+{
+  "truth_unassigned": {
+    "estimate": 0.08674568270860013,
+    "ci95": [
+      0.08319146678294365,
+      0.09070263536799447
+    ],
+    "valid_draws": 10000
+  },
+  "pred_unassigned": {
+    "estimate": 0.0939834514675228,
+    "ci95": [
+      0.08965642374906072,
+      0.09868802067009864
+    ],
+    "valid_draws": 10000
+  },
+  "visible_prior": {
+    "estimate": 0.5056446014146508,
+    "ci95": [
+      0.47681509985937526,
+      0.5338133536002264
+    ],
+    "valid_draws": 10000
+  },
+  "full_prior": {
+    "estimate": 0.47505690807346246,
+    "ci95": [
+      0.4450857833177144,
+      0.5044764681674622
+    ],
+    "valid_draws": 10000
+  },
+  "primary_prior": {
+    "estimate": 0.3333333333333333,
+    "ci95": [
+      0.21666666666666667,
+      0.45
+    ],
+    "valid_draws": 10000
+  },
+  "visible_trees": {
+    "estimate": 0.6971076646784015,
+    "ci95": [
+      0.6702579687972352,
+      0.72162837277512
+    ],
+    "valid_draws": 10000
+  },
+  "full_trees": {
+    "estimate": 0.631030043597562,
+    "ci95": [
+      0.6050787185664156,
+      0.6551364335787275
+    ],
+    "valid_draws": 10000
+  },
+  "primary_trees": {
+    "estimate": 0.6916666666666667,
+    "ci95": [
+      0.5833333333333334,
+      0.7916666666666666
+    ],
+    "valid_draws": 10000
+  },
+  "visible_ungated": {
+    "estimate": 0.8918242358029471,
+    "ci95": [
+      0.881418976668589,
+      0.8998766098614591
+    ],
+    "valid_draws": 10000
+  },
+  "full_ungated": {
+    "estimate": 0.9683655512593877,
+    "ci95": [
+      0.9507427594343286,
+      0.9809229376848236
+    ],
+    "valid_draws": 10000
+  },
+  "primary_ungated": {
+    "estimate": 0.9833333333333333,
+    "ci95": [
+      0.9583333333333334,
+      1.0
+    ],
+    "valid_draws": 10000
+  },
+  "visible_duplicated": {
+    "estimate": 0.9717834596716132,
+    "ci95": [
+      0.9612654997607001,
+      0.9792994660425559
+    ],
+    "valid_draws": 10000
+  },
+  "full_duplicated": {
+    "estimate": 0.8874991081463995,
+    "ci95": [
+      0.8729885304755938,
+      0.8982777483899387
+    ],
+    "valid_draws": 10000
+  },
+  "primary_duplicated": {
+    "estimate": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "valid_draws": 10000
+  },
+  "visible_attributed": {
+    "estimate": 0.973792014144863,
+    "ci95": [
+      0.9633299681113799,
+      0.9812446459465646
+    ],
+    "valid_draws": 10000
+  },
+  "full_attributed": {
+    "estimate": 0.8832997849813256,
+    "ci95": [
+      0.868988540922909,
+      0.894077256865029
+    ],
+    "valid_draws": 10000
+  },
+  "primary_attributed": {
+    "estimate": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "valid_draws": 10000
+  },
+  "visible_attributed - visible_prior": {
+    "estimate": 0.4681474127302122,
+    "ci95": [
+      0.43896931421168606,
+      0.4980747404558269
+    ],
+    "valid_draws": 10000
+  },
+  "visible_attributed - visible_trees": {
+    "estimate": 0.2766843494664616,
+    "ci95": [
+      0.2539706342687368,
+      0.3012138008120274
+    ],
+    "valid_draws": 10000
+  },
+  "visible_attributed - visible_ungated": {
+    "estimate": 0.08196777834191593,
+    "ci95": [
+      0.07841781724745277,
+      0.0855574796961729
+    ],
+    "valid_draws": 10000
+  },
+  "visible_attributed - visible_duplicated": {
+    "estimate": 0.0020085544732498795,
+    "ci95": [
+      0.0013381129916664152,
+      0.0027700287785130313
+    ],
+    "valid_draws": 10000
+  },
+  "full_attributed - full_prior": {
+    "estimate": 0.4082428769078631,
+    "ci95": [
+      0.3748050120652594,
+      0.4426469949508338
+    ],
+    "valid_draws": 10000
+  },
+  "full_attributed - full_trees": {
+    "estimate": 0.25226974138376357,
+    "ci95": [
+      0.22819263500071402,
+      0.27795339570449423
+    ],
+    "valid_draws": 10000
+  },
+  "full_attributed - full_ungated": {
+    "estimate": -0.08506576627806217,
+    "ci95": [
+      -0.09071413621122779,
+      -0.07901777537553538
+    ],
+    "valid_draws": 10000
+  },
+  "full_attributed - full_duplicated": {
+    "estimate": -0.004199323165073987,
+    "ci95": [
+      -0.005416405930154708,
+      -0.0030936952350619474
+    ],
+    "valid_draws": 10000
+  },
+  "primary_attributed - primary_prior": {
+    "estimate": 0.6666666666666667,
+    "ci95": [
+      0.55,
+      0.7833333333333333
+    ],
+    "valid_draws": 10000
+  },
+  "primary_attributed - primary_trees": {
+    "estimate": 0.30833333333333335,
+    "ci95": [
+      0.20833333333333337,
+      0.41666666666666663
+    ],
+    "valid_draws": 10000
+  },
+  "primary_attributed - primary_ungated": {
+    "estimate": 0.01666666666666672,
+    "ci95": [
+      0.0,
+      0.04166666666666663
+    ],
+    "valid_draws": 10000
+  },
+  "primary_attributed - primary_duplicated": {
+    "estimate": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "valid_draws": 10000
+  }
+}

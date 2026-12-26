@@ -1,0 +1,15 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} Partition of all annotated foreground pixels on the unmodified images. Missing means no predicted family, Different means a nonempty but incorrect set and Exact requires every label to match. The denominator excludes background.\par\smallskip
+\label{tab:supplementary-missing}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Source & Missing & Different & Exact \\
+\midrule
+Project & 0.029 $[0.027, 0.031]$ & 0.026 $[0.014, 0.041]$ & 0.946 $[0.930, 0.958]$ \\
+CCSE-HW & 0.447 $[0.441, 0.454]$ & 0.188 $[0.181, 0.194]$ & 0.365 $[0.357, 0.374]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}

@@ -1,0 +1,16 @@
+{
+  "pool": 400,
+  "same_as_original": 150,
+  "max_score_error": 0.0,
+  "selected_ranks_3": [
+    1,
+    5,
+    10
+  ],
+  "selected_ranks_4": [
+    1,
+    4,
+    7,
+    10
+  ]
+}
