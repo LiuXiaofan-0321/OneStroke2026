@@ -49,6 +49,9 @@ def summarize(rows, edits, *, reps=REPS):
     measurements = [dict(r) for r in rows]
     for row in measurements:
         row.pop("empty_records")
+        # Report the frozen checkpoint ID as text, matching the CSV replay.
+        # Keep the verifier strict about the value and every numerical result.
+        row["seed"] = str(row["seed"])
     if {r["variant"] for r in rows} != set(DECODERS):
         raise ValueError("All three decoders are required")
     y = np.array([int(r["family"]) for r in edits])
