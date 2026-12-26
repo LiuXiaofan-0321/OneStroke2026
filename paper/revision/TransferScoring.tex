@@ -1,0 +1,143 @@
+% Standalone research note. Compile with pdfLaTeX from paper/revision/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm,top=22mm,bottom=21mm,headheight=23pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scale=.94]{sourcesans}
+\usepackage{booktabs,ragged2e,tikz,fancyhdr}
+\usepackage{hyperref}
+\hypersetup{pdftitle={OneStroke | External handwriting and structural similarity},
+ pdfauthor={OneStroke},colorlinks=true,urlcolor=teal}
+\definecolor{ink}{HTML}{162F44}
+\definecolor{green}{HTML}{006860}
+\definecolor{slate}{HTML}{405665}
+\definecolor{fine}{HTML}{CBD7DC}
+\definecolor{rust}{HTML}{9B441F}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.27}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{green}ONESTROKE\quad\color{slate}IJDAR revision}
+\fancyhead[R]{\sffamily\small\color{slate}Transfer and scoring\quad / \quad 26 December 2026}
+\fancyfoot[L]{\sffamily\small\color{slate}Exploratory follow-up\quad$\cdot$\quad Pointwise 95\% intervals from 10,000 paired bootstrap draws}
+\fancyfoot[R]{\sffamily\bfseries\color{green}\thepage\ / 3}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{fine}\leaders\hrule height .6pt\hfill}}
+\newcommand{\topic}[3]{%
+ {\sffamily\bfseries\color{green}\small #1\par}
+ {\sffamily\bfseries\fontsize{24}{26}\selectfont #2\par}
+ \vspace{1mm}{\large\RaggedRight #3\par}\vspace{1mm}}
+\newcommand{\sub}[1]{\par\addvspace{3mm}{\sffamily\bfseries\color{green}\fontsize{13}{15}\selectfont #1\par}\nopagebreak}
+\newcommand{\note}[1]{{\sffamily\color{slate}\fontsize{9.7}{11.6}\selectfont\RaggedRight #1\par}}
+\newcommand{\tbl}[3]{\par\begingroup\sffamily\fontsize{9.6}{11.5}\selectfont
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}
+ \toprule #2\\\midrule #3\bottomrule
+ \end{tabular*}\par\endgroup}
+\newcommand{\stat}[3]{\begin{minipage}[t]{.322\linewidth}
+ {\sffamily\bfseries\small #1\par}
+ {\sffamily\bfseries\fontsize{20}{22}\selectfont\color{#3}#2\par}\end{minipage}}
+\newcommand{\scaleFactor}{.295cm}
+\newcommand{\leftEdge}{-3}
+\newcommand{\rightEdge}{9.5}
+\newcommand{\intervalmark}[3]{%
+ \begin{tikzpicture}[baseline=-.55ex,x=\scaleFactor,y=1cm]
+ \path[use as bounding box] (\leftEdge,-.13) rectangle (\rightEdge,.13);
+ \draw[fine,thin] (\leftEdge,0)--(\rightEdge,0);
+ \draw[slate] (0,-.13)--(0,.13);
+ \draw[green,line width=1.2pt] (#1,0)--(#3,0);
+ \fill[green] (#2,0) circle[radius=2.15pt];
+ \end{tikzpicture}}
+\input{transfer_values.tex}
+\begin{document}\color{ink}\RaggedRight
+\topic{01\quad / \quad CONTROLLED DELETIONS}{Combining shape with stroke evidence}
+{On 728 handwriting edits, the combined method identified the deleted stroke
+family correctly in 109 more cases than B2 and 30 more than the shape SVM.}
+
+\stat{Frozen SegFormer-B2}{71.7\%}{slate}\hfill
+\stat{Shape SVM}{82.6\%}{slate}\hfill
+\stat{Combined decision}{86.7\%}{green}\par
+\sub{Which family was removed?}
+\tbl{lrrrrrrr}{Test set & Edits & B2 & SVM & Shape & Parser & Combined & Accuracy}{\decisionRows}
+\note{Counts give correct dominant-family decisions on the same edits. Shape averages a calibrated SVM and an ensemble of randomized trees. Parser pools the normalized B2 evidence over the visible residual. Combined chooses the largest product of the two class supports. Kai, complete excludes images with empty annotations.}
+
+\sub{Paired gains in percentage points}
+\tbl{lrrrr}{Test set & Versus B2 [95\% CI] & Versus SVM & Difference [95\% CI] & Gains / losses}{\gainRows}
+\note{The vertical line marks zero difference against the original SVM. Gains count previously incorrect SVM decisions corrected by the combined method. Losses count new errors. Intervals draw characters on the project set and images on CCSE.}
+
+\sub{Where the extra correct answers came from on CCSE-HW}
+\tbl{lrrrrr}{Target family & Edits & B2 & SVM & Combined & Net vs SVM}{\familyRows}
+The largest gains over the SVM occur on vertical and horizontal strokes.
+The combination loses two decisions on the right-falling and dot family.
+On the familiar project characters it loses one correct decision relative to B2.
+
+\sub{Does the parser still add information?}
+Holding the improved shape component fixed, adding the parser corrects
+46 errors and introduces 19 on handwriting. The net gain is 3.71
+percentage points [1.65, 5.91]. On the full typeface set, the corresponding
+gain is 4.38 points [2.67, 6.09].
+
+\vfill
+\note{We removed one stroke's exclusive ink and shifted each edited raster by 12 pixels. All methods used the same blind registration. Shape fitting and calibration used only the project's training supports. No CCSE labels entered fitting. The task tests attribution of a controlled deletion, separate from localization and rating prediction.}
+
+\newpage
+\topic{02\quad / \quad FROZEN PARSER}{Recovering faint strokes in handwriting}
+{Five-family Dice on CCSE-HW rose from 0.493 to 0.660. Exact recovery at
+crossings rose from 8.4\% to 20.1\%. The model weights and original family
+thresholds stayed fixed.}
+
+\sub{How each image is processed}
+B2 sees the original image plus four alternatives. We binarize at the
+image's Otsu threshold and at grey level 240. Each binary image is also
+centred and resized to a 326-pixel ink span on a 512-pixel canvas.
+The target span comes from the median project training glyph.
+Each image supplies its own foreground intensity, which determines the
+weight of the four normalized views relative to the original.
+
+\sub{Family Dice on every eligible image}
+\tbl{lrrrrrrr}{Test set & Images & B2 & Fill & Otsu & Views & Views + fill & Change vs B2 [95\% CI]}{\parserRows}
+\note{Fill is the earlier decoder that clips masks to ink and assigns the strongest family to unlabelled ink. Otsu uses one thresholded view. Views blends B2 probabilities after restoring them to the input grid. The final contrast compares views plus filling with the released B2.}
+
+\sub{Exact family sets before and after normalization and filling}
+\tbl{lrrrrr}{Test set & Single, B2 & Single, new & Cross, B2 & Cross, new & Crossing change [95\% CI]}{\crossingRows}
+\note{Single and Cross condition on the number of families in the target. Pixels are pooled before division. Ink completion alone assigns at most one new family to an empty pixel. The increased crossing recovery on handwriting comes from changes in the parser's input.}
+
+\sub{Is a single model view sufficient for deletion decisions?}
+\tbl{lrrrr}{Test set & Original & Otsu & Five views & Five views $-$ Otsu in points [95\% CI]}{\controlRows}
+\note{All three columns combine the same shape classifier with soft parser evidence. These follow-up controls isolate the input views. The counts are correct family decisions, with the same denominators as page 1.}
+
+A single Otsu view matches the five-view correct count on handwriting
+and recovers three additional deletions on the full typeface set.
+For parsing, however, the Otsu-only result and the completed multi-view result
+answer different questions because the latter also fills unlabelled ink.
+
+\vfill
+\note{The full project, CCSE-HW and CCSE-Kai sets contribute 1,786 images. Two have no eligible deletion. The 439-image Kai subset overlaps with the full Kai set. Camera, writer and character generalization beyond these images remain open.}
+
+\newpage
+\topic{03\quad / \quad HUMAN RE-RATING}{Placement and local stroke agreement}
+{The combined score correlates at 0.561 with the original panel and 0.554
+with the second panel on the same 150 pairs. Adding local agreement to
+the placement score raised the second correlation and lowered the first.}
+
+\sub{Rank correlation with the mean rating}
+\tbl{lrr}{Score & Original panel, $\rho$ [95\% CI] & Second panel, $\rho$ [95\% CI]}{\readerRows}
+\note{Placement and layout averages three percentile ranks for unaligned ink, geometric similarity on the canvas and family displacement. The combined score weights this average and registered stroke mass equally. The matched ink-only comparison uses the same operations with direction labels removed. All percentile scales exclude the current character.}
+
+\sub{What does the combined score add?}
+\renewcommand{\scaleFactor}{11.2cm}\renewcommand{\leftEdge}{-.11}\renewcommand{\rightEdge}{.21}
+\tbl{lrrr}{Subtract this score & Original, $\Delta\rho$ [95\% CI] & Second panel & Second, $\Delta\rho$ [95\% CI]}{\readerEffects}
+\note{The vertical line marks zero on the second panel. Its improvement over the original direct-ink formula is larger than the gain over the matched ink-only score. The one-label projection and trained exclusive controls produce similar rankings.}
+
+\sub{Sensitivity of the combined score minus original direct ink}
+\tbl{lrr}{Check & Original, $\Delta\rho$ [95\% CI] & Second, $\Delta\rho$ [95\% CI]}{\sensitivityRows}
+\note{The 117-pair analysis avoids sharing a rendering group across comparisons. The full-set intervals above condition on the predicted scores. Re-estimation also recomputes the training-fold percentile transformation within each character bootstrap draw.}
+
+\sub{Interpretation}
+The original panel included two authors and one collaborator. Three new
+readers used the original questionnaire. Two complete response vectors matched
+on all 165 presentations. We retain all readers and report the distinct-vector
+sensitivity. Only first encounters enter the main analysis.
+
+\vfill
+\note{We selected the placement variant on the original panel. The local-mass comparison followed inspection of both panel summaries. No new-panel responses entered model fitting. Intervals are exploratory, conditional on these readers and unadjusted for comparing several scores. New-pair validation is still needed.}
+\end{document}
