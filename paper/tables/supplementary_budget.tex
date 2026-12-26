@@ -1,0 +1,17 @@
+\begin{center}\begin{minipage}{\linewidth}
+\refstepcounter{table}
+\noindent\textbf{Table \thetable.} One or four different labelled instances per training character. Both budgets use the same number of updates. Values are averages over seeds with character bootstrap intervals.\par\smallskip
+\label{tab:supplementary-budget}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Budget & Family Dice & Overlap F1 & Endpoint F1 \\
+\midrule
+One & 0.654 $[0.620, 0.682]$ & 0.118 $[0.096, 0.140]$ & 0.617 $[0.602, 0.633]$ \\
+Four & 0.669 $[0.634, 0.698]$ & 0.097 $[0.079, 0.116]$ & 0.626 $[0.611, 0.641]$ \\
+\midrule
+Four minus one & 0.015 $[0.001, 0.029]$ & $-0.021$ $[-0.033, -0.011]$ & 0.009 $[0.006, 0.012]$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\end{center}
